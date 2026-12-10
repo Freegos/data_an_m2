@@ -1,7 +1,10 @@
 # Bases produites (régénérables, souvent > 100 Mo)
-db/
+# Seule gold.sqlite est versionnée (lue par le tableau de bord, rendue au prof)
 *.sqlite
+!data/gold/gold.sqlite
 *.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
 *.db
 
 # FME : sauvegardes, caches, journaux
