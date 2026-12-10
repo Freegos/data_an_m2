@@ -1,8 +1,8 @@
 # CLAUDE.md — Projet Data Engineering M2 : « Qui parle à l'Assemblée ? »
 
 > Fiche de reprise du projet, pour un membre du binôme ou un assistant (Claude Code…).
-> Sources de vérité : ce fichier, le **journal des décisions** (D01 à D24, résumé section 9) et la **roadmap** partagée.
-> Dernière mise à jour : 10/12/2026 — **version minimale conforme à la fiche** (D17).
+> Sources de vérité : ce fichier, le **journal des décisions** (D01 à D25, résumé section 9), le **journal des difficultés** (`DIFFICULTES.md`) et la **roadmap** partagée.
+> Dernière mise à jour : 10/12/2026 — **version minimale conforme à la fiche** (D17), arborescence réorganisée (D25).
 
 ---
 
@@ -36,7 +36,7 @@ On transpose à l'hémicycle le constat de l'Arcom et de l'INA sur les médias :
 
 ## 3. Les données
 
-Trois fichiers, tous de data.assemblee-nationale.fr, sous Licence ouverte, téléchargés le 18/11/2026 dans `data_raw/`. **Pas de 4e source** (D18).
+Trois fichiers, tous de data.assemblee-nationale.fr, sous Licence ouverte, téléchargés le 18/11/2026 dans `data/raw/`. **Pas de 4e source** (D18).
 
 | Fichier | Format | Contenu | Volume | Période |
 |---|---|---|---|---|
@@ -46,7 +46,7 @@ Trois fichiers, tous de data.assemblee-nationale.fr, sous Licence ouverte, tél�
 
 - Liens : [députés](https://data.assemblee-nationale.fr/acteurs/deputes-en-exercice) · [débats](https://data.assemblee-nationale.fr/travaux-parlementaires/debats) · [votes](https://data.assemblee-nationale.fr/travaux-parlementaires/votes)
 - **Taille** : 93 Mo compressés, environ 560 Mo décompressés. **On lit directement dans les zip avec FME** pour rester sous 500 Mo (D07, à vérifier).
-- **Ne jamais modifier `data_raw/`.**
+- **Ne jamais modifier `data/raw/`.**
 
 ### Structure des fichiers
 
@@ -127,9 +127,9 @@ La fiche demande au moins 15 types de défauts, sur au moins 2 sources, dans 4 c
 ## 6. Médaillon et FME (D23)
 
 - **Un seul workspace FME**, avec trois signets :
-  - **Bronze** : 3 readers (CSV ; XML lu dans le zip ; JSON lu dans le zip) → `bronze.sqlite`, copie fidèle + métadonnées d'ingestion (fichier, date de chargement).
-  - **Silver** : `SQLExecutor` qui lance `sql/silver.sql`. **3 ou 4 règles restent visibles en transformers FME** pour la note : `DateTimeConverter` (dates), concaténation du préfixe `PA`, `Tester` vers la table des rejets, gestion de `votant` objet ou liste dans le `JSONFragmenter`. Une seule table `REJET` (ligne, règle, motif).
-  - **Gold** : `SQLExecutor` qui lance `sql/gold.sql` → `gold.sqlite`.
+  - **Bronze** : 3 readers (CSV ; XML lu dans le zip ; JSON lu dans le zip) → `data/bronze/bronze.sqlite`, copie fidèle + métadonnées d'ingestion (fichier, date de chargement).
+  - **Silver** : `SQLExecutor` qui lance `scripts/sql/silver.sql` → `data/silver/silver.sqlite`. **3 ou 4 règles restent visibles en transformers FME** pour la note : `DateTimeConverter` (dates), concaténation du préfixe `PA`, `Tester` vers la table des rejets, gestion de `votant` objet ou liste dans le `JSONFragmenter`. Une seule table `REJET` (ligne, règle, motif).
+  - **Gold** : `SQLExecutor` qui lance `scripts/sql/gold.sql` → `data/gold/gold.sqlite`.
 - Pas de workspace maître : le journal d'exécution, c'est le log FME.
 - **Contrat bronze** : les noms des tables et des colonnes bronze sont fixés dans le kit, pour que le SQL puisse être écrit et testé avant que le workspace FME existe.
 
@@ -145,22 +145,43 @@ La fiche demande au moins 15 types de défauts, sur au moins 2 sources, dans 4 c
 - Les réponses aux trois questions métier.
 - **Bonus** : interruptions par région des protagonistes, par député, avec les précautions de la section 4.
 - **Aucune donnée personnelle identifiante** : uniquement des agrégats.
-- Outil proposé : **Streamlit** (une seule app Python qui lit `gold.sqlite`). À confirmer.
+- Outil proposé : **Streamlit** (une seule app Python, `dashboard/app.py`, qui lit `data/gold/gold.sqlite`). À confirmer.
 
 ## 8. Arborescence
 
+Organisation décidée le 10/12/2026 (D25) : les données sont rangées **par couche du médaillon**, les scripts **par langage**.
+
 ```
 data_an_m2/
-├── CLAUDE.md            ← ce fichier
+├── CLAUDE.md            ← ce fichier (fiche de reprise)
+├── DIFFICULTES.md       ← journal des difficultés, à remplir au fil de l'eau (voir ci-dessous)
 ├── administratif/       ← lettre au prof, échanges
-├── data_raw/            ← sources d'origine, ne jamais modifier
-├── fme/                 ← projet.fmw (signets bronze, silver, gold)
-├── sql/                 ← ddl_source.sql, ddl_gold.sql, silver.sql, gold.sql, recette.sql, profilage.sql
-├── db/                  ← bronze.sqlite, silver.sqlite, gold.sqlite
-├── kit/                 ← prototype Python du bronze, guide FME pas à pas
-├── dashboard/           ← app.py (Streamlit) et captures
+├── data/
+│   ├── raw/             ← sources d'origine (zip + csv), ne jamais modifier
+│   ├── bronze/          ← bronze.sqlite  (non versionné, régénérable)
+│   ├── silver/          ← silver.sqlite  (non versionné, régénérable)
+│   └── gold/            ← gold.sqlite    (VERSIONNÉ : lu par le tableau de bord, rendu au prof)
+├── scripts/
+│   ├── sql/             ← ddl_source.sql, ddl_gold.sql, silver.sql, gold.sql, recette.sql, profilage.sql
+│   └── python/          ← prototype Python du bronze (contrat bronze)
+├── fme/                 ← projet.fmw (signets bronze, silver, gold) + guide_fme.md (pas à pas)
+├── dashboard/           ← app.py (Streamlit) et captures/
 └── rapport/             ← rapport (8 à 10 pages visées, 15 max)
 ```
+
+- Chaque dossier contient un `README.md` qui décrit son contenu attendu.
+- **Git** : `.gitignore` exclut tous les `*.sqlite` sauf `data/gold/gold.sqlite`. Bronze et silver se régénèrent avec FME (ou le prototype Python). Les zip de `data/raw/` sont versionnés (89 Mo ; aucun fichier ne dépasse la limite GitHub de 100 Mo).
+- Chemins dans FME et les scripts : **relatifs à la racine du dépôt**, pour que le projet tourne chez les deux membres du binôme (le dossier est sous OneDrive, chemins absolus différents).
+
+### `DIFFICULTES.md` : le journal des difficultés
+
+Fichier à la racine qui recense **toutes les difficultés rencontrées**, pour **justifier notre travail dans le rapport** (choix de modélisation, contournements, limites assumées).
+
+- **Quand l'alimenter** : dès qu'un obstacle apparaît, même petit ou non résolu (donnée manquante ou incohérente, transformer FME qui ne se comporte pas comme prévu, requête trop lente, choix entre deux options, retour du prof…). Une entrée vite écrite vaut mieux qu'un souvenir flou au moment de rédiger.
+- **Qui** : Adrien, Thibault ou l'assistant. L'assistant **doit** y ajouter une entrée à chaque difficulté rencontrée pendant une session.
+- **Format** : une entrée `DIF-NN` (numérotation continue) rangée dans l'une des 4 catégories (sources et qualité des données, modélisation, FME et outillage, organisation et périmètre), avec date et auteur, couche, problème (chiffré si possible), impact, solution ou contournement **et pourquoi**, statut (résolu, contourné, limite assumée, ouvert), liens (décision D.., défaut §5, fichier, section du rapport). Le modèle est en tête du fichier.
+- **Articulation** : la section 5 de ce fichier liste les *défauts de qualité* (exigence de la fiche) ; `DIFFICULTES.md` raconte *le problème et la justification du choix*. Une décision du journal (D..) qui naît d'une difficulté y est référencée.
+- **Usage final** : à la rédaction, les entrées alimentent les parties « difficultés rencontrées », « choix de modélisation » et « limites et pistes » du rapport.
 
 Conventions : tables en MAJUSCULES (`D_DEPUTE`, `F_VOTE`, `REJET`) ; colonnes en snake_case ; dates en ISO 8601.
 
@@ -183,8 +204,9 @@ Conventions : tables en MAJUSCULES (`D_DEPUTE`, `F_VOTE`, `REJET`) ; colonnes en
 | D22 | 2 mesures additives par fait ; pas de durée ni de mesure non additive stockée | Clos |
 | D23 | Un seul workspace FME, silver et gold en SQL via SQLExecutor | Clos |
 | D24 | Tableau de bord : 6 visuels, filtres genre et région | Outil à confirmer |
+| D25 | Arborescence : `data/{raw,bronze,silver,gold}`, `scripts/{sql,python}`, `fme/`, `dashboard/`, `rapport/` ; seule `gold.sqlite` versionnée ; journal `DIFFICULTES.md` à la racine | Clos |
 
-Journal complet : projet Claude « M2 - Projet data », `journal_decisions.md`. Toute nouvelle décision s'y ajoute (D25, D26…).
+Journal complet : projet Claude « M2 - Projet data », `journal_decisions.md`. Toute nouvelle décision s'y ajoute (D26, D27…). **D25 reste à reporter dans le journal complet.**
 
 ## 10. Points ouverts
 
@@ -193,7 +215,7 @@ Journal complet : projet Claude « M2 - Projet data », `journal_decisions.md`. 
 3. **Licence FME** : vérifier que les deux membres du binôme y ont accès.
 4. **Date de rendu** et date du jalon J2 : à confirmer.
 5. **Lettre au prof** : elle évoquait l'âge et la profession comme ventilations. Ce ne sont ni des sources ni des faits : une phrase dans le rapport suffit (option prudente : une ligne au prof).
-6. `data_raw/sources.txt` est incomplet : ajouter les liens des débats et des votes, et la licence.
+6. `data/raw/sources.txt` est incomplet : ajouter les liens des débats et des votes, et la licence.
 
 ## 11. Méthode de travail (« speedrun », D17)
 
@@ -203,8 +225,11 @@ Journal complet : projet Claude « M2 - Projet data », `journal_decisions.md`. 
 
 ### Consignes pour un assistant
 - Répondre et documenter **en français**.
-- Ne **jamais** modifier `data_raw/`.
+- Ne **jamais** modifier `data/raw/`.
 - Toute modification de sources ou de faits est un **changement de sujet** : la signaler, elle doit passer par M. Paul.
 - Les workspaces FME (`.fmw`) se construisent dans FME Workbench : l'assistant écrit le SQL, les scripts Python, le guide et le rapport, pas le `.fmw`.
-- Chaque nouveau défaut s'ajoute à la section 5 ; chaque décision, au journal.
+- Chaque nouveau défaut s'ajoute à la section 5 ; chaque décision, au journal (section 9) ; **chaque difficulté rencontrée, à `DIFFICULTES.md`** (voir section 8).
+- **Tenir ce fichier à jour** au fil du travail (arborescence, chemins, statuts, points ouverts) et mettre à jour la date en tête.
+- Respecter l'arborescence de la section 8 : fichiers SQL dans `scripts/sql/`, Python dans `scripts/python/`, bases dans `data/<couche>/`.
+- Commiter par petites étapes, avec un message en français.
 - Rester dans la version minimale : ne rien ajouter qui ne soit pas exigé par la fiche sans le demander au binôme.
