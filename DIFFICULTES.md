@@ -88,6 +88,42 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Statut** : à implémenter (`fme/02_silver.fmw`)
 - **Liens** : CLAUDE.md §5.
 
+### DIF-12 — Plusieurs orateurs dans un même paragraphe
+- **Date / auteur** : 10/12/2026, Claude (prototype bronze)
+- **Couche** : source → bronze → silver
+- **Problème** : 1 040 paragraphes ont 2 ou 3 `<orateur>` (960 sont des interruptions : « M. X et M. Y » interrompent ensemble). Dans 682 d'entre eux, `id_acteur` est vide ; dans d'autres, il vaut `PA0`.
+- **Impact** : ne garder que le premier orateur ferait perdre des interrupteurs, donc biaiserait la question 2.
+- **Solution / contournement** : le bronze garde **tous** les orateurs dans une table à part, `B_ORATEUR` (une ligne par orateur, avec son rang), ce qui correspond à un `ListExploder` dans FME. **À trancher en silver** : compter une interruption par orateur, ou une seule par paragraphe.
+- **Statut** : ouvert (règle silver à décider)
+- **Liens** : contrat bronze (`scripts/python/bronze.py`), `fme/guide_fme.md` §1.3.
+
+### DIF-13 — Espace insécable dans la civilité
+- **Date / auteur** : 10/12/2026, Claude (prototype bronze)
+- **Couche** : source → silver
+- **Problème** : 942 noms d'orateurs s'écrivent « M. Erwan Balanant », avec une espace insécable (U+00A0) au lieu d'une espace normale, surtout dans les paragraphes à plusieurs orateurs.
+- **Impact** : une extraction du genre qui cherche « M. » ou « Mme » suivi d'une espace normale classerait mal ces orateurs, alors que le genre est l'axe central du sujet (D09).
+- **Solution / contournement** : en silver, remplacer U+00A0 par une espace (`StringReplacer`) avant de déduire la civilité.
+- **Statut** : à implémenter (`fme/02_silver.fmw`)
+- **Liens** : D09, DIF-01.
+
+### DIF-14 — Identifiant d'acteur fictif `PA0`
+- **Date / auteur** : 10/12/2026, Claude (prototype bronze)
+- **Couche** : source → silver
+- **Problème** : 603 paragraphes ont `id_acteur="PA0"`, une valeur bouche-trou qui ne désigne personne (392 avec un seul orateur, 211 avec plusieurs).
+- **Impact** : fausse clé étrangère vers DEPUTE.
+- **Solution / contournement** : traiter `PA0` comme vide et retrouver l'acteur par `orateur/id` (préfixé `PA`), sinon membre inconnu.
+- **Statut** : à implémenter (`fme/02_silver.fmw`)
+- **Liens** : DIF-06.
+
+### DIF-15 — `ordre_absolu_seance` n'est pas unique
+- **Date / auteur** : 10/12/2026, Claude (prototype bronze)
+- **Couche** : source → gold
+- **Problème** : 14 paires (séance, `ordre_absolu_seance`) sont en double. La clé fiable d'un paragraphe est (séance, `id_syceron`).
+- **Impact** : la règle « interrompu = orateur précédent » (DIF-09) devient ambiguë sur ces paires.
+- **Solution / contournement** : trier sur `ordre_absolu_seance` **puis** `id_syceron`.
+- **Statut** : contourné (règle de tri)
+- **Liens** : DIF-09.
+
 ## Modélisation
 
 ### DIF-08 — Un même groupe a plusieurs identifiants
@@ -118,6 +154,15 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Solution / contournement** : lecture directe dans les zip par les readers FME.
 - **Statut** : ouvert (à vérifier dans FME)
 - **Liens** : D07.
+
+### DIF-16 — La base bronze pèse plus de 500 Mo
+- **Date / auteur** : 10/12/2026, Claude (prototype bronze)
+- **Couche** : bronze
+- **Problème** : `bronze.sqlite` produite par le prototype pèse **526 Mo**, surtout à cause du texte intégral des 363 589 paragraphes et des 1,47 million de votants.
+- **Impact** : si la limite de 500 Mo vise aussi les bases produites, le bronze la dépasse.
+- **Solution / contournement** : à décider selon la fiche (la limite porte-t-elle sur les sources ou sur les bases ?). Pistes : ne pas garder en bronze les paragraphes sans orateur, ou garder le texte seulement pour les paragraphes utiles.
+- **Statut** : ouvert
+- **Liens** : D07, DIF-10.
 
 ## Organisation et périmètre
 

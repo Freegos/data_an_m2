@@ -121,8 +121,14 @@ La fiche demande au moins 15 types de défauts, sur au moins 2 sources, dans 4 c
 | Valeur | Nombreuses valeurs `null` | JSON | Valeurs par défaut ou rejet |
 | Valeur | `positionMajoritaire` vaut « pour » partout dans les motions de censure | JSON | « A voté comme son groupe » non calculé pour les MOC |
 | Doublon | Interventions coupées en plusieurs paragraphes quand elles sont interrompues (texte finissant par « … ») | XML | Fusion des morceaux d'une même intervention |
+| *Format* | *Espace insécable (U+00A0) dans 942 noms d'orateurs (« M. X »)* | *XML* | *Remplacée par une espace avant l'extraction de la civilité (DIF-13)* |
+| *Référence* | *`id_acteur="PA0"` fictif dans 603 paragraphes* | *XML* | *Traité comme vide, repli sur `orateur/id` (DIF-14)* |
+| *Doublon* | *`ordre_absolu_seance` non unique (14 paires)* | *XML* | *Tri sur `ordre_absolu_seance` puis `id_syceron` (DIF-15)* |
+| *Valeur* | *Plusieurs orateurs dans 1 040 paragraphes* | *XML* | *Tous gardés en bronze (`B_ORATEUR`) ; règle silver à trancher (DIF-12)* |
 | *Référence* | *Groupe identifié par libellé (CSV) et par `PO…` (JSON), plusieurs `PO` pour un même groupe* | *CSV, JSON* | *Constaté ; contourné par D19* |
 | *Valeur* | *Intitulés de points incohérents (casse, « (suite) »)* | *XML* | *Constaté ; hors périmètre (pas de TYPE_DEBAT)* |
+
+*En italique : les 4 défauts découverts le 10/12/2026 par le prototype bronze (en réserve, ou traités en plus si c'est bon marché), puis les 2 défauts constatés hors périmètre.*
 
 ## 6. Médaillon et FME (D26, D27)
 
@@ -140,7 +146,7 @@ La fiche demande au moins 15 types de défauts, sur au moins 2 sources, dans 4 c
 - **Pourquoi plusieurs fichiers** : les lectures bronze sont longues (665 XML, 9 969 JSON) et ne sont pas relancées à chaque essai sur silver ou gold ; git ne fusionne pas les `.fmw`, donc **un fichier = un seul éditeur à la fois** (Adrien et Thibault travaillent en parallèle sur deux couches) ; le médaillon est lisible dans l'arborescence.
 - **Chemins relatifs** (paramètres publiés ou `$(FME_MF_DIR)`), car le dossier OneDrive n'a pas le même chemin chez les deux membres du binôme.
 - Le journal d'exécution, ce sont les logs FME (non versionnés).
-- **Contrat bronze** : les noms des tables et des colonnes bronze sont fixés par le prototype `scripts/python/bronze.py` ; `01_bronze.fmw` doit produire **exactement** les mêmes tables et colonnes (et les mêmes comptages, qui servent de recette).
+- **Contrat bronze** : les noms des tables et des colonnes bronze sont fixés par le prototype `scripts/python/bronze.py` (dictionnaire `CONTRAT`) ; `01_bronze.fmw` doit produire les mêmes tables et colonnes, et les mêmes comptages, qui servent de recette. Si FME produit naturellement une forme différente, **on adapte le contrat**, pas le workspace. 7 tables, tout en `TEXT`, plus `source_fichier` et `date_chargement` : `B_DEPUTE` (574), `B_SEANCE` (665), `B_PARAGRAPHE` (363 589), `B_ORATEUR` (330 393), `B_SCRUTIN` (9 969), `B_SCRUTIN_GROUPE` (119 628), `B_VOTANT` (1 468 338). Le détail, colonne par colonne, est dans `fme/guide_fme.md` §1.
 
 ### Pistes FME
 - **XML** : Reader XML sur `*.xml` (dans le zip), élément = `paragraphe`, aplatissement activé ; second Reader sur `metadonnees`, joint par FeatureMerger sur `fme_basename`. Si le texte mêlé de balises est mal lu, passer par un XQueryExtractor.
@@ -230,6 +236,9 @@ Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du 
 6. `data/raw/sources.txt` est incomplet : ajouter les liens des débats et des votes, et la licence.
 7. **Journal des décisions** : D06 et D10 à D15 ne sont documentées nulle part dans le dépôt ; les retrouver (échanges du binôme) et compléter `journal_decisions.md`. Les entrées D01 à D24 ont été reconstituées le 10/12/2026 à partir de ce fichier : à relire par le binôme.
 8. **Chemins relatifs dans FME** : le dossier est sous OneDrive, avec des chemins absolus différents chez Adrien et Thibault.
+9. **Interruptions à plusieurs** (DIF-12) : en silver, compter une interruption par orateur, ou une seule par paragraphe ?
+10. **Taille de bronze.sqlite** (DIF-16) : 526 Mo. La limite de 500 Mo vise-t-elle aussi les bases produites ? À vérifier dans la fiche.
+11. **Texte mêlé de balises dans FME** : vérifier ce que le reader XML fait de `<texte>` (`fme/guide_fme.md` §1.3) et adapter le contrat si besoin.
 
 ## 11. Méthode de travail (« speedrun », D17)
 
