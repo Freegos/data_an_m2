@@ -7,7 +7,8 @@ Règles du bronze :
 - copie fidèle : toutes les valeurs restent en TEXT, telles que dans la source
   (dates brutes, nombres en texte, identifiants avec ou sans « PA », balises dans le texte) ;
 - les sources sont lues directement dans les zip (D07), sans décompression sur disque ;
-- chaque ligne porte ses métadonnées d'ingestion : source_fichier, date_chargement.
+- chaque ligne porte ses métadonnées d'ingestion : source_fichier (nom du fichier lu sans
+  extension, comme fme_basename dans FME) et date_chargement (heure locale ISO, sans fuseau).
 
 Lancement, depuis la racine du dépôt :  py scripts/python/bronze.py
 Bibliothèque standard uniquement.
@@ -116,7 +117,7 @@ def charger_deputes(cnx, horodatage):
     with open(chemin, encoding="latin-1", newline="") as f:
         lecteur = csv.reader(f, delimiter=";")
         next(lecteur)  # en-tête
-        lignes = [row + [CSV_DEPUTES, horodatage] for row in lecteur if row]
+        lignes = [row + [Path(CSV_DEPUTES).stem, horodatage] for row in lecteur if row]
     inserer(cnx, "B_DEPUTE", lignes)
     return len(lignes)
 
@@ -147,7 +148,7 @@ def charger_debats(cnx, horodatage):
     with zipfile.ZipFile(RAW / ZIP_DEBATS) as z:
         noms = sorted(n for n in z.namelist() if n.endswith(".xml"))
         for i, nom in enumerate(noms, 1):
-            source = f"{ZIP_DEBATS}/{nom}"
+            source = Path(nom).stem  # = fme_basename
             racine = ET.fromstring(z.read(nom))
             uid = trouver_texte(racine, f"{NS}uid")
             meta = racine.find(f"{NS}metadonnees")
@@ -220,7 +221,7 @@ def charger_scrutins(cnx, horodatage):
     with zipfile.ZipFile(RAW / ZIP_SCRUTINS) as z:
         noms = sorted(n for n in z.namelist() if n.endswith(".json"))
         for i, nom in enumerate(noms, 1):
-            source = f"{ZIP_SCRUTINS}/{nom}"
+            source = Path(nom).stem  # = fme_basename
             s = json.loads(z.read(nom).decode("utf-8"))["scrutin"]
             uid = s.get("uid")
             dec = g(s, "syntheseVote", "decompte")
@@ -265,7 +266,7 @@ def charger_scrutins(cnx, horodatage):
 
 def main():
     debut = time.time()
-    horodatage = datetime.now().astimezone().isoformat(timespec="seconds")
+    horodatage = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")  # = @DateTimeFormat(@DateTimeNow(),%Y-%m-%dT%H:%M:%S)
     cnx = creer_base(SORTIE)
     print(f"Bronze -> {SORTIE.relative_to(RACINE)}  (chargement {horodatage})")
 

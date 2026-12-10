@@ -7,9 +7,9 @@
 
 - **Chemins relatifs** : dans chaque reader et writer, écrire les chemins sous la forme `$(FME_MF_DIR)..\data\...` (`FME_MF_DIR` = dossier du `.fmw`, c'est-à-dire `fme/`). Le projet tourne alors chez Adrien comme chez Thibault.
 - **Writer SQLite** : format *SQLite Non-Spatial*, un writer par base. Pour chaque table : *Table Handling* = `Drop and Create`, tous les attributs en `text` en bronze.
-- **Métadonnées d'ingestion** (sur chaque table bronze) :
-  - `source_fichier` : chemin du fichier lu, pris dans l'attribut `fme_dataset` ou `fme_basename` (exposer *Format Attributes* dans le reader) ;
-  - `date_chargement` : un `DateTimeStamper` placé une fois par flux, au format ISO (`%Y-%m-%dT%H:%M:%S%z`), ou bien `@DateTimeNow()` dans un `AttributeManager`.
+- **Métadonnées d'ingestion** (sur chaque table bronze), dans l'`AttributeManager` de chaque branche :
+  - `source_fichier` = **`fme_basename`**, le nom du fichier lu **sans extension** (`liste_deputes_excel`, `CRSANR5L17S2025O1N037`, `VTANR5L17V2657`). Pour l'obtenir : clic sur la feature type du reader → onglet *Format Attributes* → cocher `fme_basename`. Dans l'`AttributeManager`, ajouter la ligne `source_fichier` avec la valeur `@Value(fme_basename)`, ou renommer directement `fme_basename` en `source_fichier`. **Pas `fme_dataset`** : c'est le chemin absolu, qui diffère entre Adrien et Thibault.
+  - `date_chargement` = heure locale ISO, sans fuseau : dans l'`AttributeManager`, ajouter `date_chargement` avec la valeur `@DateTimeFormat(@DateTimeNow(),%Y-%m-%dT%H:%M:%S)` (éditeur de texte → *Date/Time Functions*). La valeur est calculée feature par feature : sur un long chargement, elle avance de quelques secondes, ce qui est acceptable pour un horodatage d'ingestion.
 - Après chaque exécution, **comparer les comptages du log** aux comptages de référence (fin de chapitre).
 
 ---
@@ -38,8 +38,8 @@ Ordre conseillé, du plus simple au plus long : **CSV → JSON → XML**.
 | Profession | `profession` |
 | Groupe politique (complet) | `groupe_complet` |
 | Groupe politique (abrégé) | `groupe_abrege` |
-| (fichier lu) | `source_fichier` |
-| (horodatage) | `date_chargement` |
+| `fme_basename` (Format Attributes) | `source_fichier` |
+| `@DateTimeFormat(@DateTimeNow(),%Y-%m-%dT%H:%M:%S)` | `date_chargement` |
 
 3. Writer SQLite → table `B_DEPUTE`. **Attendu : 574 lignes.**
 
