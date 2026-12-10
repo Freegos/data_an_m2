@@ -1,0 +1,27 @@
+# Bases produites (régénérables, souvent > 100 Mo)
+db/
+*.sqlite
+*.sqlite-journal
+*.db
+
+# FME : sauvegardes, caches, journaux
+*.fmw.bak
+*_backup*
+*.ffs
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# Bureautique et système
+~$*
+.~lock*
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Dossier de travail de l'appli Claude
+Claude outputs/
