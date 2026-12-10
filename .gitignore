@@ -9,6 +9,7 @@
 
 # FME : sauvegardes, caches, journaux
 *.fmw.bak
+*.recover
 *_backup*
 *.ffs
 *.log
