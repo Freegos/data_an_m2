@@ -1,0 +1,2 @@
+# Workspaces FME : ni conversion de fins de ligne, ni fusion textuelle (un seul éditeur à la fois, D27)
+*.fmw -text merge=binary
