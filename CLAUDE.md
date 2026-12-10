@@ -1,7 +1,7 @@
 # CLAUDE.md — Projet Data Engineering M2 : « Qui parle à l'Assemblée ? »
 
 > Fiche de reprise du projet, pour un membre du binôme ou un assistant (Claude Code…).
-> Sources de vérité : ce fichier, le **journal des décisions** (`journal_decisions.md`, D01 à D25, résumé section 9), le **journal des difficultés** (`DIFFICULTES.md`) et la **roadmap** partagée.
+> Sources de vérité : ce fichier, le **journal des décisions** (`journal_decisions.md`, D01 à D25, résumé section 9) et le **journal des difficultés** (`DIFFICULTES.md`).
 > Dernière mise à jour : 10/12/2026 — **version minimale conforme à la fiche** (D17), arborescence réorganisée (D25).
 
 ---
