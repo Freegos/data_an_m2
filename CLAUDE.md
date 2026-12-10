@@ -45,7 +45,7 @@ Trois fichiers, tous de data.assemblee-nationale.fr, sous Licence ouverte, tél�
 | `Scrutins.json.zip` | JSON, 1 fichier par scrutin | Scrutins et votes nominatifs | 9 969 scrutins, 1 468 338 votes | 08/10/2024 → 17/11/2026 |
 
 - Liens : [députés](https://data.assemblee-nationale.fr/acteurs/deputes-en-exercice) · [débats](https://data.assemblee-nationale.fr/travaux-parlementaires/debats) · [votes](https://data.assemblee-nationale.fr/travaux-parlementaires/votes)
-- **Taille** : 93 Mo compressés, environ 560 Mo décompressés. **On lit directement dans les zip avec FME** pour rester sous 500 Mo (D07, à vérifier).
+- **Taille** : 93 Mo compressés, environ 560 Mo décompressés. **FME lit directement dans les zip** (D07, validé le 10/12/2026). ⚠️ Le XML se désigne par `…\debats_syseron.xml.zip\xml\compteRendu\*.xml` : le zip seul échoue (double extension `.xml.zip`, voir DIF-10).
 - **Ne jamais modifier `data/raw/`.**
 
 ### Structure des fichiers
@@ -209,7 +209,7 @@ Conventions : tables en MAJUSCULES (`D_DEPUTE`, `F_VOTE`, `REJET`) ; colonnes en
 | D01–D03 | Sujet : Assemblée nationale, 17e législature | Clos |
 | D04 | Sources : CSV députés, XML débats, JSON scrutins | Clos (figé) |
 | D05 | Faits : F_INTERVENTION, F_INTERRUPTION, F_VOTE | Clos (figé) |
-| D07 | Lecture dans les zip pour rester sous 500 Mo | **À vérifier dans FME** |
+| D07 | Lecture dans les zip pour rester sous 500 Mo | Clos (validé dans FME le 10/12/2026) |
 | D08 | Sujet accepté par M. Paul | Clos |
 | D09 | Le genre va dans DEPUTE, tiré de la civilité dans les débats | Clos |
 | D16 | Pas de dimension SEANCE : le créneau va dans DATE_HEURE | Clos (TYPE_DEBAT abandonné) |
@@ -230,7 +230,7 @@ Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du 
 
 ## 10. Points ouverts
 
-1. **Lecture dans les zip** (D07) : à vérifier dans FME sur les deux zip.
+1. ~~**Lecture dans les zip** (D07)~~ : validée le 10/12/2026 (DIF-10).
 2. **Outil du tableau de bord** : Streamlit proposé, à confirmer.
 3. **Licence FME** : vérifier que les deux membres du binôme y ont accès.
 4. **Date de rendu** et date du jalon J2 : à confirmer.

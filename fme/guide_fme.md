@@ -45,7 +45,7 @@ Ordre conseillé, du plus simple au plus long : **CSV → JSON → XML**.
 
 ### 1.2 Scrutins (JSON) → `B_SCRUTIN`, `B_SCRUTIN_GROUPE`, `B_VOTANT`
 
-1. Reader **JSON** sur `data/raw/Scrutins.json.zip` : 9 969 fichiers `json/*.json`. **Tester ici D07, la lecture directe dans le zip**, et noter le résultat dans `DIFFICULTES.md` (DIF-10). Si le reader refuse le zip, viser le motif `...\Scrutins.json.zip\json\*.json`.
+1. Reader **JSON**, dataset tapé à la main : `$(FME_MF_DIR)..\data\raw\Scrutins.json.zip\json\*.json` (9 969 fichiers, lus directement dans le zip : D07 validé).
    - Requête de fragmentation (*JSON Query*) : `json["scrutin"]`. On obtient une feature par scrutin.
 2. **Branche scrutin** : `AttributeManager` → `B_SCRUTIN` (attendu : **9 969**).
 
@@ -75,6 +75,8 @@ Ordre conseillé, du plus simple au plus long : **CSV → JSON → XML**.
 ### 1.3 Débats (XML) → `B_SEANCE`, `B_PARAGRAPHE`, `B_ORATEUR`
 
 Espace de noms par défaut : `http://schemas.assemblee-nationale.fr/referentiel`. 665 fichiers `xml/compteRendu/*.xml` dans le zip.
+
+⚠️ **Dataset des readers XML** : `$(FME_MF_DIR)..\data\raw\debats_syseron.xml.zip\xml\compteRendu\*.xml`. **Pas le zip seul** : à cause de la double extension `.xml.zip`, FME le prend pour un XML compressé unique et échoue (DIF-10).
 
 1. **Séances** : Reader **XML** sur le zip, *Elements to Match* = `compteRendu`, aplatissement activé. Garder `uid`, `seanceRef`, `sessionRef` et, sous `metadonnees`, `dateSeance`, `dateSeanceJour`, `numSeanceJour`, `numSeance`, `session`. → `B_SEANCE` (attendu : **665**).
    - Colonnes : `uid`, `seance_ref`, `session_ref`, `date_seance` (brute : `20241106140000000`), `date_seance_jour`, `num_seance_jour`, `num_seance`, `session`.

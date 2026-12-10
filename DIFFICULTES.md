@@ -151,8 +151,8 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Couche** : FME
 - **Problème** : 93 Mo compressés, environ 560 Mo décompressés (665 XML, 9 969 JSON).
 - **Impact** : dépassement de la limite visée et lectures longues.
-- **Solution / contournement** : lecture directe dans les zip par les readers FME.
-- **Statut** : ouvert (à vérifier dans FME)
+- **Solution / contournement** : lecture directe dans les zip par les readers FME. **Piège rencontré le 10/12/2026** : avec le zip seul comme dataset, le reader XML échoue (« unable to open primary document entity …debats_syseron.xml.zip_0 »). À cause de la double extension `.xml.zip`, FME prend l'archive pour **un seul XML compressé** (comme un `.gz`). Solution : viser les fichiers à l'intérieur, `$(FME_MF_DIR)..\data\raw\debats_syseron.xml.zip\xml\compteRendu\*.xml`. Vérifié avec `fme.exe` sur un reader minimal : 665 comptes rendus lus. Le JSON n'a pas ce problème (9 969 scrutins lus avec le zip seul ou avec `…\Scrutins.json.zip\json\*.json`). Extraire les zip aurait ajouté environ 560 Mo sur disque.
+- **Statut** : résolu
 - **Liens** : D07.
 
 ### DIF-16 — La base bronze pèse plus de 500 Mo

@@ -47,7 +47,7 @@ Copier le modèle à la fin du fichier, avec le numéro suivant, puis ajouter la
 ### D07 — Lecture directe dans les zip
 - **Contexte** : 93 Mo compressés, environ 560 Mo décompressés (665 XML, 9 969 JSON).
 - **Décision** : les readers FME lisent directement dans les zip, pour rester sous 500 Mo.
-- **Statut** : **À vérifier dans FME**
+- **Statut** : Clos, validé le 10/12/2026 avec `fme.exe` : 665 comptes rendus et 9 969 scrutins lus sans décompression sur disque. Le XML doit être désigné par `debats_syseron.xml.zip\xml\compteRendu\*.xml` (DIF-10).
 - **Liens** : DIF-10.
 
 ### D08 — Sujet accepté par M. Paul
