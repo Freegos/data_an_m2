@@ -1,7 +1,7 @@
 # CLAUDE.md — Projet Data Engineering M2 : « Qui parle à l'Assemblée ? »
 
 > Fiche de reprise du projet, pour un membre du binôme ou un assistant (Claude Code…).
-> Sources de vérité : ce fichier, le **journal des décisions** (D01 à D25, résumé section 9), le **journal des difficultés** (`DIFFICULTES.md`) et la **roadmap** partagée.
+> Sources de vérité : ce fichier, le **journal des décisions** (`journal_decisions.md`, D01 à D25, résumé section 9), le **journal des difficultés** (`DIFFICULTES.md`) et la **roadmap** partagée.
 > Dernière mise à jour : 10/12/2026 — **version minimale conforme à la fiche** (D17), arborescence réorganisée (D25).
 
 ---
@@ -131,7 +131,7 @@ La fiche demande au moins 15 types de défauts, sur au moins 2 sources, dans 4 c
   - **Silver** : `SQLExecutor` qui lance `scripts/sql/silver.sql` → `data/silver/silver.sqlite`. **3 ou 4 règles restent visibles en transformers FME** pour la note : `DateTimeConverter` (dates), concaténation du préfixe `PA`, `Tester` vers la table des rejets, gestion de `votant` objet ou liste dans le `JSONFragmenter`. Une seule table `REJET` (ligne, règle, motif).
   - **Gold** : `SQLExecutor` qui lance `scripts/sql/gold.sql` → `data/gold/gold.sqlite`.
 - Pas de workspace maître : le journal d'exécution, c'est le log FME.
-- **Contrat bronze** : les noms des tables et des colonnes bronze sont fixés dans le kit, pour que le SQL puisse être écrit et testé avant que le workspace FME existe.
+- **Contrat bronze** : les noms des tables et des colonnes bronze sont fixés dans le kit (prototype `scripts/python/`), pour que le SQL puisse être écrit et testé avant que le workspace FME existe.
 
 ### Pistes FME
 - **XML** : Reader XML sur `*.xml` (dans le zip), élément = `paragraphe`, aplatissement activé ; second Reader sur `metadonnees`, joint par FeatureMerger sur `fme_basename`. Si le texte mêlé de balises est mal lu, passer par un XQueryExtractor.
@@ -155,6 +155,7 @@ Organisation décidée le 10/12/2026 (D25) : les données sont rangées **par co
 data_an_m2/
 ├── CLAUDE.md            ← ce fichier (fiche de reprise)
 ├── DIFFICULTES.md       ← journal des difficultés, à remplir au fil de l'eau (voir ci-dessous)
+├── journal_decisions.md ← journal complet des décisions (D01, D02…), résumé en section 9
 ├── administratif/       ← lettre au prof, échanges
 ├── data/
 │   ├── raw/             ← sources d'origine (zip + csv), ne jamais modifier
@@ -204,9 +205,9 @@ Conventions : tables en MAJUSCULES (`D_DEPUTE`, `F_VOTE`, `REJET`) ; colonnes en
 | D22 | 2 mesures additives par fait ; pas de durée ni de mesure non additive stockée | Clos |
 | D23 | Un seul workspace FME, silver et gold en SQL via SQLExecutor | Clos |
 | D24 | Tableau de bord : 6 visuels, filtres genre et région | Outil à confirmer |
-| D25 | Arborescence : `data/{raw,bronze,silver,gold}`, `scripts/{sql,python}`, `fme/`, `dashboard/`, `rapport/` ; seule `gold.sqlite` versionnée ; journal `DIFFICULTES.md` à la racine | Clos |
+| D25 | Arborescence : `data/{raw,bronze,silver,gold}`, `scripts/{sql,python}`, `fme/`, `dashboard/`, `rapport/` ; seule `gold.sqlite` versionnée ; `DIFFICULTES.md` et `journal_decisions.md` à la racine | Clos |
 
-Journal complet : projet Claude « M2 - Projet data », `journal_decisions.md`. Toute nouvelle décision s'y ajoute (D26, D27…). **D25 reste à reporter dans le journal complet.**
+Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du dépôt (contexte, options, justification, conséquences de chaque décision). Toute nouvelle décision s'y ajoute (D26, D27…) **et** sa ligne de résumé ici. D06 et D10 à D15 sont à compléter.
 
 ## 10. Points ouverts
 
@@ -216,10 +217,12 @@ Journal complet : projet Claude « M2 - Projet data », `journal_decisions.md`. 
 4. **Date de rendu** et date du jalon J2 : à confirmer.
 5. **Lettre au prof** : elle évoquait l'âge et la profession comme ventilations. Ce ne sont ni des sources ni des faits : une phrase dans le rapport suffit (option prudente : une ligne au prof).
 6. `data/raw/sources.txt` est incomplet : ajouter les liens des débats et des votes, et la licence.
+7. **Journal des décisions** : D06 et D10 à D15 ne sont documentées nulle part dans le dépôt ; les retrouver (échanges du binôme) et compléter `journal_decisions.md`. Les entrées D01 à D24 ont été reconstituées le 10/12/2026 à partir de ce fichier : à relire par le binôme.
+8. **Chemins relatifs dans FME** : le dossier est sous OneDrive, avec des chemins absolus différents chez Adrien et Thibault.
 
 ## 11. Méthode de travail (« speedrun », D17)
 
-- **Avant la séance, Claude prépare un kit** : prototype Python qui produit `bronze.sqlite` avec exactement les colonnes que FME produira ; DDL ; `silver.sql` et `gold.sql` testés sur les vraies données ; profilage ; recette ; app Streamlit ; guide FME pas à pas ; brouillon du rapport.
+- **Avant la séance, Claude prépare un kit** (pas encore produit), rangé selon la section 8 : prototype Python qui produit `data/bronze/bronze.sqlite` avec exactement les colonnes que FME produira (`scripts/python/`) ; DDL, `silver.sql`, `gold.sql` testés sur les vraies données, profilage et recette (`scripts/sql/`) ; app Streamlit (`dashboard/`) ; guide FME pas à pas (`fme/guide_fme.md`) ; brouillon du rapport (`rapport/`).
 - **Pendant la séance de 4 h**, en parallèle : Adrien construit le workspace FME avec le guide ; Thibault exécute et relit le SQL, la recette et le tableau de bord. Puis relecture du rapport à deux et rendu.
 - **Règle d'or** : si une solution demande une jointure sur intervalles, un historique ou une nouvelle source, on documente la limite au lieu de la construire.
 
@@ -228,7 +231,7 @@ Journal complet : projet Claude « M2 - Projet data », `journal_decisions.md`. 
 - Ne **jamais** modifier `data/raw/`.
 - Toute modification de sources ou de faits est un **changement de sujet** : la signaler, elle doit passer par M. Paul.
 - Les workspaces FME (`.fmw`) se construisent dans FME Workbench : l'assistant écrit le SQL, les scripts Python, le guide et le rapport, pas le `.fmw`.
-- Chaque nouveau défaut s'ajoute à la section 5 ; chaque décision, au journal (section 9) ; **chaque difficulté rencontrée, à `DIFFICULTES.md`** (voir section 8).
+- Chaque nouveau défaut s'ajoute à la section 5 ; chaque décision, à `journal_decisions.md` et à son résumé (section 9) ; **chaque difficulté rencontrée, à `DIFFICULTES.md`** (voir section 8).
 - **Tenir ce fichier à jour** au fil du travail (arborescence, chemins, statuts, points ouverts) et mettre à jour la date en tête.
 - Respecter l'arborescence de la section 8 : fichiers SQL dans `scripts/sql/`, Python dans `scripts/python/`, bases dans `data/<couche>/`.
 - Commiter par petites étapes, avec un message en français.
