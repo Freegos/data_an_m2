@@ -27,7 +27,7 @@
 #!   EXPLICIT_BOOKMARK_ORDER="false"
 #!   FME_BUILD_NUM="26589"
 #!   FME_BULK_MODE_THRESHOLD="2000"
-#!   FME_DOCUMENT_GUID="bc325939-a0ee-4994-87f2-fb248077c142"
+#!   FME_DOCUMENT_GUID="0e1be376-4794-4daf-b2dd-e3b586ce4019"
 #!   FME_DOCUMENT_PRIORGUID="01654318-0b05-45de-a3cb-21d8dfe0b461,c1cee2f2-4603-4b8c-bff6-5064998248df"
 #!   FME_GEOMETRY_HANDLING="Enhanced"
 #!   FME_IMPLICIT_CSMAP_REPROJECTION_MODE="Auto"
@@ -61,10 +61,10 @@
 #!   TITLE=""
 #!   USAGE=""
 #!   USE_MARKDOWN=""
-#!   VIEW_POSITION="-1265.44 482.258"
+#!   VIEW_POSITION="-200 150"
 #!   WARN_INVALID_XFORM_PARAM="Yes"
 #!   WORKSPACE_VERSION="1"
-#!   ZOOM_SCALE="81"
+#!   ZOOM_SCALE="100"
 #! >
 #! <DATASETS>
 #! <DATASET
@@ -1069,10 +1069,10 @@
 #!   FEATURE_TYPE_NAME_QUALIFIER=""
 #!   IS_EDITABLE="false"
 #!   IDENTIFIER="2"
-#!   POSITION="-339.12503125031253 -230"
-#!   BOUNDING_RECT="-339.12503125031253 -230 436 65"
+#!   POSITION="0 0"
+#!   BOUNDING_RECT="0 0 436 65"
 #!   ORDER="500000000000089"
-#!   COLLAPSED="false"
+#!   COLLAPSED="true"
 #!   KEYWORD="CSV2_1"
 #!   PARMS_EDITED="true"
 #!   ENABLED="true"
@@ -1103,10 +1103,10 @@
 #!   FEATURE_TYPE_NAME_QUALIFIER=""
 #!   IS_EDITABLE="false"
 #!   IDENTIFIER="5"
-#!   POSITION="1668.7356873568742 -230"
-#!   BOUNDING_RECT="1668.7356873568742 -230 431 71"
+#!   POSITION="1400 0"
+#!   BOUNDING_RECT="1400 0 431 71"
 #!   ORDER="500000000000000"
-#!   COLLAPSED="false"
+#!   COLLAPSED="true"
 #!   KEYWORD="SQLITE3_1"
 #!   PARMS_EDITED="false"
 #!   ENABLED="true"
@@ -1142,10 +1142,10 @@
 #!   FEATURE_TYPE_NAME_QUALIFIER=""
 #!   IS_EDITABLE="false"
 #!   IDENTIFIER="12"
-#!   POSITION="1668.7 -500"
-#!   BOUNDING_RECT="1668.7 -500 431 71"
+#!   POSITION="1400 -160"
+#!   BOUNDING_RECT="1400 -160 431 71"
 #!   ORDER="500000000000092"
-#!   COLLAPSED="false"
+#!   COLLAPSED="true"
 #!   KEYWORD="SQLITE3_1"
 #!   PARMS_EDITED="false"
 #!   ENABLED="true"
@@ -1178,10 +1178,10 @@
 #!   FEATURE_TYPE_NAME_QUALIFIER=""
 #!   IS_EDITABLE="false"
 #!   IDENTIFIER="16"
-#!   POSITION="1668.7 -700"
-#!   BOUNDING_RECT="1668.7 -700 431 71"
+#!   POSITION="1400 -320"
+#!   BOUNDING_RECT="1400 -320 431 71"
 #!   ORDER="500000000000094"
-#!   COLLAPSED="false"
+#!   COLLAPSED="true"
 #!   KEYWORD="SQLITE3_1"
 #!   PARMS_EDITED="false"
 #!   ENABLED="true"
@@ -1210,10 +1210,10 @@
 #!   FEATURE_TYPE_NAME_QUALIFIER=""
 #!   IS_EDITABLE="false"
 #!   IDENTIFIER="20"
-#!   POSITION="1668.7 -900"
-#!   BOUNDING_RECT="1668.7 -900 431 71"
+#!   POSITION="1400 -480"
+#!   BOUNDING_RECT="1400 -480 431 71"
 #!   ORDER="500000000000096"
-#!   COLLAPSED="false"
+#!   COLLAPSED="true"
 #!   KEYWORD="SQLITE3_1"
 #!   PARMS_EDITED="false"
 #!   ENABLED="true"
@@ -1253,10 +1253,10 @@
 #!   FEATURE_TYPE_NAME_QUALIFIER=""
 #!   IS_EDITABLE="false"
 #!   IDENTIFIER="24"
-#!   POSITION="1668.7 -1100"
-#!   BOUNDING_RECT="1668.7 -1100 431 71"
+#!   POSITION="1400 -640"
+#!   BOUNDING_RECT="1400 -640 431 71"
 #!   ORDER="500000000000098"
-#!   COLLAPSED="false"
+#!   COLLAPSED="true"
 #!   KEYWORD="SQLITE3_1"
 #!   PARMS_EDITED="false"
 #!   ENABLED="true"
@@ -1289,8 +1289,8 @@
 #!   FEATURE_TYPE_NAME_QUALIFIER=""
 #!   IS_EDITABLE="false"
 #!   IDENTIFIER="7"
-#!   POSITION="-342.51565625031253 -1115"
-#!   BOUNDING_RECT="-342.51565625031253 -1115 439.390625 65"
+#!   POSITION="0 -320"
+#!   BOUNDING_RECT="0 -320 439.390625 65"
 #!   ORDER="500000000000000"
 #!   COLLAPSED="true"
 #!   KEYWORD="XML_1"
@@ -1319,8 +1319,8 @@
 #!   FEATURE_TYPE_NAME_QUALIFIER=""
 #!   IS_EDITABLE="false"
 #!   IDENTIFIER="10"
-#!   POSITION="-342.5 -830"
-#!   BOUNDING_RECT="-342.5 -830 439.390625 65"
+#!   POSITION="0 -640"
+#!   BOUNDING_RECT="0 -640 439.390625 65"
 #!   ORDER="500000000000090"
 #!   COLLAPSED="true"
 #!   KEYWORD="XML_1"
@@ -1351,8 +1351,8 @@
 #!   FEATURE_TYPE_NAME_QUALIFIER=""
 #!   IS_EDITABLE="false"
 #!   IDENTIFIER="8"
-#!   POSITION="-366.39065625031253 -1020"
-#!   BOUNDING_RECT="-366.39065625031253 -1020 463.265625 65"
+#!   POSITION="0 -480"
+#!   BOUNDING_RECT="0 -480 463.265625 65"
 #!   ORDER="500000000000000"
 #!   COLLAPSED="true"
 #!   KEYWORD="XML_1"
@@ -1426,8 +1426,8 @@
 #!   FEATURE_TYPE_NAME_QUALIFIER=""
 #!   IS_EDITABLE="false"
 #!   IDENTIFIER="9"
-#!   POSITION="-404.20315625031253 -925"
-#!   BOUNDING_RECT="-404.20315625031253 -925 501.078125 65"
+#!   POSITION="0 -160"
+#!   BOUNDING_RECT="0 -160 501.078125 65"
 #!   ORDER="500000000000000"
 #!   COLLAPSED="true"
 #!   KEYWORD="XML_1"
@@ -1826,14 +1826,15 @@
 #!   IDENTIFIER="3"
 #!   TYPE="AttributeManager"
 #!   VERSION="5"
-#!   POSITION="603.1290312903127 -264.37534375343751"
-#!   BOUNDING_RECT="603.1290312903127 -264.37534375343751 436 65"
+#!   POSITION="700 0"
+#!   BOUNDING_RECT="700 0 436 65"
 #!   ORDER="500000000000087"
 #!   PARMS_EDITED="true"
 #!   ENABLED="true"
 #!   LAST_PARM_EDIT="26589"
 #! >
 #!     <OUTPUT_FEAT NAME="OUTPUT"/>
+#!     <FEAT_COLLAPSED COLLAPSED="1"/>
 #!     <XFORM_ATTR ATTR_NAME="identifiant" IS_USER_CREATED="false" FEAT_INDEX="0" />
 #!     <XFORM_ATTR ATTR_NAME="prenom" IS_USER_CREATED="false" FEAT_INDEX="0" />
 #!     <XFORM_ATTR ATTR_NAME="nom" IS_USER_CREATED="false" FEAT_INDEX="0" />
@@ -1857,21 +1858,22 @@
 #!     <XFORM_PARM PARM_NAME="TRANSFORMER_GROUP" PARM_VALUE=""/>
 #!     <XFORM_PARM PARM_NAME="USER_EXPOSED_ATTRIBUTES" PARM_VALUE=""/>
 #!     <XFORM_PARM PARM_NAME="USER_MODIFIED_ATTRIBUTE_TYPES" PARM_VALUE=""/>
-#!     <XFORM_PARM PARM_NAME="XFORMER_NAME" PARM_VALUE="AttributeManager"/>
+#!     <XFORM_PARM PARM_NAME="XFORMER_NAME" PARM_VALUE="AM_DEPUTE"/>
 #!     <XFORM_PARM PARM_NAME="NULL_ATTR_MODE_DISPLAY" PARM_IS_LOOKUP="true" PARM_VALUE="No Substitution"/>
 #! </TRANSFORMER>
 #! <TRANSFORMER
 #!   IDENTIFIER="23"
 #!   TYPE="AttributeManager"
 #!   VERSION="5"
-#!   POSITION="300 -1100"
-#!   BOUNDING_RECT="300 -1100 436 65"
+#!   POSITION="700 -640"
+#!   BOUNDING_RECT="700 -640 436 65"
 #!   ORDER="500000000000097"
 #!   PARMS_EDITED="true"
 #!   ENABLED="true"
 #!   LAST_PARM_EDIT="26589"
 #! >
 #!     <OUTPUT_FEAT NAME="OUTPUT"/>
+#!     <FEAT_COLLAPSED COLLAPSED="1"/>
 #!     <XFORM_ATTR ATTR_NAME="uid_compte_rendu" IS_USER_CREATED="false" FEAT_INDEX="0" />
 #!     <XFORM_ATTR ATTR_NAME="xml_parent_id" IS_USER_CREATED="false" FEAT_INDEX="0" />
 #!     <XFORM_ATTR ATTR_NAME="rang" IS_USER_CREATED="false" FEAT_INDEX="0" />
@@ -1899,14 +1901,15 @@
 #!   IDENTIFIER="19"
 #!   TYPE="AttributeManager"
 #!   VERSION="5"
-#!   POSITION="300 -900"
-#!   BOUNDING_RECT="300 -900 436 65"
+#!   POSITION="700 -480"
+#!   BOUNDING_RECT="700 -480 436 65"
 #!   ORDER="500000000000095"
 #!   PARMS_EDITED="true"
 #!   ENABLED="true"
 #!   LAST_PARM_EDIT="26589"
 #! >
 #!     <OUTPUT_FEAT NAME="OUTPUT"/>
+#!     <FEAT_COLLAPSED COLLAPSED="1"/>
 #!     <XFORM_ATTR ATTR_NAME="uid_compte_rendu" IS_USER_CREATED="false" FEAT_INDEX="0" />
 #!     <XFORM_ATTR ATTR_NAME="xml_id" IS_USER_CREATED="false" FEAT_INDEX="0" />
 #!     <XFORM_ATTR ATTR_NAME="id_syceron" IS_USER_CREATED="false" FEAT_INDEX="0" />
@@ -1941,14 +1944,15 @@
 #!   IDENTIFIER="15"
 #!   TYPE="AttributeManager"
 #!   VERSION="5"
-#!   POSITION="300 -700"
-#!   BOUNDING_RECT="300 -700 436 65"
+#!   POSITION="700 -320"
+#!   BOUNDING_RECT="700 -320 436 65"
 #!   ORDER="500000000000093"
 #!   PARMS_EDITED="true"
 #!   ENABLED="true"
 #!   LAST_PARM_EDIT="26589"
 #! >
 #!     <OUTPUT_FEAT NAME="OUTPUT"/>
+#!     <FEAT_COLLAPSED COLLAPSED="1"/>
 #!     <XFORM_ATTR ATTR_NAME="uid" IS_USER_CREATED="false" FEAT_INDEX="0" />
 #!     <XFORM_ATTR ATTR_NAME="seance_ref" IS_USER_CREATED="false" FEAT_INDEX="0" />
 #!     <XFORM_ATTR ATTR_NAME="source_fichier" IS_USER_CREATED="false" FEAT_INDEX="0" />
@@ -1972,14 +1976,15 @@
 #!   IDENTIFIER="11"
 #!   TYPE="AttributeManager"
 #!   VERSION="5"
-#!   POSITION="300 -500"
-#!   BOUNDING_RECT="300 -500 436 65"
+#!   POSITION="700 -160"
+#!   BOUNDING_RECT="700 -160 436 65"
 #!   ORDER="500000000000091"
 #!   PARMS_EDITED="true"
 #!   ENABLED="true"
 #!   LAST_PARM_EDIT="26589"
 #! >
 #!     <OUTPUT_FEAT NAME="OUTPUT"/>
+#!     <FEAT_COLLAPSED COLLAPSED="1"/>
 #!     <XFORM_ATTR ATTR_NAME="uid" IS_USER_CREATED="false" FEAT_INDEX="0" />
 #!     <XFORM_ATTR ATTR_NAME="date_seance" IS_USER_CREATED="false" FEAT_INDEX="0" />
 #!     <XFORM_ATTR ATTR_NAME="date_seance_jour" IS_USER_CREATED="false" FEAT_INDEX="0" />
@@ -2630,7 +2635,7 @@ FACTORY_DEF * TeeFactory    FACTORY_NAME "seanceRef_XML_1 Splitter"    INPUT FEA
 FACTORY_DEF * TeeFactory    FACTORY_NAME "orateur_XML_1 Splitter"    INPUT FEATURE_TYPE orateur    OUTPUT FEATURE_TYPE orateur_XML_1
 DEFAULT_MACRO WB_CURRENT_CONTEXT
 # -------------------------------------------------------------------------
-FACTORY_DEF {*} AttrSetFactory    COMMAND_PARM_EVALUATION SINGLE_PASS    FACTORY_NAME { AttributeManager }    INPUT  FEATURE_TYPE CSV_CSV2_1    MULTI_FEATURE_MODE { NO }    NULL_ATTR_MODE { NO_OP }    ATTRSET_CREATE_DIRECTIVES _PROPAGATE_MISSING_FDIV    ACTION_COLUMN 4    DEF_VAL_COLUMN 2    NUM_OF_COLUMNS 5    MISSING_INPUT_ATTR_HANDLING RENAME_SET_VALUE REMOVE    ATTR_ACTION { "identifiant" "identifiant" "" "uint32" "NO_OP" }      ATTR_ACTION { "Pr<u00e9>nom" "prenom" "" "varchar<openparen>16<closeparen>" "RENAME_SET_VALUE" }      ATTR_ACTION { "Nom" "nom" "" "varchar<openparen>24<closeparen>" "RENAME_SET_VALUE" }      ATTR_ACTION { "R<u00e9>gion" "region" "" "varchar<openparen>32<closeparen>" "RENAME_SET_VALUE" }      ATTR_ACTION { "D<u00e9>partement" "departement" "" "varchar<openparen>32<closeparen>" "RENAME_SET_VALUE" }      ATTR_ACTION { "Num<u00e9>ro<space>de<space>circonscription" "num_circonscription" "" "uint32" "RENAME_SET_VALUE" }      ATTR_ACTION { "Profession" "profession" "" "varchar<openparen>80<closeparen>" "RENAME_SET_VALUE" }      ATTR_ACTION { "Groupe<space>politique<space><openparen>complet<closeparen>" "groupe_complet" "" "varchar<openparen>48<closeparen>" "RENAME_SET_VALUE" }      ATTR_ACTION { "Groupe<space>politique<space><openparen>abr<u00e9>g<u00e9><closeparen>" "groupe_abrege" "" "varchar<openparen>7<closeparen>" "RENAME_SET_VALUE" }      ATTR_ACTION { "" "source_fichier" "<at>Value<openparen>fme_basename<closeparen>" "varchar<openparen>200<closeparen>" "SET_TO" }      ATTR_ACTION { "" "date_chargement" "<at>Left<openparen><at>DateTimeFormat<openparen><at>DateTimeNow<openparen><closeparen><comma>%Y-%m-%dT%H:%M:%S<closeparen><comma>19<closeparen>" "varchar<openparen>200<closeparen>" "SET_TO" }      ATTR_ACTION { "fme_basename" "fme_basename" "" "varchar<openparen>50<closeparen>" "REMOVE" }    OUTPUT { OUTPUT FEATURE_TYPE AttributeManager_OUTPUT        }
+FACTORY_DEF {*} AttrSetFactory    COMMAND_PARM_EVALUATION SINGLE_PASS    FACTORY_NAME { AM_DEPUTE }    INPUT  FEATURE_TYPE CSV_CSV2_1    MULTI_FEATURE_MODE { NO }    NULL_ATTR_MODE { NO_OP }    ATTRSET_CREATE_DIRECTIVES _PROPAGATE_MISSING_FDIV    ACTION_COLUMN 4    DEF_VAL_COLUMN 2    NUM_OF_COLUMNS 5    MISSING_INPUT_ATTR_HANDLING RENAME_SET_VALUE REMOVE    ATTR_ACTION { "identifiant" "identifiant" "" "uint32" "NO_OP" }      ATTR_ACTION { "Pr<u00e9>nom" "prenom" "" "varchar<openparen>16<closeparen>" "RENAME_SET_VALUE" }      ATTR_ACTION { "Nom" "nom" "" "varchar<openparen>24<closeparen>" "RENAME_SET_VALUE" }      ATTR_ACTION { "R<u00e9>gion" "region" "" "varchar<openparen>32<closeparen>" "RENAME_SET_VALUE" }      ATTR_ACTION { "D<u00e9>partement" "departement" "" "varchar<openparen>32<closeparen>" "RENAME_SET_VALUE" }      ATTR_ACTION { "Num<u00e9>ro<space>de<space>circonscription" "num_circonscription" "" "uint32" "RENAME_SET_VALUE" }      ATTR_ACTION { "Profession" "profession" "" "varchar<openparen>80<closeparen>" "RENAME_SET_VALUE" }      ATTR_ACTION { "Groupe<space>politique<space><openparen>complet<closeparen>" "groupe_complet" "" "varchar<openparen>48<closeparen>" "RENAME_SET_VALUE" }      ATTR_ACTION { "Groupe<space>politique<space><openparen>abr<u00e9>g<u00e9><closeparen>" "groupe_abrege" "" "varchar<openparen>7<closeparen>" "RENAME_SET_VALUE" }      ATTR_ACTION { "" "source_fichier" "<at>Value<openparen>fme_basename<closeparen>" "varchar<openparen>200<closeparen>" "SET_TO" }      ATTR_ACTION { "" "date_chargement" "<at>Left<openparen><at>DateTimeFormat<openparen><at>DateTimeNow<openparen><closeparen><comma>%Y-%m-%dT%H:%M:%S<closeparen><comma>19<closeparen>" "varchar<openparen>200<closeparen>" "SET_TO" }      ATTR_ACTION { "fme_basename" "fme_basename" "" "varchar<openparen>50<closeparen>" "REMOVE" }    OUTPUT { OUTPUT FEATURE_TYPE AM_DEPUTE_OUTPUT        }
 # -------------------------------------------------------------------------
 FACTORY_DEF {*} AttrSetFactory    COMMAND_PARM_EVALUATION SINGLE_PASS    FACTORY_NAME { AM_SEANCE }    INPUT  FEATURE_TYPE metadonnees_XML_1    MULTI_FEATURE_MODE { NO }    NULL_ATTR_MODE { NO_OP }    ATTRSET_CREATE_DIRECTIVES _PROPAGATE_MISSING_FDIV    ACTION_COLUMN 4    DEF_VAL_COLUMN 2    NUM_OF_COLUMNS 5    MISSING_INPUT_ATTR_HANDLING RENAME_SET_VALUE REMOVE    ATTR_ACTION { "" "uid" "<at>Value<openparen>fme_basename<closeparen>" "varchar<openparen>200<closeparen>" "SET_TO" }      ATTR_ACTION { "dateSeance" "date_seance" "" "varchar<openparen>200<closeparen>" "RENAME_SET_VALUE" }      ATTR_ACTION { "dateSeanceJour" "date_seance_jour" "" "varchar<openparen>200<closeparen>" "RENAME_SET_VALUE" }      ATTR_ACTION { "numSeanceJour" "num_seance_jour" "" "varchar<openparen>200<closeparen>" "RENAME_SET_VALUE" }      ATTR_ACTION { "numSeance" "num_seance" "" "varchar<openparen>200<closeparen>" "RENAME_SET_VALUE" }      ATTR_ACTION { "session" "session" "" "varchar<openparen>200<closeparen>" "NO_OP" }      ATTR_ACTION { "" "source_fichier" "<at>Value<openparen>fme_basename<closeparen>" "varchar<openparen>200<closeparen>" "SET_TO" }      ATTR_ACTION { "" "date_chargement" "<at>Left<openparen><at>DateTimeFormat<openparen><at>DateTimeNow<openparen><closeparen><comma>%Y-%m-%dT%H:%M:%S<closeparen><comma>19<closeparen>" "varchar<openparen>200<closeparen>" "SET_TO" }    OUTPUT { OUTPUT FEATURE_TYPE AM_SEANCE_OUTPUT        }
 # -------------------------------------------------------------------------
@@ -2641,7 +2646,7 @@ FACTORY_DEF {*} AttrSetFactory    COMMAND_PARM_EVALUATION SINGLE_PASS    FACTORY
 FACTORY_DEF {*} AttrSetFactory    COMMAND_PARM_EVALUATION SINGLE_PASS    FACTORY_NAME { AM_ORATEUR }    INPUT  FEATURE_TYPE orateur_XML_1    MULTI_FEATURE_MODE { NO }    NULL_ATTR_MODE { NO_OP }    ATTRSET_CREATE_DIRECTIVES _PROPAGATE_MISSING_FDIV    ACTION_COLUMN 4    DEF_VAL_COLUMN 2    NUM_OF_COLUMNS 5    MISSING_INPUT_ATTR_HANDLING RENAME_SET_VALUE REMOVE    ATTR_ACTION { "" "uid_compte_rendu" "<at>Value<openparen>fme_basename<closeparen>" "varchar<openparen>200<closeparen>" "SET_TO" }      ATTR_ACTION { "xml_parent_id" "xml_parent_id" "" "varchar<openparen>200<closeparen>" "NO_OP" }      ATTR_ACTION { "xml_parent_child_pos" "rang" "" "varchar<openparen>200<closeparen>" "RENAME_SET_VALUE" }      ATTR_ACTION { "nom" "nom" "" "varchar<openparen>200<closeparen>" "NO_OP" }      ATTR_ACTION { "id" "id" "" "varchar<openparen>200<closeparen>" "NO_OP" }      ATTR_ACTION { "qualite" "qualite" "" "varchar<openparen>200<closeparen>" "NO_OP" }      ATTR_ACTION { "" "source_fichier" "<at>Value<openparen>fme_basename<closeparen>" "varchar<openparen>200<closeparen>" "SET_TO" }      ATTR_ACTION { "" "date_chargement" "<at>Left<openparen><at>DateTimeFormat<openparen><at>DateTimeNow<openparen><closeparen><comma>%Y-%m-%dT%H:%M:%S<closeparen><comma>19<closeparen>" "varchar<openparen>200<closeparen>" "SET_TO" }    OUTPUT { OUTPUT FEATURE_TYPE AM_ORATEUR_OUTPUT        }
 # -------------------------------------------------------------------------
 
-FACTORY_DEF * RoutingFactory FACTORY_NAME "Destination Feature Type Routing Correlator"   COMMAND_PARM_EVALUATION SINGLE_PASS   INPUT FEATURE_TYPE *    ROUTE FME_GENERIC AttributeManager_OUTPUT TO SQLITE3 __GO_TO_FINAL_OUTPUT_ROUTER__ multi_writer_id,0,<at>SupplyAttributes<openparen>ENCODED<comma>__wb_out_feat_type__<comma>B_DEPUTE<closeparen> GEOMETRY   ROUTE FME_GENERIC AM_SEANCE_OUTPUT TO SQLITE3 __GO_TO_FINAL_OUTPUT_ROUTER__ multi_writer_id,0,<at>SupplyAttributes<openparen>ENCODED<comma>__wb_out_feat_type__<comma>B_SEANCE<closeparen> GEOMETRY   ROUTE FME_GENERIC AM_SEANCE_REF_OUTPUT TO SQLITE3 __GO_TO_FINAL_OUTPUT_ROUTER__ multi_writer_id,0,<at>SupplyAttributes<openparen>ENCODED<comma>__wb_out_feat_type__<comma>B_SEANCE_REF<closeparen> GEOMETRY   ROUTE FME_GENERIC AM_PARAGRAPHE_OUTPUT TO SQLITE3 __GO_TO_FINAL_OUTPUT_ROUTER__ multi_writer_id,0,<at>SupplyAttributes<openparen>ENCODED<comma>__wb_out_feat_type__<comma>B_PARAGRAPHE<closeparen> GEOMETRY   ROUTE FME_GENERIC AM_ORATEUR_OUTPUT TO SQLITE3 __GO_TO_FINAL_OUTPUT_ROUTER__ multi_writer_id,0,<at>SupplyAttributes<openparen>ENCODED<comma>__wb_out_feat_type__<comma>B_ORATEUR<closeparen> GEOMETRY   FEATURE_TYPE_ATTRIBUTE __wb_out_feat_type__   OUTPUT ROUTED FEATURE_TYPE *    OUTPUT NOT_ROUTED FEATURE_TYPE __nuke_me__ @Tcl2("FME_StatMessage 818059 [FME_GetAttribute fme_template_feature_type] 818060 818061 fme_warn")
+FACTORY_DEF * RoutingFactory FACTORY_NAME "Destination Feature Type Routing Correlator"   COMMAND_PARM_EVALUATION SINGLE_PASS   INPUT FEATURE_TYPE *    ROUTE FME_GENERIC AM_DEPUTE_OUTPUT TO SQLITE3 __GO_TO_FINAL_OUTPUT_ROUTER__ multi_writer_id,0,<at>SupplyAttributes<openparen>ENCODED<comma>__wb_out_feat_type__<comma>B_DEPUTE<closeparen> GEOMETRY   ROUTE FME_GENERIC AM_SEANCE_OUTPUT TO SQLITE3 __GO_TO_FINAL_OUTPUT_ROUTER__ multi_writer_id,0,<at>SupplyAttributes<openparen>ENCODED<comma>__wb_out_feat_type__<comma>B_SEANCE<closeparen> GEOMETRY   ROUTE FME_GENERIC AM_SEANCE_REF_OUTPUT TO SQLITE3 __GO_TO_FINAL_OUTPUT_ROUTER__ multi_writer_id,0,<at>SupplyAttributes<openparen>ENCODED<comma>__wb_out_feat_type__<comma>B_SEANCE_REF<closeparen> GEOMETRY   ROUTE FME_GENERIC AM_PARAGRAPHE_OUTPUT TO SQLITE3 __GO_TO_FINAL_OUTPUT_ROUTER__ multi_writer_id,0,<at>SupplyAttributes<openparen>ENCODED<comma>__wb_out_feat_type__<comma>B_PARAGRAPHE<closeparen> GEOMETRY   ROUTE FME_GENERIC AM_ORATEUR_OUTPUT TO SQLITE3 __GO_TO_FINAL_OUTPUT_ROUTER__ multi_writer_id,0,<at>SupplyAttributes<openparen>ENCODED<comma>__wb_out_feat_type__<comma>B_ORATEUR<closeparen> GEOMETRY   FEATURE_TYPE_ATTRIBUTE __wb_out_feat_type__   OUTPUT ROUTED FEATURE_TYPE *    OUTPUT NOT_ROUTED FEATURE_TYPE __nuke_me__ @Tcl2("FME_StatMessage 818059 [FME_GetAttribute fme_template_feature_type] 818060 818061 fme_warn")
 # -------------------------------------------------------------------------
 
 FACTORY_DEF * TeeFactory   FACTORY_NAME "Final Output Nuker"   INPUT FEATURE_TYPE __nuke_me__
