@@ -169,6 +169,7 @@ Organisation décidée le 10/12/2026 (D25) : les données sont rangées **par co
 ```
 data_an_m2/
 ├── CLAUDE.md            ← ce fichier (fiche de reprise)
+├── .claude/skills/fmw/  ← skill Claude Code : inspecter, modifier, exécuter les .fmw (D28)
 ├── DIFFICULTES.md       ← journal des difficultés, à remplir au fil de l'eau (voir ci-dessous)
 ├── journal_decisions.md ← journal complet des décisions (D01, D02…), résumé en section 9
 ├── administratif/       ← lettre au prof, échanges
@@ -223,8 +224,9 @@ Conventions : tables en MAJUSCULES (`D_DEPUTE`, `F_VOTE`, `REJET`) ; colonnes en
 | D25 | Arborescence : `data/{raw,bronze,silver,gold}`, `scripts/{sql,python}`, `fme/`, `dashboard/`, `rapport/` ; seule `gold.sqlite` versionnée ; `DIFFICULTES.md` et `journal_decisions.md` à la racine | Clos |
 | **D26** | **Le plus de FME possible** : transformations en transformers ; SQL limité aux DDL, à la recette, au profilage (et aux cas impraticables justifiés) ; Python limité au prototype bronze | Clos |
 | D27 | Un workspace par couche (`01_bronze`, `02_silver`, `03_gold`) + lanceur `00_pipeline` (WorkspaceRunner) | Clos |
+| D28 | Skill `fmw` : l'assistant modifie et exécute les `.fmw` par fichier ; readers, writers et nouveaux types de transformers posés dans Workbench | Clos |
 
-Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du dépôt (contexte, options, justification, conséquences de chaque décision). Toute nouvelle décision s'y ajoute (D28, D29…) **et** sa ligne de résumé ici. D06 et D10 à D15 sont à compléter.
+Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du dépôt (contexte, options, justification, conséquences de chaque décision). Toute nouvelle décision s'y ajoute (D29, D30…) **et** sa ligne de résumé ici. D06 et D10 à D15 sont à compléter.
 
 ## 10. Points ouverts
 
@@ -250,7 +252,7 @@ Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du 
 - Répondre et documenter **en français**.
 - Ne **jamais** modifier `data/raw/`.
 - Toute modification de sources ou de faits est un **changement de sujet** : la signaler, elle doit passer par M. Paul.
-- Les workspaces FME (`.fmw`) se construisent dans FME Workbench : l'assistant écrit le guide FME, le SQL strictement nécessaire, le prototype Python et le rapport, pas le `.fmw`.
+- **Workspaces FME (D28)** : les readers, les writers et la première instance de chaque type de transformer se posent **dans Workbench** (par le binôme). L'assistant peut ensuite **inspecter, configurer, cloner, relier, exécuter (`fme.exe`) et vérifier** les `.fmw` par fichier avec le skill **`fmw`** (`.claude/skills/fmw/SKILL.md`), en modifiant toujours les deux parties du fichier. Il ne touche jamais un `.fmw` ouvert dans Workbench (présence d'un `.fmw.recover`), et tout `.fmw` modifié est rouvert et enregistré dans Workbench par un humain avant d'être commité.
 - **Privilégier FME (D26)** : ne pas proposer de SQL ou de Python pour une transformation faisable en transformers FME ; la décrire dans `fme/guide_fme.md` (transformer, paramètres, ordre).
 - Chaque nouveau défaut s'ajoute à la section 5 ; chaque décision, à `journal_decisions.md` et à son résumé (section 9) ; **chaque difficulté rencontrée, à `DIFFICULTES.md`** (voir section 8).
 - **Tenir ce fichier à jour** au fil du travail (arborescence, chemins, statuts, points ouverts) et mettre à jour la date en tête.

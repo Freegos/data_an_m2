@@ -144,3 +144,13 @@ Copier le modèle à la fin du fichier, avec le numéro suivant, puis ajouter la
 - **Conséquences** : chemins relatifs obligatoires ; règle « un seul éditeur par `.fmw` à la fois ».
 - **Statut** : Clos
 - **Liens** : remplace D23 (avec D26) ; CLAUDE.md §6 ; `fme/README.md`.
+
+### D28 — Skill `fmw` : modifier et exécuter les workspaces par fichier
+- **Date / auteur** : 10/12/2026, Thibault (scripts) et Adrien, avec Claude
+- **Contexte** : D26 met l'essentiel du travail dans FME ; l'assistant ne pouvait jusqu'ici qu'écrire un guide. Thibault a écrit `fmw_inspect.py` et `fmw_edit.py`, et `fme.exe` (FME 2026.3, licence Student) est utilisable en ligne de commande.
+- **Options envisagées** : (A) l'assistant n'écrit que le guide ; (B) l'assistant génère des `.fmw` complets par texte ; (C) le binôme pose readers, writers et un exemplaire de chaque transformer dans Workbench, puis l'assistant configure, clone, relie, exécute et vérifie par fichier.
+- **Décision** : C, outillée par le skill `.claude/skills/fmw/`.
+- **Justification** : un test (modification d'un `DateTimeConverter` dans les deux parties, `--check`, exécution par `fme.exe`) a réussi. En revanche, un reader, un writer ou un `AttributeManager` complet occupe des dizaines de Ko de partie 1 (schémas, formulaires base64) : les inventer serait fragile, alors que Workbench les crée en 2 minutes.
+- **Conséquences** : un `.fmw` modifié par l'assistant est rouvert et enregistré dans Workbench (qui régénère la partie 2) avant d'être commité ; on ne touche jamais un `.fmw` ouvert (fichier `.recover`).
+- **Statut** : Clos
+- **Liens** : D26, D27 ; `.claude/skills/fmw/SKILL.md`.
