@@ -67,7 +67,7 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Problème** : une prise de parole interrompue est découpée en plusieurs `paragraphe` (texte finissant par « … »).
 - **Impact** : surcompte des interventions des orateurs souvent interrompus, donc biais directement lié à la question 2.
 - **Solution / contournement** : fusion des morceaux d'une même intervention.
-- **Statut** : à implémenter (silver.sql)
+- **Statut** : à implémenter (`fme/02_silver.fmw`)
 - **Liens** : CLAUDE.md §5.
 
 ### DIF-06 — Orateurs hors référentiel et orateurs collectifs
@@ -85,7 +85,7 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Problème** : `roledebat="president"` est parfois absent.
 - **Impact** : les interventions de présidence gonfleraient la parole du député qui préside.
 - **Solution / contournement** : détection par le nom de l'orateur (« M. le président », « Mme la présidente »), exclusion des faits.
-- **Statut** : à implémenter (silver.sql)
+- **Statut** : à implémenter (`fme/02_silver.fmw`)
 - **Liens** : CLAUDE.md §5.
 
 ## Modélisation
@@ -104,7 +104,7 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Couche** : gold
 - **Problème** : le XML indique qui interrompt, pas qui est interrompu.
 - **Impact** : la question 2 (« par qui ? ») est sans réponse sans règle explicite.
-- **Solution / contournement** : interrompu = orateur du dernier paragraphe `PAROLE` précédent dans la séance (`LAG` sur `ordre_absolu_seance`). Rôle multiple de D_DEPUTE dans F_INTERRUPTION.
+- **Solution / contournement** : interrompu = orateur du dernier paragraphe `PAROLE` précédent dans la séance (tri sur `ordre_absolu_seance`, valeur de la feature précédente dans FME). Rôle multiple de D_DEPUTE dans F_INTERRUPTION.
 - **Statut** : résolu (règle)
 - **Liens** : CLAUDE.md §4.
 

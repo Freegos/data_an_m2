@@ -108,7 +108,7 @@ Copier le modèle à la fin du fichier, avec le numéro suivant, puis ajouter la
 
 ### D23 — Un seul workspace FME, silver et gold en SQL
 - **Décision** : un workspace avec trois signets ; silver et gold lancés par `SQLExecutor` ; 3 ou 4 règles visibles en transformers FME.
-- **Statut** : Clos
+- **Statut** : **Remplacée par D26 et D27** (10/12/2026)
 - **Liens** : CLAUDE.md §6.
 
 ### D24 — Tableau de bord : 6 visuels, filtres genre et région
@@ -124,3 +124,23 @@ Copier le modèle à la fin du fichier, avec le numéro suivant, puis ajouter la
 - **Justification** : l'arborescence reflète le médaillon ; bronze et silver sont lourds et régénérables ; gold est petite et nécessaire au tableau de bord et au rendu.
 - **Statut** : Clos
 - **Liens** : CLAUDE.md §8.
+
+### D26 — Le plus de FME possible, le moins de Python et de SQL
+- **Date / auteur** : 10/12/2026, Adrien
+- **Contexte** : D23 confiait silver et gold à des scripts SQL lancés par `SQLExecutor`, FME ne servant qu'à la lecture et à 3 ou 4 règles « vitrines ». Or le cours porte sur FME, et c'est la maîtrise de l'outil qui est évaluée.
+- **Options envisagées** : (A) SQL pour silver et gold (D23) ; (B) transformers FME partout où c'est raisonnable, SQL et Python seulement en dernier recours.
+- **Décision** : B. Toute transformation faisable en transformers FME se fait dans FME. Le SQL est limité aux DDL (livrables), au profilage, à la recette, et aux traitements impraticables en transformers (justifiés dans `DIFFICULTES.md`). Le Python est limité au prototype bronze, outil de préparation hors chaîne livrée.
+- **Justification** : le workspace montre le travail d'ingénierie (chaque règle de qualité devient un transformer visible et documentable) ; une seule technologie à maintenir pour la chaîne.
+- **Conséquences** : `silver.sql` et `gold.sql` disparaissent ; le guide FME (`fme/guide_fme.md`) devient la pièce centrale du kit ; plus de temps à passer dans FME pendant la séance.
+- **Statut** : Clos
+- **Liens** : remplace D23 (avec D27) ; CLAUDE.md §6.
+
+### D27 — Un workspace FME par couche, plus un lanceur
+- **Date / auteur** : 10/12/2026, Adrien (avec Claude)
+- **Contexte** : avec D26, silver et gold deviennent de vrais workspaces ; le binôme travaille en parallèle sur un dépôt git.
+- **Options envisagées** : un seul workspace à signets (D23) ; un par couche avec ou sans lanceur ; un par source et par couche.
+- **Décision** : `fme/01_bronze.fmw`, `02_silver.fmw`, `03_gold.fmw`, chacun lisant la base SQLite de la couche précédente, et `00_pipeline.fmw` qui les enchaîne par `WorkspaceRunner`.
+- **Justification** : les lectures bronze (665 XML, 9 969 JSON) sont longues et ne sont pas relancées à chaque essai en aval ; git ne fusionne pas les `.fmw`, un fichier par couche permet à deux personnes de travailler en même temps ; le médaillon est lisible dans l'arborescence ; le lanceur rejoue toute la chaîne d'un clic.
+- **Conséquences** : chemins relatifs obligatoires ; règle « un seul éditeur par `.fmw` à la fois ».
+- **Statut** : Clos
+- **Liens** : remplace D23 (avec D26) ; CLAUDE.md §6 ; `fme/README.md`.

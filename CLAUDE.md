@@ -96,7 +96,7 @@ Les mesures non additives (part de parole, taux de participation, interruptions 
 - **hiérarchie** département → région dans DEPUTE ;
 - XML et JSON à aplatir.
 
-**Règle « interrompu »** : l'orateur du dernier paragraphe `PAROLE` qui précède l'interruption dans la même séance (tri sur `ordre_absolu_seance`, `LAG` en SQL).
+**Règle « interrompu »** : l'orateur du dernier paragraphe `PAROLE` qui précède l'interruption dans la même séance (tri sur `ordre_absolu_seance` ; dans FME : `Sorter` puis `AttributeManager` avec valeurs des features précédentes, ou équivalent).
 
 **Analyse par région des protagonistes** : grâce au rôle multiple, on peut ventiler les interruptions par région de celui qui interrompt et de celui qui est interrompu. Toujours **rapporter au nombre de députés** de la région, **contrôler à groupe égal** (la région est liée à la couleur politique) et signaler les **petites régions** (Corse, outre-mer, Français de l'étranger).
 
@@ -124,14 +124,23 @@ La fiche demande au moins 15 types de défauts, sur au moins 2 sources, dans 4 c
 | *Référence* | *Groupe identifié par libellé (CSV) et par `PO…` (JSON), plusieurs `PO` pour un même groupe* | *CSV, JSON* | *Constaté ; contourné par D19* |
 | *Valeur* | *Intitulés de points incohérents (casse, « (suite) »)* | *XML* | *Constaté ; hors périmètre (pas de TYPE_DEBAT)* |
 
-## 6. Médaillon et FME (D23)
+## 6. Médaillon et FME (D26, D27)
 
-- **Un seul workspace FME**, avec trois signets :
-  - **Bronze** : 3 readers (CSV ; XML lu dans le zip ; JSON lu dans le zip) → `data/bronze/bronze.sqlite`, copie fidèle + métadonnées d'ingestion (fichier, date de chargement).
-  - **Silver** : `SQLExecutor` qui lance `scripts/sql/silver.sql` → `data/silver/silver.sqlite`. **3 ou 4 règles restent visibles en transformers FME** pour la note : `DateTimeConverter` (dates), concaténation du préfixe `PA`, `Tester` vers la table des rejets, gestion de `votant` objet ou liste dans le `JSONFragmenter`. Une seule table `REJET` (ligne, règle, motif).
-  - **Gold** : `SQLExecutor` qui lance `scripts/sql/gold.sql` → `data/gold/gold.sqlite`.
-- Pas de workspace maître : le journal d'exécution, c'est le log FME.
-- **Contrat bronze** : les noms des tables et des colonnes bronze sont fixés dans le kit (prototype `scripts/python/`), pour que le SQL puisse être écrit et testé avant que le workspace FME existe.
+**Principe (D26) : le plus de FME possible, le moins de Python et de SQL.** Toute transformation faisable raisonnablement avec des transformers FME (renommage, typage, dates, chaînes, jointures, tri, agrégats, tests, rejets) **se fait dans FME**. Le SQL ne sert qu'à ce qui l'exige : les DDL (livrables), la recette et le profilage, et un `SQLExecutor` uniquement si un traitement est vraiment impraticable en transformers (le justifier dans `DIFFICULTES.md`). Le Python se limite au prototype bronze, un **outil de préparation** qui ne fait pas partie de la chaîne livrée.
+
+**Un workspace par couche, plus un lanceur (D27, remplace D23)**, dans `fme/` :
+
+| Fichier | Lit | Écrit | Contenu |
+|---|---|---|---|
+| `00_pipeline.fmw` | — | — | 3 `WorkspaceRunner` qui enchaînent les couches dans l'ordre (tout relancer d'un clic) |
+| `01_bronze.fmw` | `data/raw/` (dans les zip) | `data/bronze/bronze.sqlite` | 3 readers (CSV ; XML ; JSON), aplatissement, copie fidèle + métadonnées d'ingestion (fichier, date de chargement) |
+| `02_silver.fmw` | `bronze.sqlite` | `data/silver/silver.sqlite` | Nettoyage en transformers : `DateTimeConverter` (dates), préfixe `PA`, retrait des balises, fusion des interventions coupées, genre par la civilité, `Tester` vers la table `REJET` (ligne, règle, motif) ; base relationnelle 6 tables, 6 FK |
+| `03_gold.fmw` | `silver.sqlite` | `data/gold/gold.sqlite` | Dimensions et faits de l'étoile (jointures, clés de substitution, membre inconnu, règle « interrompu ») |
+
+- **Pourquoi plusieurs fichiers** : les lectures bronze sont longues (665 XML, 9 969 JSON) et ne sont pas relancées à chaque essai sur silver ou gold ; git ne fusionne pas les `.fmw`, donc **un fichier = un seul éditeur à la fois** (Adrien et Thibault travaillent en parallèle sur deux couches) ; le médaillon est lisible dans l'arborescence.
+- **Chemins relatifs** (paramètres publiés ou `$(FME_MF_DIR)`), car le dossier OneDrive n'a pas le même chemin chez les deux membres du binôme.
+- Le journal d'exécution, ce sont les logs FME (non versionnés).
+- **Contrat bronze** : les noms des tables et des colonnes bronze sont fixés par le prototype `scripts/python/bronze.py` ; `01_bronze.fmw` doit produire **exactement** les mêmes tables et colonnes (et les mêmes comptages, qui servent de recette).
 
 ### Pistes FME
 - **XML** : Reader XML sur `*.xml` (dans le zip), élément = `paragraphe`, aplatissement activé ; second Reader sur `metadonnees`, joint par FeatureMerger sur `fme_basename`. Si le texte mêlé de balises est mal lu, passer par un XQueryExtractor.
@@ -163,9 +172,9 @@ data_an_m2/
 │   ├── silver/          ← silver.sqlite  (non versionné, régénérable)
 │   └── gold/            ← gold.sqlite    (VERSIONNÉ : lu par le tableau de bord, rendu au prof)
 ├── scripts/
-│   ├── sql/             ← ddl_source.sql, ddl_gold.sql, silver.sql, gold.sql, recette.sql, profilage.sql
-│   └── python/          ← prototype Python du bronze (contrat bronze)
-├── fme/                 ← projet.fmw (signets bronze, silver, gold) + guide_fme.md (pas à pas)
+│   ├── sql/             ← ddl_source.sql, ddl_gold.sql, recette.sql, profilage.sql (SQL réduit au strict nécessaire, D26)
+│   └── python/          ← bronze.py : prototype du bronze (contrat bronze), outil de préparation hors chaîne livrée
+├── fme/                 ← 00_pipeline, 01_bronze, 02_silver, 03_gold (.fmw, D27) + guide_fme.md (pas à pas)
 ├── dashboard/           ← app.py (Streamlit) et captures/
 └── rapport/             ← rapport (8 à 10 pages visées, 15 max)
 ```
@@ -203,11 +212,13 @@ Conventions : tables en MAJUSCULES (`D_DEPUTE`, `F_VOTE`, `REJET`) ; colonnes en
 | D20 | Dimensions DATE_HEURE, DEPUTE (genre, groupe, département → région), GROUPE | Clos |
 | D21 | Base relationnelle : 6 tables, 6 clés étrangères | Clos |
 | D22 | 2 mesures additives par fait ; pas de durée ni de mesure non additive stockée | Clos |
-| D23 | Un seul workspace FME, silver et gold en SQL via SQLExecutor | Clos |
+| D23 | Un seul workspace FME, silver et gold en SQL via SQLExecutor | **Remplacée par D26 et D27** |
 | D24 | Tableau de bord : 6 visuels, filtres genre et région | Outil à confirmer |
 | D25 | Arborescence : `data/{raw,bronze,silver,gold}`, `scripts/{sql,python}`, `fme/`, `dashboard/`, `rapport/` ; seule `gold.sqlite` versionnée ; `DIFFICULTES.md` et `journal_decisions.md` à la racine | Clos |
+| **D26** | **Le plus de FME possible** : transformations en transformers ; SQL limité aux DDL, à la recette, au profilage (et aux cas impraticables justifiés) ; Python limité au prototype bronze | Clos |
+| D27 | Un workspace par couche (`01_bronze`, `02_silver`, `03_gold`) + lanceur `00_pipeline` (WorkspaceRunner) | Clos |
 
-Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du dépôt (contexte, options, justification, conséquences de chaque décision). Toute nouvelle décision s'y ajoute (D26, D27…) **et** sa ligne de résumé ici. D06 et D10 à D15 sont à compléter.
+Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du dépôt (contexte, options, justification, conséquences de chaque décision). Toute nouvelle décision s'y ajoute (D28, D29…) **et** sa ligne de résumé ici. D06 et D10 à D15 sont à compléter.
 
 ## 10. Points ouverts
 
@@ -222,15 +233,16 @@ Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du 
 
 ## 11. Méthode de travail (« speedrun », D17)
 
-- **Avant la séance, Claude prépare un kit** (pas encore produit), rangé selon la section 8 : prototype Python qui produit `data/bronze/bronze.sqlite` avec exactement les colonnes que FME produira (`scripts/python/`) ; DDL, `silver.sql`, `gold.sql` testés sur les vraies données, profilage et recette (`scripts/sql/`) ; app Streamlit (`dashboard/`) ; guide FME pas à pas (`fme/guide_fme.md`) ; brouillon du rapport (`rapport/`).
-- **Pendant la séance de 4 h**, en parallèle : Adrien construit le workspace FME avec le guide ; Thibault exécute et relit le SQL, la recette et le tableau de bord. Puis relecture du rapport à deux et rendu.
+- **Avant la séance, Claude prépare un kit** (en cours), rangé selon la section 8 : prototype `scripts/python/bronze.py` qui produit `data/bronze/bronze.sqlite` avec exactement les colonnes que FME produira ; DDL, profilage et recette (`scripts/sql/`) ; **guide FME pas à pas, couche par couche, transformer par transformer** (`fme/guide_fme.md`), qui porte l'essentiel des règles silver et gold (D26) ; app du tableau de bord (`dashboard/`) ; brouillon du rapport (`rapport/`).
+- **Pendant la séance de 4 h**, en parallèle, chacun sur son `.fmw` (D27) : Adrien construit `01_bronze` puis `03_gold` ; Thibault construit `02_silver`, puis exécute la recette et le tableau de bord. Puis relecture du rapport à deux et rendu. *(Répartition indicative, à ajuster.)*
 - **Règle d'or** : si une solution demande une jointure sur intervalles, un historique ou une nouvelle source, on documente la limite au lieu de la construire.
 
 ### Consignes pour un assistant
 - Répondre et documenter **en français**.
 - Ne **jamais** modifier `data/raw/`.
 - Toute modification de sources ou de faits est un **changement de sujet** : la signaler, elle doit passer par M. Paul.
-- Les workspaces FME (`.fmw`) se construisent dans FME Workbench : l'assistant écrit le SQL, les scripts Python, le guide et le rapport, pas le `.fmw`.
+- Les workspaces FME (`.fmw`) se construisent dans FME Workbench : l'assistant écrit le guide FME, le SQL strictement nécessaire, le prototype Python et le rapport, pas le `.fmw`.
+- **Privilégier FME (D26)** : ne pas proposer de SQL ou de Python pour une transformation faisable en transformers FME ; la décrire dans `fme/guide_fme.md` (transformer, paramètres, ordre).
 - Chaque nouveau défaut s'ajoute à la section 5 ; chaque décision, à `journal_decisions.md` et à son résumé (section 9) ; **chaque difficulté rencontrée, à `DIFFICULTES.md`** (voir section 8).
 - **Tenir ce fichier à jour** au fil du travail (arborescence, chemins, statuts, points ouverts) et mettre à jour la date en tête.
 - Respecter l'arborescence de la section 8 : fichiers SQL dans `scripts/sql/`, Python dans `scripts/python/`, bases dans `data/<couche>/`.
