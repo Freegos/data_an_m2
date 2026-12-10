@@ -9,7 +9,7 @@
 - **Writer SQLite** : format *SQLite Non-Spatial*, un writer par base. Pour chaque table : *Table Handling* = `Drop and Create`, tous les attributs en `text` en bronze.
 - **Métadonnées d'ingestion** (sur chaque table bronze), dans l'`AttributeManager` de chaque branche :
   - `source_fichier` = **`fme_basename`**, le nom du fichier lu **sans extension** (`liste_deputes_excel`, `CRSANR5L17S2025O1N037`, `VTANR5L17V2657`). Pour l'obtenir : clic sur la feature type du reader → onglet *Format Attributes* → cocher `fme_basename`. Dans l'`AttributeManager`, ajouter la ligne `source_fichier` avec la valeur `@Value(fme_basename)`, ou renommer directement `fme_basename` en `source_fichier`. **Pas `fme_dataset`** : c'est le chemin absolu, qui diffère entre Adrien et Thibault.
-  - `date_chargement` = heure locale ISO, sans fuseau : dans l'`AttributeManager`, ajouter `date_chargement` avec la valeur `@DateTimeFormat(@DateTimeNow(),%Y-%m-%dT%H:%M:%S)` (éditeur de texte → *Date/Time Functions*). La valeur est calculée feature par feature : sur un long chargement, elle avance de quelques secondes, ce qui est acceptable pour un horodatage d'ingestion.
+  - `date_chargement` = heure locale ISO, sans fuseau : dans l'`AttributeManager`, ajouter `date_chargement` avec la valeur `@Left(@DateTimeFormat(@DateTimeNow(),%Y-%m-%dT%H:%M:%S),19)` (éditeur de texte → *Date/Time Functions*). Le `@Left(…,19)` est indispensable : dans FME 2026, `%S` ajoute les fractions de seconde (`13:41:56.3234822`). La valeur est calculée feature par feature : sur un long chargement, elle avance de quelques secondes, ce qui est acceptable pour un horodatage d'ingestion.
 - Après chaque exécution, **comparer les comptages du log** aux comptages de référence (fin de chapitre).
 
 ---
@@ -39,7 +39,7 @@ Ordre conseillé, du plus simple au plus long : **CSV → JSON → XML**.
 | Groupe politique (complet) | `groupe_complet` |
 | Groupe politique (abrégé) | `groupe_abrege` |
 | `fme_basename` (Format Attributes) | `source_fichier` |
-| `@DateTimeFormat(@DateTimeNow(),%Y-%m-%dT%H:%M:%S)` | `date_chargement` |
+| `@Left(@DateTimeFormat(@DateTimeNow(),%Y-%m-%dT%H:%M:%S),19)` | `date_chargement` |
 
 3. Writer SQLite → table `B_DEPUTE`. **Attendu : 574 lignes.**
 

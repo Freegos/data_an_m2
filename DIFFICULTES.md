@@ -164,6 +164,15 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Statut** : ouvert
 - **Liens** : D07, DIF-10.
 
+### DIF-17 — Petits pièges de saisie dans Workbench
+- **Date / auteur** : 10/12/2026, Adrien et Claude (premier essai de `01_bronze.fmw`)
+- **Couche** : FME
+- **Problème** : (1) une valeur saisie `fme_basename` est prise comme **texte constant** (il faut `@Value(fme_basename)`, et un point tapé en trop après la parenthèse se retrouve dans la donnée) ; (2) dans FME 2026, le format `%S` de `@DateTimeFormat` **inclut les fractions de seconde** ; (3) choisir un fichier avec le navigateur de Workbench enregistre un **chemin absolu** (propre à la machine).
+- **Impact** : métadonnées d'ingestion fausses, workspace qui ne tourne pas chez l'autre membre du binôme.
+- **Solution / contournement** : `@Value(...)` pour lire un attribut ; `@Left(@DateTimeFormat(@DateTimeNow(),%Y-%m-%dT%H:%M:%S),19)` ; chemins saisis à la main sous la forme `$(FME_MF_DIR)..\data\...`. Détecté en exécutant le workspace avec `fme.exe` et en lisant la base produite (skill `fmw`).
+- **Statut** : résolu
+- **Liens** : D28, `fme/guide_fme.md` (réglages communs).
+
 ## Organisation et périmètre
 
 ### DIF-11 — Ambition du projet à contenir
