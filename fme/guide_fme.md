@@ -78,18 +78,18 @@ Espace de noms par défaut : `http://schemas.assemblee-nationale.fr/referentiel`
 
 ⚠️ **Dataset des readers XML** : `$(FME_MF_DIR)..\data\raw\debats_syseron.xml.zip\xml\compteRendu\*.xml`. **Pas le zip seul** : à cause de la double extension `.xml.zip`, FME le prend pour un XML compressé unique et échoue (DIF-10).
 
-1. **Séances** : Reader **XML** sur le zip, *Elements to Match* = `compteRendu`, aplatissement activé. Garder `uid`, `seanceRef`, `sessionRef` et, sous `metadonnees`, `dateSeance`, `dateSeanceJour`, `numSeanceJour`, `numSeance`, `session`. → `B_SEANCE` (attendu : **665**).
-   - Colonnes : `uid`, `seance_ref`, `session_ref`, `date_seance` (brute : `20241106140000000`), `date_seance_jour`, `num_seance_jour`, `num_seance`, `session`.
-   - Si l'aplatissement de `compteRendu` est trop lourd (il embarque tout le contenu), limiter les attributs exposés à ceux-là.
-2. **Paragraphes** : second Reader **XML** (ou un `FeatureReader`), *Elements to Match* = `paragraphe`, aplatissement activé. → `B_PARAGRAPHE` (attendu : **363 589**).
-   - Attributs XML de `paragraphe` : `id_syceron`, `ordre_absolu_seance`, `valeur_ptsodj`, `ordinal_prise`, `id_acteur`, `id_mandat`, `code_grammaire`, `code_style`, `roledebat`.
-   - `uid_compte_rendu` : nom du fichier sans extension (`fme_basename`), qui est égal à `compteRendu/uid`.
-   - `nb_orateurs` : longueur de la liste `orateurs.orateur{}` (`ListElementCounter`), 0 si absente.
-   - `texte` et `texte_stime` (attribut `stime` de `texte`).
-   - ⚠️ **Texte mêlé de balises** (`<br/>`, `<italique>`, `<exposant>`, `<indice>`) : regarder dans l'Inspector ce que l'aplatissement fait de `texte`. Le prototype garde le contenu **avec** ses balises. Si FME les perd ou les éclate en sous-attributs, passer par un `XMLFragmenter` (`paragraphe`) puis un `XQueryExtractor` sur `texte`. Sinon, **accepter la forme FME et me le dire** : on adapte le contrat.
-   - Clé : (`uid_compte_rendu`, `id_syceron`). `ordre_absolu_seance` **n'est pas unique** (14 doublons).
-3. **Orateurs** : à partir des paragraphes, `ListExploder` sur `orateurs.orateur{}` → `B_ORATEUR` (attendu : **330 393** lignes, pour 329 283 paragraphes ; 1 040 paragraphes ont 2 ou 3 orateurs).
-   - Colonnes : `uid_compte_rendu`, `id_syceron`, `rang` (index de liste, `_element_index`, à partir de 0), `nom`, `id`, `qualite`.
+**Un seul reader XML** (validé le 10/12/2026 avec `fme.exe`) : *Elements to Match* = `metadonnees seanceRef paragraphe orateur`, *Enable Flattening* = Yes. On obtient 4 feature types.
+
+1. **Séances** → `B_SEANCE` (attendu : **665**) : `metadonnees` (une par fichier) + `seanceRef` (une par fichier), réunies par un `FeatureMerger` sur `fme_basename`.
+   - Colonnes : `uid` (= `fme_basename`), `seance_ref`, `session_ref` (absent de `metadonnees` : laissé vide, la session est dans `session`), `date_seance` (brute : `20241106140000000`), `date_seance_jour`, `num_seance_jour`, `num_seance`, `session`.
+2. **Paragraphes** → `B_PARAGRAPHE` (attendu : **363 589**). L'aplatissement préfixe les attributs XML : `paragraphe.id_syceron`, `paragraphe.code_grammaire`, etc. `AttributeManager` :
+   - `uid_compte_rendu` = `fme_basename` ; **`xml_id`** (clé de liaison avec les orateurs) ; `id_syceron`, `ordre_absolu_seance`, `valeur_ptsodj`, `ordinal_prise`, `id_acteur`, `id_mandat`, `code_grammaire`, `code_style`, `roledebat` (sans le préfixe `paragraphe.`) ; `texte_stime` = `texte.stime`.
+   - ⚠️ **`texte` n'existe pas après aplatissement** : l'élément mêle texte et balises (`<br/>`, `<italique>`…), et FME ne garde que les sous-éléments (`texte.italique`, `texte.br{}`). La phrase prononcée n'est que dans **`xml_fragment`** (XML brut du paragraphe). `texte` = contenu de `<texte>` extrait de `xml_fragment` par expression régulière : `@ReplaceRegularExpression(@Value(xml_fragment),"(?s).*<texte[^>]*>(.*)</texte>.*","\1")`. Les balises sont conservées (`<br></br>`, `<italique>…</italique>`) et retirées en silver. Puis supprimer `xml_fragment` (trop volumineux).
+3. **Orateurs** → `B_ORATEUR` (attendu : **330 393**) : l'élément `orateur` est lu **comme feature type à part entière**. Pas de liste ni de `ListExploder`, et pas de différence entre un et plusieurs orateurs (avec l'aplatissement, un orateur seul donne `orateurs.orateur.nom` alors que plusieurs donnent une liste `orateurs.orateur{}.nom`).
+   - Colonnes : `uid_compte_rendu` (= `fme_basename`), `xml_parent_id` (= `xml_id` du paragraphe : **jointure en silver**), `rang` (= `xml_parent_child_pos`, à partir de 0), `nom`, `id`, `qualite`.
+   - Vérifié sur `CRSANR5L17S2025E1N001` : 952 orateurs, tous rattachés à leur paragraphe ; le paragraphe 3826170 donne Balanant (rang 0) et Mignola (rang 1).
+
+> **Contrat adapté à FME** (10/12/2026) : `B_PARAGRAPHE` gagne `xml_id` et perd `nb_orateurs` (calculable en silver) ; `B_ORATEUR` se rattache par (`uid_compte_rendu`, `xml_parent_id`) au lieu de `id_syceron`. Le prototype Python garde l'ancienne forme pour ces colonnes : la référence devient la base produite par FME.
 
 ### Comptages de référence (prototype, 10/12/2026)
 

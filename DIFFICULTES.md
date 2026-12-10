@@ -173,6 +173,15 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Statut** : résolu
 - **Liens** : D28, `fme/guide_fme.md` (réglages communs).
 
+### DIF-18 — L'aplatissement XML de FME perd le texte des interventions
+- **Date / auteur** : 10/12/2026, Adrien et Claude (reader XML de `01_bronze.fmw`)
+- **Couche** : FME (bronze)
+- **Problème** : `<texte>` mêle du texte et des balises (`<br/>`, `<italique>`, `<exposant>`). Avec *Enable Flattening*, FME produit `texte.italique`, `texte.br{}`, `texte.stime`, mais **aucun attribut avec la phrase prononcée**. Autre effet de l'aplatissement : un orateur seul donne `orateurs.orateur.nom`, plusieurs donnent une liste `orateurs.orateur{}.nom`.
+- **Impact** : sans le texte, pas de nombre de mots (mesure de F_INTERVENTION) ; deux formes d'attributs pour les orateurs.
+- **Solution / contournement** : (1) `texte` extrait de `xml_fragment` (XML brut du paragraphe, fourni par le reader) par expression régulière ; (2) `orateur` lu comme élément à part entière (*Elements to Match*), rattaché à son paragraphe par `xml_parent_id` = `xml_id`. Diagnostic fait avec `fme.exe` et `@Log()` sur un fichier de mapping minimal. Le contrat bronze est adapté à FME, et non l'inverse.
+- **Statut** : résolu (contrat adapté)
+- **Liens** : D26, `fme/guide_fme.md` §1.3, DIF-12.
+
 ## Organisation et périmètre
 
 ### DIF-11 — Ambition du projet à contenir
