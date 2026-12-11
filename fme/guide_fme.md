@@ -258,3 +258,27 @@ Compare deux bases SQLite **quelconques** : la même couche, exécutée deux foi
 7. Enregistrer et fermer.
 
 **Ce que Claude configure** : chemins relatifs et paramètres publiés (pour viser le silver ou le gold) ; `ChangeDetector` (Original = reader 1, Revised = reader 2, *Group By* = `fme_feature_type`, attributs comparés = tous sauf `date_chargement`) ; les 4 ports (*Unchanged*, *Inserted*, *Deleted*, *Updated*) étiquetés `statut` vers l'`Aggregator` (*Group By* `fme_feature_type`, `statut`, avec comptage) ; le writer CSV (`table`, `statut`, `nb`).
+
+## 6. `00_pipeline.fmw` : l'orchestrateur (D35)
+
+```
+Creator ─▶ WR_BRONZE ─(Succeeded)─▶ RECETTE_BRONZE (SQLExecutor) ─▶ TEST_BRONZE (Tester : tous ok = 1) ─(Passed)─▶ WR_SILVER ─▶ …
+               │ Failed                                                   │ Failed
+               ▼                                                          ▼
+     STOP « 01_bronze en échec »                         STOP « recette bronze : <contrôle> KO »        (Terminator)
+… ─▶ RECETTE_SILVER ─▶ WR_GOLD ─▶ RECETTE_GOLD ─▶ [si verifier_idempotence = Oui] WR_IDEMPOTENCE ─▶ fin
+Chaque étape ─▶ AM_EXECUTION ─▶ writer SQLite data/execution.sqlite, table EXECUTION (etape, statut, debut, fin, message)
+```
+
+**À poser dans Workbench** (un exemplaire, non configuré ; Claude duplique et configure ensuite par fichier) :
+1. Nouveau workspace enregistré sous `fme/00_pipeline.fmw`.
+2. Un **Creator** (crée l'unique feature qui déclenche la chaîne).
+3. Un **WorkspaceRunner** : *FME Workspace* = `01_bronze.fmw` (saisir `$(FME_MF_DIR)01_bronze.fmw`), *Wait for Job to Complete* = **Yes**.
+4. Un **SQLExecutor** (format SQLite, base `$(FME_MF_DIR)..\data\bronze\bronze.sqlite`).
+5. Un **Tester**, un **Terminator**, un **AttributeManager**.
+6. Un **writer SQLite** vers `$(FME_MF_DIR)..\data\execution.sqlite` (table `EXECUTION`).
+7. Enregistrer, fermer, prévenir Claude.
+
+**Ce que Claude configure** : la recette (`scripts/sql/recette_bronze.sql` dans le `SQLExecutor`, `Tester` « toutes les lignes ont ok = 1 ») ; les messages des `Terminator` ; la table `EXECUTION` ; le paramètre publié `verifier_idempotence` ; puis l'extension à `02_silver` et `03_gold` quand ils s'exécutent.
+
+Les **agrégats du tableau de bord ne sont pas dans l'orchestrateur** : après un gold réussi, lancer `py dashboard/build_agregats.py data/gold/gold.sqlite dashboard/data/agregats.sqlite`, puis commiter et pousser (redéploiement automatique).

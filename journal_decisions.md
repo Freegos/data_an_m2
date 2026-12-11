@@ -210,6 +210,15 @@ Copier le modèle à la fin du fichier, avec le numéro suivant, puis ajouter la
 - **Statut** : Proposé, à valider à deux ; vérifier si la fiche exige une app en ligne ou si app locale + captures suffisent
 - **Liens** : D31 (hébergement remplacé), D24.
 
+### D35 — Orchestrateur `00_pipeline.fmw` : séquentiel, recette après chaque couche, arrêt explicite
+- **Date / auteur** : 11/12/2026, Adrien (avec Claude)
+- **Contexte** : D27 prévoit un lanceur ; il faut décider de son contenu et de son comportement en cas d'échec.
+- **Décision** : `Creator` → `WorkspaceRunner` (01_bronze) → recette bronze (`SQLExecutor` sur `scripts/sql/recette_bronze.sql` + `Tester` : tous les contrôles à `ok = 1`) → 02_silver → recette silver → 03_gold → recette gold. Port d'échec de chaque `WorkspaceRunner` et recette KO → **`Terminator`** avec un message précis : la chaîne s'arrête au lieu de continuer sur des données fausses. Paramètre publié `verifier_idempotence` (Oui/Non) pour enchaîner `90_verification_idempotence.fmw` (D29). Chaque étape écrit une ligne dans une table **`EXECUTION`** (étape, statut, début, fin, message) de `data/execution.sqlite`. **Les agrégats du tableau de bord ne font pas partie de l'orchestrateur** : la chaîne livrée reste 100 % FME, de la source au gold ; le tableau de bord, consommateur, se met à jour par une commande documentée (`dashboard/README.md`).
+- **Justification** : prolonge « aucune erreur silencieuse » (D30) au niveau de la chaîne ; preuve d'exécution simple à montrer dans le rapport (table `EXECUTION`) ; respecte D26 (pas de Python dans la chaîne).
+- **Conséquences** : poser dans Workbench `Creator`, `WorkspaceRunner`, `SQLExecutor`, `Tester`, `Terminator` et un writer SQLite (guide §6) ; construction progressive (bronze d'abord, puis silver et gold quand ils s'exécutent) ; recettes silver et gold à écrire.
+- **Statut** : Clos
+- **Liens** : D26, D27, D29, D30.
+
 ---
 
 ## Questions ouvertes (à trancher, puis à transformer en décisions D..)
