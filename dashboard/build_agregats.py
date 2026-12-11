@@ -1,6 +1,8 @@
 """Calcule les agrégats publiables du tableau de bord à partir d'un gold conforme à scripts/sql/ddl_gold.sql.
 
-Usage : py -I dashboard/build_agregats.py <gold.sqlite> <agregats.sqlite>
+Usage : py -I dashboard/build_agregats.py <gold.sqlite> <agregats.sqlite> [provisoire]
+  - cible : py -I dashboard/build_agregats.py data/gold/gold.sqlite dashboard/agregats.sqlite
+  - en attendant le gold FME : py -I dashboard/build_agregats.py dashboard/provisoire/gold_maquette.sqlite dashboard/agregats.sqlite provisoire
 
 Ne publie AUCUNE ligne par député (D31) : uniquement des sommes par genre x groupe x région x mois x créneau,
 des quantiles par genre (et par groupe si au moins 5 députés), et des indices avec IC à 95 % par bootstrap
@@ -14,6 +16,7 @@ import numpy as np
 import pandas as pd
 
 GOLD, OUT = Path(sys.argv[1]), Path(sys.argv[2])
+PROVISOIRE = len(sys.argv) > 3 and sys.argv[3] == "provisoire"
 B = 1000
 SEUIL = 5
 rng = np.random.default_rng(2026)
@@ -139,12 +142,17 @@ for ind, col, denom in [("interventions", "interventions", None), ("mots", "mots
         dist.append((ind, grp, gen, len(d), *np.percentile(v, [10, 25, 50, 75, 90]), float(v.mean())))
 a_distrib = pd.DataFrame(dist, columns=["indicateur", "groupe_abrege", "genre", "n", "q10", "q25", "q50", "q75", "q90", "moyenne"])
 
+a_meta = pd.DataFrame([("source", GOLD.name), ("provisoire", "oui" if PROVISOIRE else "non"),
+                       ("date_calcul", pd.Timestamp.now().strftime("%Y-%m-%d %H:%M")), ("bootstrap", str(B)),
+                       ("nb_scrutins_sps", str(NB_SPS)), ("nb_scrutins", str(NB_TOUS)), ("seuil_effectif", str(SEUIL))],
+                      columns=["cle", "valeur"])
+
 # ---------------------------------------------------------------- écriture
 if OUT.exists():
     OUT.unlink()
 o = sqlite3.connect(OUT)
 for name, df in [("A_DEPUTES", a_deputes), ("A_PAROLE", a_parole), ("A_INTERRUPTION", a_interruption), ("A_VOTE", a_vote),
-                 ("A_SCRUTINS", a_scrutins), ("A_IC", a_ic), ("A_DISTRIB", a_distrib), ("A_METHODE", a_methode)]:
+                 ("A_SCRUTINS", a_scrutins), ("A_IC", a_ic), ("A_DISTRIB", a_distrib), ("A_METHODE", a_methode), ("A_META", a_meta)]:
     df.to_sql(name, o, index=False)
     print(f"{name:15} {len(df):7} lignes")
 o.commit()

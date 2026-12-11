@@ -1,6 +1,8 @@
 """MAQUETTE du gold, hors chaîne livrée : sert seulement à développer le tableau de bord avant 03_gold.fmw.
 
-Lit un bronze au format du PROTOTYPE (scripts/python/bronze.py) et écrit une base conforme à scripts/sql/ddl_gold.sql.
+Lit le BRONZE FME (data/bronze/bronze.sqlite, contrat de fme/guide_fme.md §1) et écrit une base conforme à
+scripts/sql/ddl_gold.sql. Le tableau de bord n'en dépend pas : il lit les agrégats calculés depuis N'IMPORTE QUEL gold
+conforme au DDL ; dès que fme/03_gold.fmw existe, on recalcule les agrégats sur data/gold/gold.sqlite.
 Règles simplifiées, à remplacer par fme/02_silver.fmw + fme/03_gold.fmw :
 - genre = civilité majoritaire de l'orateur (« M. » / « Mme », espace insécable normalisée) ;
 - intervention = suite de paragraphes d'un même député, les interruptions ne la coupent pas (fusion) ;
@@ -10,7 +12,7 @@ Règles simplifiées, à remplacer par fme/02_silver.fmw + fme/03_gold.fmw :
 - votes : a_vote = pour/contre/abstention ; a_vote_comme_groupe NULL si non-votant, motion de censure (Q2, Q3)
   ou bloc de groupe ambigu (organeRef fictif PO0 dans 12 scrutins, DIF-26).
 
-Usage : py -I dashboard/maquette_gold.py <bronze_prototype.sqlite> <gold_maquette.sqlite>
+Usage : py -I dashboard/maquette_gold.py data/bronze/bronze.sqlite dashboard/provisoire/gold_maquette.sqlite
 """
 import html
 import re
@@ -57,7 +59,8 @@ def creneau(h):
 
 # ---------------------------------------------------------------- groupes et députés
 dep = q("select identifiant, region, departement, num_circonscription, groupe_complet, groupe_abrege from B_DEPUTE")
-dep["acteur"] = "PA" + dep["identifiant"].astype(str)
+dep["identifiant"] = dep["identifiant"].astype(str).str.replace(r"\.0$", "", regex=True)
+dep["acteur"] = "PA" + dep["identifiant"]
 groupes = dep[["groupe_abrege", "groupe_complet"]].drop_duplicates().sort_values("groupe_abrege").reset_index(drop=True)
 groupes["groupe_id"] = range(1, len(groupes) + 1)
 d_groupe = pd.concat([pd.DataFrame([{"groupe_id": 0, "groupe_abrege": "inconnu", "groupe_complet": "inconnu"}]), groupes])
@@ -78,7 +81,7 @@ GRP = dict(zip(dep["depute_id"], dep["groupe_id"]))
 GRP[0] = 0
 
 # ---------------------------------------------------------------- dates (ouverture de séance)
-sea = q("select uid, seance_ref, date_seance, session from B_SEANCE")
+sea = q("select s.uid, r.seance_ref, s.date_seance, s.session from B_SEANCE s join B_SEANCE_REF r using (uid)")
 dates = {}
 
 
@@ -96,13 +99,13 @@ def date_heure_id(dt, session=None):
 date_heure_id(None)
 SEANCE_DH, REF_DH = {}, {}
 for r in sea.itertuples():
-    dt = datetime.strptime(r.date_seance[:14], "%Y%m%d%H%M%S")
+    dt = datetime.strptime(str(r.date_seance)[:14], "%Y%m%d%H%M%S")
     SEANCE_DH[r.uid] = REF_DH[r.seance_ref] = date_heure_id(dt, r.session)
 
 # ---------------------------------------------------------------- interventions et interruptions
 par = q("""select p.uid_compte_rendu, cast(p.ordre_absolu_seance as int) ordre, cast(p.id_syceron as int) syc,
                   p.code_grammaire, p.roledebat, p.texte, o.rang, o.nom, o.id
-           from B_PARAGRAPHE p join B_ORATEUR o on o.uid_compte_rendu = p.uid_compte_rendu and o.id_syceron = p.id_syceron
+           from B_PARAGRAPHE p join B_ORATEUR o on o.uid_compte_rendu = p.uid_compte_rendu and o.xml_parent_id = p.xml_id
            order by p.uid_compte_rendu, ordre, syc, cast(o.rang as int)""")
 interventions, interruptions = [], []
 cur_seance, cur_dep, cur_idx, last_key = None, None, None, None
@@ -156,6 +159,7 @@ vot = vot.rename(columns={"scrutin_uid": "scrutin_ref", "code_type_vote": "type_
 # ---------------------------------------------------------------- écriture conforme au DDL
 if GOLD.exists():
     GOLD.unlink()
+GOLD.parent.mkdir(parents=True, exist_ok=True)
 g = sqlite3.connect(GOLD)
 g.executescript(DDL.read_text(encoding="utf-8"))
 pd.DataFrame(dates.values()).to_sql("D_DATE_HEURE", g, if_exists="append", index=False)

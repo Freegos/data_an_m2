@@ -274,7 +274,7 @@ Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du 
 | 8 | Recette (`recette.sql`, idempotence par couche) et profilage | Claude | au fil de l'eau |
 | 8 bis | `90_verification_idempotence.fmw` : poser 2 readers SQLite (*Single Merged Feature Type*), `ChangeDetector`, `Aggregator`, writer CSV (guide §5) | Adrien dans Workbench, puis Claude | à faire |
 | 9 | `00_pipeline.fmw` (3 `WorkspaceRunner`) | binôme | à faire |
-| 10 | Tableau de bord : spécification ✅ ; `maquette_gold.py` (gold provisoire depuis le bronze, hors chaîne) ✅ ; `build_agregats.py` (agrégats + IC bootstrap) ✅ ; `app.py` à faire ; brouillon du rapport | Claude, relecture binôme | en cours |
+| 10 | Tableau de bord : spécification ✅ ; `maquette_gold.py` (gold provisoire depuis le bronze FME) ✅ ; `build_agregats.py` (agrégats + IC) ✅ ; **`app.py` ✅ (lancé en local, testé)** ; à rebrancher sur `data/gold/gold.sqlite` dès que `03_gold.fmw` existe (une commande, `dashboard/README.md`) ; déploiement Hugging Face Space ; brouillon du rapport | Claude, relecture binôme | en cours |
 | 11 | **À valider avec la personne du gold** : questions ouvertes **Q1 à Q4** en fin de `journal_decisions.md` (type de scrutin dans `F_VOTE`, mesure « a voté », alignement nul, matrice qui interrompt qui) | binôme | à faire |
 
 Principe constant (D28) : **le binôme pose les briques dans Workbench, Claude les configure et vérifie par fichier**, un `.fmw` à la fois, fermé pendant les modifications.

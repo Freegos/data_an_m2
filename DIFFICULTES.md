@@ -291,6 +291,14 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Solution / contournement** : `0` traité comme vide (repli sur `id_acteur`, sinon membre inconnu, règle `ORATEUR_SANS_IDENTIFIANT`) ; les identifiants négatifs ne correspondent à aucun député du CSV et tombent en membre inconnu (`ORATEUR_HORS_CSV`).
 - **Statut** : résolu
 - **Liens** : DIF-06, DIF-14.
+### DIF-30 — Bronze FME : certaines colonnes stockées en entier malgré le contrat « tout en texte »
+- **Date / auteur** : 11/12/2026, Claude (maquette du gold lue sur le bronze FME)
+- **Couche** : bronze → silver
+- **Problème** : `B_DEPUTE.identifiant`, `B_SEANCE.date_seance` et `B_PARAGRAPHE.id_syceron` sont stockés en **INTEGER** : le schéma scanné par FME les a typés comme nombres (`uint32`, `xml_decimal`), même si la colonne du writer est déclarée `varchar`. SQLite garde alors l'entier.
+- **Impact** : une conversion « texte » naïve casse (ex. `date_seance[:14]` sur un entier) ; préfixe `PA` à concaténer sur un nombre.
+- **Solution / contournement** : en silver, conversion explicite en texte avant tout traitement de chaîne (préfixe `PA`, date). Constat rangé dans les « nombres stockés en texte / types » de CLAUDE.md §5.
+- **Statut** : contourné (règle silver)
+- **Liens** : DIF-17, défaut « Nombres stockés en texte ».
 
 ### DIF-30 — Workbench vide les clés de jointure des FeatureMerger configurés par fichier
 
