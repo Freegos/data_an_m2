@@ -181,8 +181,8 @@ Copier le modèle à la fin du fichier, avec le numéro suivant, puis ajouter la
 - **Décision** : Streamlit déployé sur un **Hugging Face Space public** (repli : HTML statique) ; on ne publie **que des agrégats** (`dashboard/agregats.sqlite`), pas `gold.sqlite`. Lecture par **indice de représentation** (part des femmes dans l'activité ÷ part des femmes parmi les députés), **distributions** par député et comparaison **à groupe politique égal**, avec **IC à 95 % par bootstrap sur les députés**. Parole : interventions et mots, créneaux matin < 14 h / après-midi 14–21 h / soir ≥ 21 h. Votes : participation centrée sur les scrutins solennels, alignement sur les votes exprimés hors motions de censure. Pages : accueil, parole, interruptions, votes, données et méthode. Détail : `dashboard/specification.md`.
 - **Justification** : un lien suffit au professeur ; les agrégats respectent la pseudonymisation (une ligne par député avec circonscription et groupe est ré-identifiable) ; l'indice et le « à groupe égal » rendent les écarts interprétables.
 - **Conséquences** : pour le gold, type de scrutin comme attribut de `F_VOTE`, alignement nul pour non-votants et MOC, participation calculée au tableau de bord (spécification §7).
-- **Statut** : Clos
-- **Liens** : D22, D24 (outil confirmé), D32.
+- **Statut** : Clos ; **hébergement remplacé par D34** (Streamlit Community Cloud)
+- **Liens** : D22, D24 (outil confirmé), D32, D34.
 
 ### D32 — Interruption lancée à plusieurs : une par orateur
 - **Date / auteur** : 11/12/2026, Adrien
@@ -199,6 +199,16 @@ Copier le modèle à la fin du fichier, avec le numéro suivant, puis ajouter la
 - **Justification** : log lisible (une vraie anomalie y est visible) ; une preuve globale exacte vaut mieux que 325 000 lignes de bruit ; reste conforme à « aucune erreur silencieuse » (D30) : toute anomalie inattendue est tracée.
 - **Statut** : Clos
 - **Liens** : D30, DIF-25, `scripts/sql/recette_bronze.sql`.
+
+### D34 — Déploiement du tableau de bord : Streamlit Community Cloud
+- **Date / auteur** : 11/12/2026, binôme
+- **Contexte** : D31 prévoyait un Hugging Face Space ; il faut un lien que le professeur ouvre seul.
+- **Options envisagées** : Streamlit Community Cloud ; GitHub Pages + Actions avec stlite ; Hugging Face Space.
+- **Décision** : **Streamlit Community Cloud** (connexion au dépôt GitHub, `dashboard/app.py`, mise à jour à chaque push). Plan B : GitHub Pages + Actions avec stlite. **Hugging Face Space écarté** (remplace l'hébergement prévu par D31). L'app lit un **fichier d'agrégats** placé dans `dashboard/data/` (quelques Mo ; actuellement `agregats.sqlite`, produit à partir du gold par `dashboard/build_agregats.py`), et non `gold.sqlite`. **Toute case de moins de 5 députés est masquée.**
+- **Justification** : Community Cloud est le plus rapide à mettre en place (environ 5 min), offre un vrai serveur Python et accepte un dépôt privé. Il se met en veille après 12 h sans visite : ouvrir l'app avant le rendu. Hugging Face : Streamlit n'y est plus un SDK intégré (passage obligé par Docker), un 2e dépôt à synchroniser, aucun bénéfice. Pages + stlite : jamais en veille, mais Python dans le navigateur (1er chargement lent, paquets limités, débogage plus dur), et Pages sur dépôt privé suppose GitHub Pro (gratuit avec le Student Pack). Agrégats : dépôt léger, app rapide, conforme à la fiche (agrégats seulement). Seuil de 5 : évite de ré-identifier un député dans une petite case (ex. une seule députée d'un groupe dans une région).
+- **Conséquences** : déplacer `agregats.sqlite` dans `dashboard/data/` et le commiter (exception au `.gitignore`) ; appliquer le seuil de 5 à **toutes** les cases publiées (aujourd'hui seulement aux distributions et aux comparaisons par groupe) ; ouvrir l'app avant le rendu.
+- **Statut** : Proposé, à valider à deux ; vérifier si la fiche exige une app en ligne ou si app locale + captures suffisent
+- **Liens** : D31 (hébergement remplacé), D24.
 
 ---
 

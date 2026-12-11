@@ -164,7 +164,10 @@ La fiche demande au moins 15 types de défauts, sur au moins 2 sources, dans 4 c
 - Les réponses aux trois questions métier.
 - **Bonus** : interruptions par région des protagonistes, par député, avec les précautions de la section 4.
 - **Aucune donnée personnelle identifiante** : uniquement des agrégats.
-- **Outil (D31)** : Streamlit sur un **Hugging Face Space public**, alimenté par des **agrégats** (`dashboard/agregats.sqlite`) calculés depuis `gold.sqlite`. Analyses, formules, pages et conséquences pour le gold : **`dashboard/specification.md`**.
+- Outil : **Streamlit**, déployé sur **Streamlit Community Cloud** (D34). Plan B : GitHub Pages + stlite. Analyses, formules et pages : **`dashboard/specification.md`** (D31).
+- L'app lit `dashboard/data/` : des agrégats calculés à partir du gold par `dashboard/build_agregats.py` (fait × mois × créneau × genre × groupe × région ; pour les interruptions, région et genre de celui qui interrompt et de celui qui est interrompu). Elle ne lit jamais `gold.sqlite` directement.
+- **Règle de confidentialité** : toute case qui contient moins de 5 députés est masquée. À mentionner dans le rapport.
+- Ouvrir l'app avant le rendu pour la réveiller (veille après 12 h sans visite).
 
 ## 8. Arborescence
 
@@ -187,7 +190,8 @@ data_an_m2/
 │   ├── sql/             ← ddl_source.sql, ddl_gold.sql, recette.sql, profilage.sql (SQL réduit au strict nécessaire, D26)
 │   └── python/          ← bronze.py : prototype du bronze (contrat bronze), outil de préparation hors chaîne livrée
 ├── fme/                 ← 00_pipeline, 01_bronze, 02_silver, 03_gold, 90_verification_idempotence (.fmw, D27, D29) + guide_fme.md
-├── dashboard/           ← specification.md (analyses, D31), app.py (Streamlit), agregats.sqlite, captures/
+├── dashboard/           ← specification.md (analyses, D31), app.py (Streamlit), captures/
+│   └── data/            ← agrégats commités, quelques Mo (D34)
 └── rapport/             ← rapport (8 à 10 pages visées, 15 max)
 ```
 
@@ -232,16 +236,17 @@ Conventions : tables en MAJUSCULES (`D_DEPUTE`, `F_VOTE`, `REJET`) ; colonnes en
 | D28 | Skill `fmw` : l'assistant modifie et exécute les `.fmw` par fichier ; readers, writers et nouveaux types de transformers posés dans Workbench | Clos |
 | D29 | Idempotence vérifiée par `fme/90_verification_idempotence.fmw` (générique, `ChangeDetector`), appelé plus tard par `00_pipeline` | Clos |
 | D30 | Base des rejets `data/bronze/bronze_rejets.sqlite` (`REJET_BRONZE`) : tous les ports de rejet reliés, aucune erreur silencieuse | Clos |
-| D31 | Tableau de bord : Streamlit sur Hugging Face Space public, **agrégats seulement** ; indice de représentation, distributions, à groupe égal, IC bootstrap (`dashboard/specification.md`) | Clos |
+| D31 | Tableau de bord : Streamlit sur Hugging Face Space public, **agrégats seulement** ; indice de représentation, distributions, à groupe égal, IC bootstrap (`dashboard/specification.md`) | Clos ; hébergement remplacé par D34 |
 | D32 | Interruption à plusieurs : une ligne par orateur interrompant | Clos |
 | D33 | Blocs de position vides écartés en bronze (`TF_BLOC_VIDE`) ; complétude prouvée par rapprochement avec les décomptes officiels | Clos |
+| D34 | Déploiement : **Streamlit Community Cloud** (plan B : GitHub Pages + stlite ; Hugging Face écarté) ; agrégats dans `dashboard/data/` ; cases de moins de 5 députés masquées | Proposé, à valider à deux |
 
-Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du dépôt (contexte, options, justification, conséquences de chaque décision). Toute nouvelle décision s'y ajoute (D34, D35…) **et** sa ligne de résumé ici. Les **questions ouvertes** (Q1, Q2…) sont en fin de journal ; une fois tranchées, elles deviennent des décisions. D06 et D10 à D15 sont à compléter.
+Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du dépôt (contexte, options, justification, conséquences de chaque décision). Toute nouvelle décision s'y ajoute (D35, D36…) **et** sa ligne de résumé ici. Les **questions ouvertes** (Q1, Q2…) sont en fin de journal ; une fois tranchées, elles deviennent des décisions. D06 et D10 à D15 sont à compléter.
 
 ## 10. Points ouverts
 
 1. ~~**Lecture dans les zip** (D07)~~ : validée le 10/12/2026 (DIF-10).
-2. ~~**Outil du tableau de bord**~~ : Streamlit sur Hugging Face Space (D31).
+2. **Déploiement (D34)** : à valider à deux ; vérifier si la fiche exige une app en ligne.
 3. **Licence FME** : vérifier que les deux membres du binôme y ont accès.
 4. **Date de rendu** et date du jalon J2 : à confirmer.
 5. **Lettre au prof** : elle évoquait l'âge et la profession comme ventilations. Ce ne sont ni des sources ni des faits : une phrase dans le rapport suffit (option prudente : une ligne au prof).
