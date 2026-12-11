@@ -2,7 +2,7 @@
 
 > Fiche de reprise du projet, pour un membre du binôme ou un assistant (Claude Code…).
 > Sources de vérité : ce fichier, le **journal des décisions** (`journal_decisions.md`, D01 à D25, résumé section 9) et le **journal des difficultés** (`DIFFICULTES.md`).
-> Dernière mise à jour : 11/12/2026 — bronze CSV + XML construit et vérifié ; feuille de route en section 11.
+> Dernière mise à jour : 11/12/2026 — bronze complet (CSV, XML, JSON) construit ; feuille de route en section 11 ; `explications.md`.
 
 ---
 
@@ -174,6 +174,7 @@ data_an_m2/
 ├── .claude/skills/fmw/  ← skill Claude Code : inspecter, modifier, exécuter les .fmw (D28)
 ├── DIFFICULTES.md       ← journal des difficultés, à remplir au fil de l'eau (voir ci-dessous)
 ├── journal_decisions.md ← journal complet des décisions (D01, D02…), résumé en section 9
+├── explications.md      ← objectif, entrées et sorties de chaque couche, stratégie de rechargement
 ├── administratif/       ← lettre au prof, échanges
 ├── data/
 │   ├── raw/             ← sources d'origine (zip + csv), ne jamais modifier
@@ -257,8 +258,8 @@ Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du 
 |---|---|---|---|
 | 1 | Bronze CSV + XML (5 tables), vérifié par `fme.exe` | Adrien + Claude | ✅ fait (commit `b657780`) |
 | 2 | Bronze lisible : schémas XML réduits, colonnes du writer verrouillées (DIF-19) | Claude (par fichier) | ✅ fait (11/12) |
-| 3 | Bronze JSON : poser un reader JSON (sur **un** fichier) et **un** `JSONFragmenter` | Adrien, 1 min dans Workbench | à faire |
-| 4 | Bronze JSON : 3 tables (`B_SCRUTIN`, `B_SCRUTIN_GROUPE`, `B_VOTANT`), vérification complète | Claude (par fichier) | à faire |
+| 3 | Bronze JSON : poser un reader JSON et **un** `JSONFragmenter` | Adrien, dans Workbench | ✅ fait (11/12) |
+| 4 | Bronze JSON : 3 tables (`B_SCRUTIN`, `B_SCRUTIN_GROUPE`, `B_VOTANT`), `TF_FORMAT_VOTANT` ; bookmarks par fichier | Claude (par fichier) | ✅ construit et testé sur 11 scrutins (DIF-20) ; **exécution complète à faire par Adrien** |
 | 5 | DDL (`ddl_source.sql`, `ddl_gold.sql`), profilage, recette | Claude | à faire (en parallèle) |
 | 6 | `02_silver.fmw` : poser reader SQLite bronze, writer SQLite silver, un exemplaire de chaque transformer (liste dans le guide §2) | binôme dans Workbench | à faire |
 | 7 | `02_silver.fmw` : règles de qualité (§5), table `REJET`, 6 tables, vérification | Claude (par fichier) | à faire |

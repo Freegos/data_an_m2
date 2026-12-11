@@ -193,6 +193,24 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Statut** : résolu
 - **Liens** : DIF-18, D28, `fme/guide_fme.md` §1.3.
 
+### DIF-20 — JSON : `[*]` sur un objet fabrique de faux votants ; blocs vides rejetés
+- **Date / auteur** : 11/12/2026, Claude (branche JSON de `01_bronze.fmw`)
+- **Couche** : FME (bronze)
+- **Problème** : (1) dans un `JSONFragmenter`, la requête `["votant"][*]` appliquée à un `votant` **objet** (41 880 cas) parcourt ses **champs** et produit 5 fausses features (`acteurRef`, `mandatRef`…) au lieu d'un votant ; (2) les blocs de position vides (`"contres": null`) sont **rejetés**, et un port `<REJECTED>` non relié arrête la traduction ; (3) en lecture *All Levels*, le lecteur JSON expose environ 90 attributs de listes imbriquées, illisibles.
+- **Impact** : votants faux ou manquants (question 3), traduction interrompue, canevas illisible.
+- **Solution / contournement** : lecteur en *One Level* (un seul attribut JSON `scrutin`), découpage en cascade groupe → position → votant par `JSONFragmenter`, puis aiguillage `TF_FORMAT_VOTANT` sur `json_type` (objet ou liste), qui est la **règle visible** du défaut ; le port `<REJECTED>` de `JF_VOTANT` est relié au `TestFilter`, et les blocs vides partent vers `<UNFILTERED>`. Mis au point sur des fichiers de mapping de test, qui ont eux-mêmes posé deux pièges : l'ordre des factories, et le fait qu'une feature n'est consommée qu'une fois, d'où les « Splitter ». Vérifié sur 11 scrutins : 0 écart avec le prototype.
+- **Statut** : résolu (exécution complète à faire par Adrien)
+- **Liens** : défaut « votant objet » (CLAUDE.md §5), DIF-02, `fme/guide_fme.md` §1.2.
+
+### DIF-21 — JSON extraits dans `data/raw/`
+- **Date / auteur** : 11/12/2026, Adrien (extraction) et Claude (constat)
+- **Couche** : organisation
+- **Problème** : `Scrutins.json.zip` a été extrait dans `data/raw/Scrutins.json/` (9 969 fichiers, environ 200 Mo). Or `data/raw/` ne doit jamais être modifié, et le dossier n'était pas ignoré par git (risque de commit massif). Le reader JSON pointait alors vers **un seul** fichier extrait, avec un chemin absolu.
+- **Impact** : risque de pousser 200 Mo sur GitHub ; contradiction avec D07 (lecture dans le zip, validée pour le JSON le 10/12).
+- **Solution / contournement** : dossier ajouté au `.gitignore` (fichiers non touchés) ; reader JSON remis sur le zip, avec un chemin relatif. L'extraction n'est pas nécessaire (seul le XML posait problème, à cause du nom en `.xml.zip`, DIF-10). Le dossier extrait peut être supprimé.
+- **Statut** : contourné (suppression du dossier laissée à Adrien)
+- **Liens** : D07, DIF-10.
+
 ## Organisation et périmètre
 
 ### DIF-11 — Ambition du projet à contenir

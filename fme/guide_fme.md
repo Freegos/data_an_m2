@@ -45,32 +45,25 @@ Ordre conseillé, du plus simple au plus long : **CSV → JSON → XML**.
 
 ### 1.2 Scrutins (JSON) → `B_SCRUTIN`, `B_SCRUTIN_GROUPE`, `B_VOTANT`
 
-1. Reader **JSON**, dataset tapé à la main : `$(FME_MF_DIR)..\data\raw\Scrutins.json.zip\json\*.json` (9 969 fichiers, lus directement dans le zip : D07 validé).
-   - Requête de fragmentation (*JSON Query*) : `json["scrutin"]`. On obtient une feature par scrutin.
-2. **Branche scrutin** : `AttributeManager` → `B_SCRUTIN` (attendu : **9 969**).
+Construit par fichier le 11/12/2026 (skill `fmw`), vérifié par `fme.exe` sur 11 scrutins : identique au prototype (132 groupes, 2 003 votants dont 40 `votant` objet, 0 écart).
 
-| Chemin JSON (sous `scrutin`) | Colonne |
-|---|---|
-| uid | `uid` |
-| numero | `numero` |
-| seanceRef | `seance_ref` |
-| sessionRef | `session_ref` |
-| dateScrutin | `date_scrutin` |
-| typeVote.codeTypeVote | `code_type_vote` |
-| typeVote.libelleTypeVote | `libelle_type_vote` |
-| sort.code | `sort_code` |
-| titre | `titre` |
-| syntheseVote.nombreVotants | `nombre_votants` |
-| syntheseVote.suffragesExprimes | `suffrages_exprimes` |
-| syntheseVote.decompte.pour / contre / abstentions / nonVotants | `decompte_pour` / `decompte_contre` / `decompte_abstentions` / `decompte_non_votants` |
+**Lecteur JSON** : dataset `$(FME_MF_DIR)..\data\raw\Scrutins.json.zip\json\*.json` (lecture dans le zip, D07). **Flatten Mode = One Level** : le lecteur n'expose qu'un attribut `scrutin` (texte JSON) et `fme_basename` (= uid du scrutin). Les `JSONFragmenter` font tout le découpage, avec **JSON Attribute = `scrutin`** et *Flatten Query Result into Attributes* = Yes. Chaque fragment est replacé dans `scrutin`, ce qui permet de le refragmenter à l'étape suivante.
 
-3. **Branche groupes** : `JSONFragmenter` (requête `json["scrutin"]["ventilationVotes"]["organe"]["groupes"]["groupe"][*]`, aplatissement activé), en gardant `uid` comme `scrutin_uid` → `B_SCRUTIN_GROUPE` (attendu : **119 628**).
-   - Colonnes : `scrutin_uid`, `organe_ref`, `nombre_membres_groupe`, `position_majoritaire` (`vote.positionMajoritaire`), `decompte_pour` / `decompte_contre` / `decompte_abstentions` / `decompte_non_votants` (sous `vote.decompteVoix`).
-4. **Branche votants** : à partir des groupes, un `JSONFragmenter` par position : `["vote"]["decompteNominatif"]["pours"]["votant"]`, puis `contres`, `abstentions` et `nonVotants`.
-   - Ajouter `position` = `pours`, `contres`, `abstentions` ou `nonVotants` (une constante par branche).
-   - **Défaut `votant` objet ou liste** (41 880 cas) : si `votant` est un objet, il n'y a pas d'indice. Écrire `votant_format` = `objet` ou `liste`, selon que le fragment vient d'un tableau ou non : `[*]` renvoie rien sur un objet, il faut donc **deux requêtes ou un Tester** sur le type JSON. **C'est la règle FME « vitrine » de ce défaut.**
-   - Colonnes : `scrutin_uid`, `organe_ref`, `position`, `acteur_ref`, `mandat_ref`, `par_delegation`, `cause_position_vote`, `num_place`, `votant_format`.
-   - `B_VOTANT` attendu : **1 468 338** lignes, dont **41 880** `objet`.
+```
+JSONFeature ─┬─ JF_SCRUTIN  (json)                                   → AM_SCRUTIN → B_SCRUTIN
+             └─ JF_GROUPE   (json["ventilationVotes"]["organe"]["groupes"]["groupe"][*])
+                  ├─ AM_GROUPE → B_SCRUTIN_GROUPE
+                  └─ JF_POSITION (json["vote"]["decompteNominatif"][*])  → AM_POSITION (position = json_index)
+                        → JF_VOTANT (json["votant"])  ─ FRAGMENTS + <REJECTED> ─→ TF_FORMAT_VOTANT (json_type)
+                              objet → AM_VOTANT_OBJET (votant_format = objet) ───────────────→ B_VOTANT
+                              liste → JF_VOTANT_LISTE (json[*]) → AM_VOTANT_LISTE (= liste) → B_VOTANT
+                              <UNFILTERED> (blocs de position vides, null) : écartés
+```
+
+- **Défaut « `votant` objet ou liste » (règle visible)** : `[*]` appliqué à un **objet** parcourt ses champs (`acteurRef`, `mandatRef`…) et fabrique de faux votants. D'où l'aiguillage `TF_FORMAT_VOTANT` sur `json_type` : un objet est **un** votant, une liste est découpée par `JF_VOTANT_LISTE`.
+- Les blocs de position `null` (pas de « contre » dans ce groupe, par exemple) sont rejetés par `JF_VOTANT`. Son port `<REJECTED>` est relié au `TestFilter`, qui les envoie vers `<UNFILTERED>` (non relié, donc écartés). Sans ce lien, le premier rejet **arrêterait la traduction**. Ces rejets apparaissent comme avertissements « does not contain any JSON text » dans le log.
+- `position` = `json_index` de `JF_POSITION` (nom du bloc : `pours`, `contres`, `abstentions`, `nonVotants`), copié par `AM_POSITION` avant que `JF_VOTANT` ne l'écrase.
+- Colonnes : `B_SCRUTIN` (uid, numero, seance_ref, session_ref, date_scrutin, code_type_vote, libelle_type_vote, sort_code, titre, nombre_votants, suffrages_exprimes, decompte_pour/contre/abstentions/non_votants) ; `B_SCRUTIN_GROUPE` (scrutin_uid, organe_ref, nombre_membres_groupe, position_majoritaire, decompte_*) ; `B_VOTANT` (scrutin_uid, organe_ref, position, acteur_ref, mandat_ref, par_delegation, cause_position_vote, num_place, votant_format). Plus `source_fichier` et `date_chargement` partout.
 
 ### 1.3 Débats (XML) → `B_SEANCE`, `B_PARAGRAPHE`, `B_ORATEUR`
 
