@@ -292,6 +292,16 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Statut** : résolu
 - **Liens** : DIF-06, DIF-14.
 
+### DIF-30 — Workbench vide les clés de jointure des FeatureMerger configurés par fichier
+
+- **Date / auteur** : 11/12/2026, Thibault et Claude
+- **Couche** : silver (`02_silver.fmw`)
+- **Problème** : après enregistrement dans Workbench, l'exécution échoue immédiatement : `REFERENCEE_FIELDS clause is required`. Dans la partie 1, les `JOIN_KEYS` de `FM_ORATEUR`, `FM_DEPUTE` et `FM_SEANCE` avaient été écrites par script avec des espaces encodées (`<space>`) ; Workbench ne les reconnaît pas et régénère la partie 2 avec `REFERENCE_TABLE {  }` vide. Le `FeatureMerger` posé dans Workbench (espaces littérales) n'est pas touché.
+- **Impact** : traduction arrêtée avant toute écriture (0 entité).
+- **Solution / contournement** : `JOIN_KEYS` réécrites avec des espaces littérales en partie 1, `REFERENCE_TABLE` reconstruit en partie 2. Règle ajoutée : pour un paramètre « table » de Workbench, copier exactement la forme d'une instance enregistrée par Workbench, sans réencoder les séparateurs.
+- **Statut** : résolu
+- **Liens** : D28, DIF-28, `.claude/skills/fmw/SKILL.md` (pièges connus).
+
 ## Organisation et périmètre
 
 ### DIF-11 — Ambition du projet à contenir

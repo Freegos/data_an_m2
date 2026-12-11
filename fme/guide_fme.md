@@ -131,6 +131,14 @@ Chaque défaut de qualité traité est signalé par **[Dxx §5]** (numéro de li
 
 Ordre conseillé, du plus simple au plus long : **GROUPE et DEPUTE (sans genre) → SEANCE → INTERVENTION → genre de DEPUTE → SCRUTIN → VOTE**.
 
+**Déboguer vite : la base réduite.** Une exécution complète prend environ 8 minutes ; sur `mini_bronze.sqlite`, c'est 3 secondes. Ce bronze réduit contient les tables de référence complètes (députés, séances), 2 séances de débats, 18 scrutins (dont des blocs `PO0` et des motions de censure) et 3 651 votants. Pour l'utiliser :
+```
+py -I scripts/python/mini_bronze.py
+cd fme
+"C:\Program Files\FME\fme.exe" 02_silver.fmw --SourceDataset_SQLITE3 "..\data\bronze\mini_bronze.sqlite" --DestDataset_SQLITE3 "..\data\silver\mini_silver.sqlite"
+```
+Dans Workbench, il suffit de changer le jeu de données source dans *Run → Prompt and Run*. On ne lance la base complète qu'une fois la branche juste. Résultat attendu sur la base réduite (11/12/2026) : `GROUPE` 12, `DEPUTE` 574, `SEANCE` 665, `INTERVENTION` 762, `REJET` 271, aucune violation de clé étrangère.
+
 ### 2.1 `GROUPE` (12 lignes)
 
 `B_DEPUTE` → **`DuplicateFilter`** (clé : `groupe_abrege`) → `AttributeManager` (`id_groupe` = `groupe_abrege`, `libelle` = `groupe_complet`, supprimer le reste) → `GROUPE`.
