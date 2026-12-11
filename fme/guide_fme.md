@@ -209,25 +209,25 @@ Contrôle : `DEPUTE` garde 574 lignes ; 10 « non déterminé » sur la base com
 
 ### 2.6 `SCRUTIN` (9 969 lignes)
 
-1. `B_SCRUTIN` → `FeatureMerger` sur `SEANCE` (clé `seance_ref` = `id_seance`). *Unmerged* (attendu : **45 scrutins**) : `id_seance` vide, copie vers `REJET` (`regle` = `SEANCE_ABSENTE_DES_DEBATS`, `action` = `gardée en membre inconnu`).
-2. `AttributeManager` : `id_scrutin` = `uid`, `numero`, `date_scrutin` (déjà ISO, `AttributeManager` → type `date` contrôlé par un `DateTimeConverter` *Input* `%Y-%m-%d`), `code_type_vote`, `sort_code`, `titre` → `SCRUTIN`.
+| # | Bloc | Entrée | Rôle |
+|---|---|---|---|
+| 1 | `FM_SCRUTIN` (`FeatureMerger_2`, renommé) | Requestor : `B_SCRUTIN` ; Supplier : `AM_SEANCE` OUTPUT | clé `seance_ref` = `id_seance` : récupère `id_seance` si la séance existe dans les débats |
+| 2 | `AM_SCRUTIN` | `FM_SCRUTIN` **MERGED et UNMERGED_REQUESTOR** | `uid` → `id_scrutin`, colonnes du DDL ; sur les *Unmerged* (45 attendus), `id_seance` reste vide |
+| 3 | `AM_REJET_SCRUTIN` (copie de `AM_REJET_HORS_CSV`) | `FM_SCRUTIN` UNMERGED_REQUESTOR | `regle` = `SEANCE_ABSENTE_DES_DEBATS`, `action` = `gardée en membre inconnu` → `REJET` |
 
-### 2.7 `VOTE` (1 468 338 lignes attendues avant rejets)
+### 2.7 `VOTE` (1 468 338 lignes)
 
-0. **Défaut `PO0`** [Référence, DIF-26] : dans 14 scrutins (dont 12 du 02/12/2024), **tous** les blocs de groupe ont `organe_ref` = `PO0`, un identifiant fictif (146 blocs, 1 916 votants). La clé (`scrutin_uid`, `organe_ref`) n'y est plus unique : la jointure ci-dessous multiplierait les votes. Avant la jointure, `Tester` `organe_ref` = `PO0` sur `B_VOTANT` **et** sur `B_SCRUTIN_GROUPE` :
-   - côté `B_SCRUTIN_GROUPE`, les blocs `PO0` sont écartés ;
-   - côté `B_VOTANT`, les votants `PO0` contournent la jointure (pas de `position_majoritaire`, donc `vote_comme_groupe` vide), avec une copie vers `REJET` (`regle` = `GROUPE_PO0`, `action` = `gardée en membre inconnu`), puis rejoignent le flux à l'étape 2.
-1. `B_VOTANT` (requestor) → **`FeatureMerger`** avec `B_SCRUTIN_GROUPE` (supplier), clés (`scrutin_uid`, `organe_ref`) : on récupère `position_majoritaire` **du bloc de groupe du votant** (D19). Contrôle : 0 *Unmerged*, 0 doublon de supplier.
-2. `FeatureMerger` avec `B_SCRUTIN` (clé `scrutin_uid` = `uid`) pour récupérer `code_type_vote`.
-3. `AttributeManager` :
-   - `position` (conditionnelle) : `pours` → `pour`, `contres` → `contre`, `abstentions` → `abstention`, `nonVotants` → `non-votant`.
-   - `a_vote` = 1 si `position` ∈ {pour, contre, abstention}, sinon 0.
-   - `vote_comme_groupe` [Valeur, DIF-04] : vide si `code_type_vote` = `MOC` (23 scrutins), si `position` = `non-votant` ou si `position_majoritaire` est vide (`PO0`) ; sinon 1 si `position` = `position_majoritaire` (valeurs `pour`, `contre`, `abstention`), sinon 0.
-   - `par_delegation` : `true` → 1, `false` → 0 (texte → entier) [Format].
-   - `id_acteur_source` = `acteur_ref`, `id_scrutin` = `scrutin_uid`.
-   - Le défaut `votant` objet ou liste est déjà absorbé en bronze (`votant_format`) : rien à faire, mais **citer** le comptage (41 880) dans le rapport.
-4. `FeatureMerger` avec `AM_DEPUTE` (clé `id_acteur_source` = `id_depute`) : *Unmerged* (les 79 votants hors CSV) → `id_depute` vide + copie vers `REJET` (`regle` = `VOTANT_HORS_CSV`), comme en 2.4 étape 9.
-5. `AttributeManager` final (colonnes du DDL) → `VOTE`.
+Simplification par rapport au plan initial : pas de `Tester` pour `PO0` [Référence, DIF-26]. Un `FeatureMerger` sort chaque requestor **une seule fois**, même si plusieurs blocs `PO0` correspondent : il n'y a donc pas de multiplication. On neutralise simplement `vote_comme_groupe` quand `organe_ref` = `PO0`.
+
+| # | Bloc | Entrée | Rôle |
+|---|---|---|---|
+| 1 | `FM_VOTE_GROUPE` (copie de FM) | Requestor : `B_VOTANT` ; Supplier : `B_SCRUTIN_GROUPE` | clés (`scrutin_uid`, `organe_ref`) : `position_majoritaire` du bloc du votant (D19). **Process Duplicate Suppliers = Yes** : sinon, les blocs `PO0` en double sont rejetés (`EXTRA_REFERENCEE_FEATURE`) et la traduction s'arrête |
+| 2 | `FM_VOTE_SCRUTIN` (copie) | Requestor : `FM_VOTE_GROUPE` **MERGED et UNMERGED_REQUESTOR** ; Supplier : `AM_SCRUTIN` OUTPUT | clé `scrutin_uid` = `id_scrutin` : `code_type_vote` (MOC) |
+| 3 | `FM_VOTE_DEPUTE` (copie) | Requestor : `FM_VOTE_SCRUTIN` MERGED ; Supplier : `AM_DEPUTE` OUTPUT | clé `acteur_ref` = `id_depute` |
+| 4 | `AM_VOTE` (`AttributeManager_2`, renommé) | `FM_VOTE_DEPUTE` **MERGED et UNMERGED_REQUESTOR** | `position` (pours → pour…), `a_vote`, `vote_comme_groupe` (vide si MOC, non-votant ou `PO0`), `par_delegation` 0/1, `id_acteur_source` ; `id_depute` vide pour les *Unmerged* → `VOTE` |
+| 5 | `AM_REJET_VOTANT` (copie de `AM_REJET_HORS_CSV`) | `FM_VOTE_DEPUTE` UNMERGED_REQUESTOR | `regle` = `VOTANT_HORS_CSV` → `REJET` |
+
+Résultat sur `mini_bronze.sqlite` (11/12/2026) : 18 scrutins ; 3 651 votes (autant que de votants en bronze) ; `vote_comme_groupe` vide pour les motions de censure (335), les blocs `PO0` (486) et les non-votants ; 386 votes hors CSV, gardés avec `id_depute` vide et tracés dans `REJET` ; aucune violation de clé étrangère.
 
 ### 2.8 Contrôles après exécution
 
