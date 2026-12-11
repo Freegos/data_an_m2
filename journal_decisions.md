@@ -154,3 +154,13 @@ Copier le modèle à la fin du fichier, avec le numéro suivant, puis ajouter la
 - **Conséquences** : un `.fmw` modifié par l'assistant est rouvert et enregistré dans Workbench (qui régénère la partie 2) avant d'être commité ; on ne touche jamais un `.fmw` ouvert (fichier `.recover`).
 - **Statut** : Clos
 - **Liens** : D26, D27 ; `.claude/skills/fmw/SKILL.md`.
+
+### D29 — Vérification de l'idempotence par un workspace FME générique
+- **Date / auteur** : 11/12/2026, Adrien (avec Claude)
+- **Contexte** : le rechargement complet (Drop and Create) doit être démontré rejouable ; une requête SQL existe (`scripts/sql/recette_idempotence.sql`), mais D26 privilégie FME.
+- **Options envisagées** : (A) requête SQL seule ; (B) workspace FME dédié avec `ChangeDetector` ; (C) tout dans l'orchestrateur.
+- **Décision** : B, rendu **générique** : `fme/90_verification_idempotence.fmw` compare deux bases SQLite quelconques (paramètres publiés), toutes tables lues en un seul feature type fusionné, `ChangeDetector` groupé par table, en ignorant `date_chargement`. Le rapport (table, statut, nombre) est écrit dans `rapport/recette_idempotence.csv`. `00_pipeline.fmw` l'appellera plus tard (couche → copie → couche → comparaison). La requête SQL reste un contrôle rapide.
+- **Justification** : preuve reproductible et visible dans FME ; un seul workspace pour bronze, silver et gold.
+- **Conséquences** : reader SQLite et `ChangeDetector` posés dans Workbench (aucun modèle n'existe pour les créer par fichier, D28).
+- **Statut** : Clos (workspace à construire)
+- **Liens** : D26, D27, D28 ; `explications.md` §6.

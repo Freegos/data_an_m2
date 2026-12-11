@@ -110,3 +110,18 @@ Espace de noms par défaut : `http://schemas.assemblee-nationale.fr/referentiel`
 ## 4. `00_pipeline.fmw`
 
 *À rédiger* : trois `WorkspaceRunner` en série (*Wait for Job to Complete* = Yes).
+
+## 5. `90_verification_idempotence.fmw` (D29)
+
+Compare deux bases SQLite **quelconques** : la même couche, exécutée deux fois. Attendu : tout en *Unchanged*.
+
+**À poser dans Workbench** (Claude configure ensuite par fichier) :
+1. Préparer : exécuter la couche, copier `data/bronze/bronze.sqlite` en `data/bronze/bronze_run1.sqlite`, réexécuter la couche.
+2. Nouveau workspace, enregistré sous `fme/90_verification_idempotence.fmw`.
+3. **Reader 1** : *SQLite Non-Spatial*, dataset `…\data\bronze\bronze_run1.sqlite`. Bouton *Parameters* → *Tables* : toutes. Puis, dans la boîte *Add Reader*, **Workflow Options → Single Merged Feature Type** : un seul bloc, avec la table d'origine dans `fme_feature_type`.
+4. **Reader 2** : pareil sur `…\data\bronze\bronze.sqlite`.
+5. Poser, sans configurer : un **ChangeDetector** et un **Aggregator**.
+6. **Writer** : *CSV*, dossier `…\rapport`, nom de fichier `recette_idempotence`.
+7. Enregistrer et fermer.
+
+**Ce que Claude configure** : chemins relatifs et paramètres publiés (pour viser le silver ou le gold) ; `ChangeDetector` (Original = reader 1, Revised = reader 2, *Group By* = `fme_feature_type`, attributs comparés = tous sauf `date_chargement`) ; les 4 ports (*Unchanged*, *Inserted*, *Deleted*, *Updated*) étiquetés `statut` vers l'`Aggregator` (*Group By* `fme_feature_type`, `statut`, avec comptage) ; le writer CSV (`table`, `statut`, `nb`).

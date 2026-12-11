@@ -184,7 +184,7 @@ data_an_m2/
 ├── scripts/
 │   ├── sql/             ← ddl_source.sql, ddl_gold.sql, recette.sql, profilage.sql (SQL réduit au strict nécessaire, D26)
 │   └── python/          ← bronze.py : prototype du bronze (contrat bronze), outil de préparation hors chaîne livrée
-├── fme/                 ← 00_pipeline, 01_bronze, 02_silver, 03_gold (.fmw, D27) + guide_fme.md (pas à pas)
+├── fme/                 ← 00_pipeline, 01_bronze, 02_silver, 03_gold, 90_verification_idempotence (.fmw, D27, D29) + guide_fme.md
 ├── dashboard/           ← app.py (Streamlit) et captures/
 └── rapport/             ← rapport (8 à 10 pages visées, 15 max)
 ```
@@ -228,8 +228,9 @@ Conventions : tables en MAJUSCULES (`D_DEPUTE`, `F_VOTE`, `REJET`) ; colonnes en
 | **D26** | **Le plus de FME possible** : transformations en transformers ; SQL limité aux DDL, à la recette, au profilage (et aux cas impraticables justifiés) ; Python limité au prototype bronze | Clos |
 | D27 | Un workspace par couche (`01_bronze`, `02_silver`, `03_gold`) + lanceur `00_pipeline` (WorkspaceRunner) | Clos |
 | D28 | Skill `fmw` : l'assistant modifie et exécute les `.fmw` par fichier ; readers, writers et nouveaux types de transformers posés dans Workbench | Clos |
+| D29 | Idempotence vérifiée par `fme/90_verification_idempotence.fmw` (générique, `ChangeDetector`), appelé plus tard par `00_pipeline` | Clos |
 
-Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du dépôt (contexte, options, justification, conséquences de chaque décision). Toute nouvelle décision s'y ajoute (D29, D30…) **et** sa ligne de résumé ici. D06 et D10 à D15 sont à compléter.
+Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du dépôt (contexte, options, justification, conséquences de chaque décision). Toute nouvelle décision s'y ajoute (D30, D31…) **et** sa ligne de résumé ici. D06 et D10 à D15 sont à compléter.
 
 ## 10. Points ouverts
 
@@ -264,6 +265,7 @@ Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du 
 | 6 | `02_silver.fmw` (**personne S**) : poser reader SQLite bronze, writer SQLite silver, un exemplaire de `AttributeManager`, `DateTimeConverter`, `StringReplacer`, `TestFilter`, `FeatureJoiner`, `Sorter`, `Aggregator` ; Claude configure les règles §5 | personne S + Claude | ordre de livraison : `GROUPE`, `DEPUTE` → `SEANCE`, `SCRUTIN` → `VOTE` → `INTERVENTION` (la plus complexe) |
 | 7 | `03_gold.fmw` (**personne G**) : poser reader SQLite silver, writer SQLite gold, un exemplaire de `AttributeManager`, `FeatureJoiner`, `Sorter`, `Counter`, `DuplicateFilter`, `DateTimeConverter`, `Creator` (membre inconnu) ; Claude configure | personne G + Claude | démarre dès que `GROUPE`, `DEPUTE`, `SEANCE` existent en silver : dimensions d'abord, faits ensuite |
 | 8 | Recette (`recette.sql`, idempotence par couche) et profilage | Claude | au fil de l'eau |
+| 8 bis | `90_verification_idempotence.fmw` : poser 2 readers SQLite (*Single Merged Feature Type*), `ChangeDetector`, `Aggregator`, writer CSV (guide §5) | Adrien dans Workbench, puis Claude | à faire |
 | 9 | `00_pipeline.fmw` (3 `WorkspaceRunner`) | binôme | à faire |
 | 10 | Tableau de bord (`dashboard/`) et brouillon du rapport (`rapport/`) | Claude, relecture binôme | à faire |
 
