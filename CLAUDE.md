@@ -2,7 +2,7 @@
 
 > Fiche de reprise du projet, pour un membre du binôme ou un assistant (Claude Code…).
 > Sources de vérité : ce fichier, le **journal des décisions** (`journal_decisions.md`, D01 à D25, résumé section 9) et le **journal des difficultés** (`DIFFICULTES.md`).
-> Dernière mise à jour : 10/12/2026 — **version minimale conforme à la fiche** (D17), arborescence réorganisée (D25).
+> Dernière mise à jour : 11/12/2026 — bronze CSV + XML construit et vérifié ; feuille de route en section 11.
 
 ---
 
@@ -242,13 +242,31 @@ Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du 
 8. **Chemins relatifs dans FME** : le dossier est sous OneDrive, avec des chemins absolus différents chez Adrien et Thibault.
 9. **Interruptions à plusieurs** (DIF-12) : en silver, compter une interruption par orateur, ou une seule par paragraphe ?
 10. **Taille de bronze.sqlite** (DIF-16) : 526 Mo. La limite de 500 Mo vise-t-elle aussi les bases produites ? À vérifier dans la fiche.
-11. **Texte mêlé de balises dans FME** : vérifier ce que le reader XML fait de `<texte>` (`fme/guide_fme.md` §1.3) et adapter le contrat si besoin.
+11. ~~**Texte mêlé de balises dans FME**~~ : résolu le 10/12/2026, texte extrait de `xml_fragment` (DIF-18).
+12. **Lisibilité de `01_bronze.fmw`** (DIF-19) : réduire le schéma exposé des feature types XML.
 
 ## 11. Méthode de travail (« speedrun », D17)
 
 - **Avant la séance, Claude prépare un kit** (en cours), rangé selon la section 8 : prototype `scripts/python/bronze.py` qui produit `data/bronze/bronze.sqlite` avec exactement les colonnes que FME produira ; DDL, profilage et recette (`scripts/sql/`) ; **guide FME pas à pas, couche par couche, transformer par transformer** (`fme/guide_fme.md`), qui porte l'essentiel des règles silver et gold (D26) ; app du tableau de bord (`dashboard/`) ; brouillon du rapport (`rapport/`).
 - **Pendant la séance de 4 h**, en parallèle, chacun sur son `.fmw` (D27) : Adrien construit `01_bronze` puis `03_gold` ; Thibault construit `02_silver`, puis exécute la recette et le tableau de bord. Puis relecture du rapport à deux et rendu. *(Répartition indicative, à ajuster.)*
 - **Règle d'or** : si une solution demande une jointure sur intervalles, un historique ou une nouvelle source, on documente la limite au lieu de la construire.
+
+### Feuille de route jusqu'au rendu (au 11/12/2026)
+
+| # | Étape | Qui | Statut |
+|---|---|---|---|
+| 1 | Bronze CSV + XML (5 tables), vérifié par `fme.exe` | Adrien + Claude | ✅ fait (commit `b657780`) |
+| 2 | Bronze lisible : schémas XML réduits, grille | Claude (par fichier) | à faire, `01_bronze.fmw` fermé |
+| 3 | Bronze JSON : poser un reader JSON (sur **un** fichier) et **un** `JSONFragmenter` | Adrien, 1 min dans Workbench | à faire |
+| 4 | Bronze JSON : 3 tables (`B_SCRUTIN`, `B_SCRUTIN_GROUPE`, `B_VOTANT`), vérification complète | Claude (par fichier) | à faire |
+| 5 | DDL (`ddl_source.sql`, `ddl_gold.sql`), profilage, recette | Claude | à faire (en parallèle) |
+| 6 | `02_silver.fmw` : poser reader SQLite bronze, writer SQLite silver, un exemplaire de chaque transformer (liste dans le guide §2) | binôme dans Workbench | à faire |
+| 7 | `02_silver.fmw` : règles de qualité (§5), table `REJET`, 6 tables, vérification | Claude (par fichier) | à faire |
+| 8 | `03_gold.fmw` : même principe (dimensions, faits, membre inconnu, règle « interrompu ») | binôme + Claude | à faire |
+| 9 | `00_pipeline.fmw` (3 `WorkspaceRunner`) | binôme | à faire |
+| 10 | Tableau de bord (`dashboard/`) et brouillon du rapport (`rapport/`) | Claude, relecture binôme | à faire |
+
+Principe constant (D28) : **le binôme pose les briques dans Workbench, Claude les configure et vérifie par fichier**, un `.fmw` à la fois, fermé pendant les modifications.
 
 ### Consignes pour un assistant
 - Répondre et documenter **en français**.

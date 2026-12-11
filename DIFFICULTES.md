@@ -182,6 +182,15 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Statut** : résolu (contrat adapté)
 - **Liens** : D26, `fme/guide_fme.md` §1.3, DIF-12.
 
+### DIF-19 — Workspace illisible : l'aplatissement XML expose des centaines d'attributs
+- **Date / auteur** : 11/12/2026, Adrien (constat dans Workbench) et Claude
+- **Couche** : FME (bronze)
+- **Problème** : avec *Enable Flattening*, le reader XML expose **tout** ce qu'il trouve sous l'élément lu : **308 attributs** pour `metadonnees` (presque tous issus du sommaire de la séance, `sommaire.sommaire1{}.para`…) et **52** pour `paragraphe`. Les `AttributeManager` en aval affichent les mêmes listes, et le canevas devient illisible ; on ne voit plus ce qui est réellement utilisé.
+- **Impact** : workspace impossible à relire ou à présenter ; risque d'erreur à la configuration ; perte de temps pour le binôme.
+- **Solution / contournement** : réduire le **schéma exposé** de chaque feature type XML aux seuls attributs utilisés (6 pour `metadonnees`, environ 16 pour `paragraphe`), dans les deux parties du `.fmw` (attributs exposés du reader). Les attributs non exposés ne sont plus affichés, et les colonnes écrites ne changent pas (elles sont fixées par les tables du writer). Grille de mise en page (source → `AM_…` → table) et boîtes repliées.
+- **Statut** : en cours (à appliquer par fichier quand `01_bronze.fmw` est fermé)
+- **Liens** : DIF-18, D28, `fme/guide_fme.md` §1.3.
+
 ## Organisation et périmètre
 
 ### DIF-11 — Ambition du projet à contenir
