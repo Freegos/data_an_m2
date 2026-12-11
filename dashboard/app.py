@@ -208,7 +208,7 @@ with parole:
             "- On compare les deux : parler **souvent** n'est pas parler **longtemps**.")
     p = filtrer(T["A_PAROLE"])
     tot = p.groupby("genre")[["nb_interventions", "nb_mots"]].sum()
-    if {"F", "M"} <= set(tot.index) and PART_SIEGES == PART_SIEGES:
+    if {"F", "M"} <= set(tot.index) and pd.notna(PART_SIEGES):
         part_i = tot.loc["F", "nb_interventions"] / tot.loc[["F", "M"], "nb_interventions"].sum()
         part_m = tot.loc["F", "nb_mots"] / tot.loc[["F", "M"], "nb_mots"].sum()
         a, b, c = st.columns(3)
@@ -287,6 +287,50 @@ with parole:
                   "que l'écart entre femmes et hommes.")
 
     st.markdown("#### À groupe politique égal")
+    st.markdown("##### Pourquoi comparer à groupe égal ? L'effet de structure, chiffré")
+    dg = dep_f[dep_f.genre.isin(["F", "M"])].groupby(["groupe_abrege", "genre"]).nb_deputes.sum().unstack().fillna(0)
+    pgr = p[p.genre.isin(["F", "M"])].groupby("groupe_abrege").nb_interventions.sum()
+    struct = pd.DataFrame({"deputes": dg.sum(axis=1), "part_femmes": dg.get("F", 0) / dg.sum(axis=1),
+                           "interventions": pgr}).dropna()
+    struct = struct[struct.deputes >= SEUIL]
+    if len(struct) >= 2 and pd.notna(PART_SIEGES):
+        struct["par_depute"] = struct.interventions / struct.deputes
+        struct["groupe"], struct["nom_complet"] = struct.index, struct.index.map(nom)
+        st.altair_chart(alt.Chart(struct).mark_circle(opacity=0.8, color="#4a5568").encode(
+            x=alt.X("part_femmes:Q", title="Part de femmes dans le groupe", axis=alt.Axis(format="%")),
+            y=alt.Y("par_depute:Q", title="Prises de parole par député du groupe"),
+            size=alt.Size("deputes:Q", title="Députés", legend=None, scale=alt.Scale(range=[80, 1200])),
+            tooltip=[alt.Tooltip("nom_complet:N", title="Groupe"), alt.Tooltip("deputes:Q", title="Députés"),
+                     alt.Tooltip("part_femmes:Q", format=".0%", title="Part de femmes"),
+                     alt.Tooltip("par_depute:Q", format=".0f", title="Prises de parole par député")]
+        ) + alt.Chart(struct).mark_text(dy=-14, fontSize=11).encode(x="part_femmes:Q", y="par_depute:Q", text="groupe:N"),
+            width="stretch")
+        # contrefactuel : dans chaque groupe, les femmes parlent exactement autant que les hommes (indice interne = 1)
+        part_attendue = (struct.interventions * struct.part_femmes).sum() / struct.interventions.sum()
+        idx_structure = indice(part_attendue, PART_SIEGES)
+        idx_observe = indice(part_i, PART_SIEGES)
+        mn, mx = struct.part_femmes.idxmin(), struct.part_femmes.idxmax()
+        lent, bavard = struct.par_depute.idxmin(), struct.par_depute.idxmax()
+        comment_lire(
+            "- Un cercle par groupe (taille = nombre de députés ; survolez pour le nom complet).\n"
+            "- **Horizontalement** : la part de femmes dans le groupe. **Verticalement** : combien de fois, en moyenne, un "
+            "député de ce groupe a pris la parole.\n"
+            "- Si les groupes **riches en femmes** sont aussi ceux qui **parlent peu** (cercles en bas à droite), les femmes "
+            "pèsent mécaniquement moins dans la parole totale, **même si, dans chaque groupe, elles parlent autant que les hommes**.\n"
+            "- **Calcul de l'effet de structure** : on imagine que, dans chaque groupe, les députées prennent la parole exactement "
+            "comme leurs collègues masculins. La part des femmes dans la parole totale ne dépend alors que de la composition "
+            "et de l'activité des groupes. L'indice obtenu est celui « dû à la structure » ; l'écart avec l'indice observé est "
+            "ce qui se passe **à l'intérieur** des groupes.")
+        a_retenir(
+            f"La part de femmes varie de **{pct(struct.part_femmes.min())}** ({mn}, {nom(mn)}) à **{pct(struct.part_femmes.max())}** "
+            f"({mx}, {nom(mx)}), et un député du groupe **{bavard}** prend en moyenne **{struct.par_depute.max() / struct.par_depute.min():.1f} fois** "
+            f"plus la parole qu'un député du groupe **{lent}**. Si, dans chaque groupe, les femmes parlaient exactement autant que "
+            f"les hommes, l'indice global serait de **{idx_structure:.2f}** du seul fait de la composition des groupes ; il est "
+            f"observé à **{idx_observe:.2f}**. "
+            + ("La composition des groupes explique donc **à elle seule** une partie de l'écart global : c'est pourquoi on compare "
+               "aussi à groupe égal ci-dessous." if idx_structure < 0.995 else
+               "Ici, la composition des groupes ne crée pas d'écart : l'écart observé vient de ce qui se passe **à l'intérieur** "
+               "des groupes, que le graphique ci-dessous détaille."))
     gi = IC[(IC.portee_type == "groupe") & (IC.indicateur == "interventions")].rename(columns={"portee": "groupe", "valeur": "indice"})
     if groupes_sel:
         gi = gi[gi.groupe.isin(groupes_sel)]
@@ -295,8 +339,9 @@ with parole:
     comment_lire(
         "- Ici on compare les femmes et les hommes **d'un même groupe** : part des prises de parole du groupe faites par ses "
         "députées ÷ part des députées dans le groupe.\n"
-        "- Pourquoi : les groupes n'ont pas tous la même part de femmes, ni le même temps de parole. Un écart global peut "
-        "venir de là (« effet de structure ») et non d'un traitement différent à l'intérieur des groupes.\n"
+        "- Pourquoi : les groupes n'ont pas tous la même part de femmes, ni le même temps de parole (graphique ci-dessus). "
+        "Un écart global pourrait venir de là (« effet de structure ») ; le calcul ci-dessus mesure cette part, et ce "
+        "graphique montre ce qui reste **à l'intérieur** de chaque groupe.\n"
         f"- Survolez une barre pour le nom du groupe. Seuls les groupes ayant au moins {SEUIL} députées et {SEUIL} députés sont montrés.")
     if len(gi):
         nets = gi[(gi.ic_haut < 1)].groupe.tolist()
