@@ -188,7 +188,9 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Problème** : avec *Enable Flattening*, le reader XML expose **tout** ce qu'il trouve sous l'élément lu : **308 attributs** pour `metadonnees` (presque tous issus du sommaire de la séance, `sommaire.sommaire1{}.para`…) et **52** pour `paragraphe`. Les `AttributeManager` en aval affichent les mêmes listes, et le canevas devient illisible ; on ne voit plus ce qui est réellement utilisé.
 - **Impact** : workspace impossible à relire ou à présenter ; risque d'erreur à la configuration ; perte de temps pour le binôme.
 - **Solution / contournement** : réduire le **schéma exposé** de chaque feature type XML aux seuls attributs utilisés (6 pour `metadonnees`, environ 16 pour `paragraphe`), dans les deux parties du `.fmw` (attributs exposés du reader). Les attributs non exposés ne sont plus affichés, et les colonnes écrites ne changent pas (elles sont fixées par les tables du writer). Grille de mise en page (source → `AM_…` → table) et boîtes repliées.
-- **Statut** : en cours (à appliquer par fichier quand `01_bronze.fmw` est fermé)
+- **Piège découvert en corrigeant (11/12/2026)** : les tables du writer sont en définition d'attributs **automatique**. À chaque enregistrement, Workbench leur donne comme colonnes **tous les attributs exposés en amont**. Après un simple enregistrement, `B_SEANCE` est passée à **310 colonnes** (le sommaire) et `B_PARAGRAPHE` à 54 (dont `xml_fragment`, le XML brut). D'où trois règles : (1) n'exposer que les attributs utiles ; (2) supprimer explicitement dans chaque `AM_…` les attributs techniques (`fme_basename`, `xml_fragment`) ; (3) contrôler les colonnes après chaque enregistrement (`fmw_inspect` ou `pragma table_info`).
+- **Résultat** : `metadonnees` passe de 308 attributs exposés à 6, `paragraphe` de 52 à 13 ; exécution complète vérifiée par `fme.exe` : comptages inchangés et colonnes exactement conformes au contrat ; bronze à 272 Mo.
+- **Statut** : résolu
 - **Liens** : DIF-18, D28, `fme/guide_fme.md` §1.3.
 
 ## Organisation et périmètre

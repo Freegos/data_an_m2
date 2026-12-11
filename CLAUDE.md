@@ -243,7 +243,7 @@ Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du 
 9. **Interruptions à plusieurs** (DIF-12) : en silver, compter une interruption par orateur, ou une seule par paragraphe ?
 10. **Taille de bronze.sqlite** (DIF-16) : 526 Mo. La limite de 500 Mo vise-t-elle aussi les bases produites ? À vérifier dans la fiche.
 11. ~~**Texte mêlé de balises dans FME**~~ : résolu le 10/12/2026, texte extrait de `xml_fragment` (DIF-18).
-12. **Lisibilité de `01_bronze.fmw`** (DIF-19) : réduire le schéma exposé des feature types XML.
+12. ~~**Lisibilité de `01_bronze.fmw`**~~ (DIF-19) : résolu le 11/12/2026.
 
 ## 11. Méthode de travail (« speedrun », D17)
 
@@ -256,7 +256,7 @@ Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du 
 | # | Étape | Qui | Statut |
 |---|---|---|---|
 | 1 | Bronze CSV + XML (5 tables), vérifié par `fme.exe` | Adrien + Claude | ✅ fait (commit `b657780`) |
-| 2 | Bronze lisible : schémas XML réduits, grille | Claude (par fichier) | à faire, `01_bronze.fmw` fermé |
+| 2 | Bronze lisible : schémas XML réduits, colonnes du writer verrouillées (DIF-19) | Claude (par fichier) | ✅ fait (11/12) |
 | 3 | Bronze JSON : poser un reader JSON (sur **un** fichier) et **un** `JSONFragmenter` | Adrien, 1 min dans Workbench | à faire |
 | 4 | Bronze JSON : 3 tables (`B_SCRUTIN`, `B_SCRUTIN_GROUPE`, `B_VOTANT`), vérification complète | Claude (par fichier) | à faire |
 | 5 | DDL (`ddl_source.sql`, `ddl_gold.sql`), profilage, recette | Claude | à faire (en parallèle) |
