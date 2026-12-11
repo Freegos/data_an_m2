@@ -32,3 +32,7 @@ Claude outputs/
 
 # JSON extraits localement (ne pas versionner, 9 969 fichiers)
 data/raw/Scrutins.json/
+
+# Tableau de bord : gold provisoire (maquette)
+dashboard/provisoire/
+!dashboard/data/agregats.sqlite

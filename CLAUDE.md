@@ -164,7 +164,10 @@ La fiche demande au moins 15 types de défauts, sur au moins 2 sources, dans 4 c
 - Les réponses aux trois questions métier.
 - **Bonus** : interruptions par région des protagonistes, par député, avec les précautions de la section 4.
 - **Aucune donnée personnelle identifiante** : uniquement des agrégats.
-- **Outil (D31)** : Streamlit sur un **Hugging Face Space public**, alimenté par des **agrégats** (`dashboard/agregats.sqlite`) calculés depuis `gold.sqlite`. Analyses, formules, pages et conséquences pour le gold : **`dashboard/specification.md`**.
+- Outil : **Streamlit**, déployé sur **Streamlit Community Cloud** (D34). Plan B : GitHub Pages + stlite. Analyses, formules et pages : **`dashboard/specification.md`** (D31).
+- L'app lit `dashboard/data/` : des agrégats calculés à partir du gold par `dashboard/build_agregats.py` (fait × mois × créneau × genre × groupe × région ; pour les interruptions, région et genre de celui qui interrompt et de celui qui est interrompu). Elle ne lit jamais `gold.sqlite` directement.
+- **Règle de confidentialité** : toute case qui contient moins de 5 députés est masquée. À mentionner dans le rapport.
+- Ouvrir l'app avant le rendu pour la réveiller (veille après 12 h sans visite).
 
 ## 8. Arborescence
 
@@ -187,7 +190,8 @@ data_an_m2/
 │   ├── sql/             ← ddl_source.sql, ddl_gold.sql, recette.sql, profilage.sql (SQL réduit au strict nécessaire, D26)
 │   └── python/          ← bronze.py : prototype du bronze (contrat bronze), outil de préparation hors chaîne livrée
 ├── fme/                 ← 00_pipeline, 01_bronze, 02_silver, 03_gold, 90_verification_idempotence (.fmw, D27, D29) + guide_fme.md
-├── dashboard/           ← specification.md (analyses, D31), app.py (Streamlit), agregats.sqlite, captures/
+├── dashboard/           ← specification.md (analyses, D31), app.py (Streamlit), captures/
+│   └── data/            ← agrégats commités, quelques Mo (D34)
 └── rapport/             ← rapport (8 à 10 pages visées, 15 max)
 ```
 
@@ -232,16 +236,18 @@ Conventions : tables en MAJUSCULES (`D_DEPUTE`, `F_VOTE`, `REJET`) ; colonnes en
 | D28 | Skill `fmw` : l'assistant modifie et exécute les `.fmw` par fichier ; readers, writers et nouveaux types de transformers posés dans Workbench | Clos |
 | D29 | Idempotence vérifiée par `fme/90_verification_idempotence.fmw` (générique, `ChangeDetector`), appelé plus tard par `00_pipeline` | Clos |
 | D30 | Base des rejets `data/bronze/bronze_rejets.sqlite` (`REJET_BRONZE`) : tous les ports de rejet reliés, aucune erreur silencieuse | Clos |
-| D31 | Tableau de bord : Streamlit sur Hugging Face Space public, **agrégats seulement** ; indice de représentation, distributions, à groupe égal, IC bootstrap (`dashboard/specification.md`) | Clos |
+| D31 | Tableau de bord : Streamlit sur Hugging Face Space public, **agrégats seulement** ; indice de représentation, distributions, à groupe égal, IC bootstrap (`dashboard/specification.md`) | Clos ; hébergement remplacé par D34 |
 | D32 | Interruption à plusieurs : une ligne par orateur interrompant | Clos |
 | D33 | Blocs de position vides écartés en bronze (`TF_BLOC_VIDE`) ; complétude prouvée par rapprochement avec les décomptes officiels | Clos |
+| D34 | Déploiement : **Streamlit Community Cloud** (plan B : GitHub Pages + stlite ; Hugging Face écarté) ; agrégats dans `dashboard/data/` ; cases de moins de 5 députés masquées | Proposé, à valider à deux |
+| D35 | Orchestrateur `00_pipeline.fmw` : séquentiel, recette après chaque couche, `Terminator` si échec, table `EXECUTION` ; agrégats du tableau de bord **hors** orchestrateur | Clos |
 
-Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du dépôt (contexte, options, justification, conséquences de chaque décision). Toute nouvelle décision s'y ajoute (D34, D35…) **et** sa ligne de résumé ici. Les **questions ouvertes** (Q1, Q2…) sont en fin de journal ; une fois tranchées, elles deviennent des décisions. D06 et D10 à D15 sont à compléter.
+Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du dépôt (contexte, options, justification, conséquences de chaque décision). Toute nouvelle décision s'y ajoute (D36, D37…) **et** sa ligne de résumé ici. Les **questions ouvertes** (Q1, Q2…) sont en fin de journal ; une fois tranchées, elles deviennent des décisions. D06 et D10 à D15 sont à compléter.
 
 ## 10. Points ouverts
 
 1. ~~**Lecture dans les zip** (D07)~~ : validée le 10/12/2026 (DIF-10).
-2. ~~**Outil du tableau de bord**~~ : Streamlit sur Hugging Face Space (D31).
+2. **Déploiement (D34)** : à valider à deux ; vérifier si la fiche exige une app en ligne.
 3. **Licence FME** : vérifier que les deux membres du binôme y ont accès.
 4. **Date de rendu** et date du jalon J2 : à confirmer.
 5. **Lettre au prof** : elle évoquait l'âge et la profession comme ventilations. Ce ne sont ni des sources ni des faits : une phrase dans le rapport suffit (option prudente : une ligne au prof).
@@ -273,8 +279,8 @@ Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du 
 | 7 | `03_gold.fmw` (**personne G**) : poser reader SQLite silver, writer SQLite gold, un exemplaire de `AttributeManager`, `FeatureJoiner`, `Sorter`, `Counter`, `DuplicateFilter`, `DateTimeConverter`, `Creator` (membre inconnu) ; Claude configure | personne G + Claude | démarre dès que `GROUPE`, `DEPUTE`, `SEANCE` existent en silver : dimensions d'abord, faits ensuite |
 | 8 | Recette (`recette.sql`, idempotence par couche) et profilage | Claude | au fil de l'eau |
 | 8 bis | `90_verification_idempotence.fmw` : poser 2 readers SQLite (*Single Merged Feature Type*), `ChangeDetector`, `Aggregator`, writer CSV (guide §5) | Adrien dans Workbench, puis Claude | à faire |
-| 9 | `00_pipeline.fmw` (3 `WorkspaceRunner`) | binôme | à faire |
-| 10 | Tableau de bord : spécification ✅ ; `maquette_gold.py` (gold provisoire depuis le bronze, hors chaîne) ✅ ; `build_agregats.py` (agrégats + IC bootstrap) ✅ ; `app.py` à faire ; brouillon du rapport | Claude, relecture binôme | en cours |
+| 9 | `00_pipeline.fmw` (D35) : poser `Creator`, `WorkspaceRunner`, `SQLExecutor`, `Tester`, `Terminator`, writer SQLite (guide §6) ; d'abord bronze + recette, puis silver et gold | binôme puis Claude | à faire |
+| 10 | Tableau de bord : spécification ✅ ; `maquette_gold.py` (gold provisoire depuis le bronze FME) ✅ ; `build_agregats.py` (agrégats + IC) ✅ ; **`app.py` ✅ (lancé en local, testé)** ; à rebrancher sur `data/gold/gold.sqlite` dès que `03_gold.fmw` existe (une commande, `dashboard/README.md`) ; déploiement Hugging Face Space ; brouillon du rapport | Claude, relecture binôme | en cours |
 | 11 | **À valider avec la personne du gold** : questions ouvertes **Q1 à Q4** en fin de `journal_decisions.md` (type de scrutin dans `F_VOTE`, mesure « a voté », alignement nul, matrice qui interrompt qui) | binôme | à faire |
 
 Principe constant (D28) : **le binôme pose les briques dans Workbench, Claude les configure et vérifie par fichier**, un `.fmw` à la fois, fermé pendant les modifications.
@@ -291,4 +297,5 @@ Principe constant (D28) : **le binôme pose les briques dans Workbench, Claude l
 - **Tenir ce fichier à jour** au fil du travail (arborescence, chemins, statuts, points ouverts) et mettre à jour la date en tête.
 - Respecter l'arborescence de la section 8 : fichiers SQL dans `scripts/sql/`, Python dans `scripts/python/`, bases dans `data/<couche>/`.
 - Commiter par petites étapes, avec un message en français.
+- **Numérotation partagée** (DIF-NN, Dnn, Qn) : faire `git pull` **juste avant** d'ajouter une entrée, et pousser peu après, pour ne pas prendre un numéro déjà utilisé par l'autre membre du binôme (collisions DIF-27 et DIF-30 le 11/12/2026).
 - Rester dans la version minimale : ne rien ajouter qui ne soit pas exigé par la fiche sans le demander au binôme.
