@@ -124,6 +124,15 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Statut** : contourné (règle de tri)
 - **Liens** : DIF-09.
 
+### DIF-20 — Groupe fictif `PO0` dans 14 scrutins
+- **Date / auteur** : 11/12/2026, Claude (préparation du silver)
+- **Couche** : source → silver
+- **Problème** : dans 14 scrutins (12 le 02/12/2024, un le 07/04/2025, un le 16/04/2026), **tous** les blocs `ventilationVotes…groupe[]` ont `organeRef` = `PO0`, un bouche-trou comme `PA0` (DIF-14). Cela fait 146 blocs et 1 916 votants : la clé (scrutin, groupe) n'est plus unique.
+- **Impact** : la jointure votant → bloc de groupe, nécessaire pour « a voté comme son groupe » (D19), multiplierait les votes de ces scrutins par 10 à 12.
+- **Solution / contournement** : en silver, les blocs `PO0` sont écartés et leurs votants gardés sans `position_majoritaire` : `vote_comme_groupe` vide, trace dans `REJET` (`GROUPE_PO0`). On aurait pu retrouver le bloc par sa position dans le tableau JSON, mais cela demandait un index de bloc en bronze pour 0,13 % des votes : non retenu (règle d'or, D17).
+- **Statut** : contourné (limite assumée)
+- **Liens** : D19, DIF-04, DIF-14, `fme/guide_fme.md` §2.7.
+
 ## Modélisation
 
 ### DIF-08 — Un même groupe a plusieurs identifiants
@@ -192,6 +201,38 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Résultat** : `metadonnees` passe de 308 attributs exposés à 6, `paragraphe` de 52 à 13 ; exécution complète vérifiée par `fme.exe` : comptages inchangés et colonnes exactement conformes au contrat ; bronze à 272 Mo.
 - **Statut** : résolu
 - **Liens** : DIF-18, D28, `fme/guide_fme.md` §1.3.
+
+### DIF-21 — Le DDL collé dans le writer SQLite ne s'exécute pas
+- **Date / auteur** : 11/12/2026, Thibault et Claude (`02_silver.fmw`)
+- **Couche** : FME (silver)
+- **Problème** : le DDL (`ddl_source.sql`) collé dans *SQL To Run Before Write* échouait : (1) sans délimiteur, FME envoie tout le script comme **une seule instruction** (« No query delimiter specified ») ; (2) avec le délimiteur, le `--` du commentaire de tête perdait un caractère (`- ====…`, « near "-": syntax error »). Les tables n'étaient pas créées, et l'écriture de `GROUPE` en *Use Existing* échouait (« no such table: GROUPE »).
+- **Impact** : pas de base silver, donc pas de clés étrangères.
+- **Solution / contournement** : première ligne **`FME_SQL_DELIMITER ;`**, et une version **sans commentaires** du DDL dans le writer. `scripts/sql/ddl_source.sql` reste la version commentée (livrable) : **toute modification du DDL doit être reportée dans le writer**. Vérifié avec `fme.exe` sur deux exécutions successives : 7 tables, 6 clés étrangères, 12 groupes.
+- **Statut** : résolu
+- **Liens** : D21, D26, `fme/guide_fme.md` §2.0.
+
+### DIF-22 — Construire la branche INTERVENTION par fichier : cinq pièges FME
+- **Date / auteur** : 11/12/2026, Thibault et Claude (`02_silver.fmw`)
+- **Couche** : FME (silver)
+- **Problème** : la branche INTERVENTION (fusion des interventions coupées par lecture de la feature précédente) a échoué silencieusement de cinq façons, mises au jour par `fme.exe` sur une mini base bronze de deux séances :
+  1. **valeurs nulles** : dans un `@Evaluate`, un attribut nul ou absent rend tout le résultat nul (`roledebat` vide, `feature[-1]` pour la première feature), et l'absence se propage d'une feature à l'autre par la mémoire de la feature précédente : tous les `id_intervention` étaient vides, et l'`Aggregator` fusionnait les 330 393 orateurs en **une seule** intervention ;
+  2. **guillemets** : une expression `@Evaluate("…" … "…")` qui commence et finit par un guillemet les perd avant l'évaluation ;
+  3. **duplication** : un port relié à deux transformers n'est pas dupliqué automatiquement dans la partie exécutable ; le premier consommateur prend tout (DEPUTE et SEANCE n'étaient plus écrites) ;
+  4. **ordre** : les définitions de la partie exécutable sont parcourues dans l'ordre du fichier ;
+  5. **référence d'attribut** : le `TextDecoder` décodait le texte littéral `@Value(texte)`.
+- **Impact** : aucune intervention écrite, ou une seule ; tables DEPUTE et SEANCE vides.
+- **Solution / contournement** : copies « sûres » `#@Value(x)` (jamais nulles) et choix « précédent ou propre » par expression régulière au lieu de `@Evaluate` ; `@Evaluate((…))` ; duplication explicite des ports à deux destinations ; définitions rangées dans l'ordre du flux ; référence écrite comme Workbench (`@EvaluateExpression(…)`). Le `TestFilter` est abandonné : parole et interruptions restent dans le même flux, les interruptions étant « transparentes » pour la mémoire de la fusion. Formats des paramètres lus dans les définitions officielles des transformers (`C:\Program Files\FME\transformers.db`). Résultat vérifié : 319 285 interventions, 9 563 recollées, 0 clé étrangère violée.
+- **Statut** : résolu (Workbench doit réenregistrer le fichier, ce qui régénère proprement la partie exécutable)
+- **Liens** : D26, D28, DIF-05, DIF-12, `fme/guide_fme.md` §2.4.
+
+### DIF-23 — `orateur/id` vaut `0` ou un nombre négatif
+- **Date / auteur** : 11/12/2026, Claude (préparation du silver)
+- **Couche** : source → silver
+- **Problème** : `orateur/id` vaut `0` dans 2 393 cas (orateurs collectifs : « Un député du groupe RN », « Plusieurs députés… ») et est négatif dans 318 cas (personnes extérieures : `-125869` pour François Bayrou, personnes auditionnées).
+- **Impact** : `PA0` ou `PA-125869` seraient de fausses clés.
+- **Solution / contournement** : `0` traité comme vide (repli sur `id_acteur`, sinon membre inconnu, règle `ORATEUR_SANS_IDENTIFIANT`) ; les identifiants négatifs ne correspondent à aucun député du CSV et tombent en membre inconnu (`ORATEUR_HORS_CSV`).
+- **Statut** : résolu
+- **Liens** : DIF-06, DIF-14.
 
 ## Organisation et périmètre
 

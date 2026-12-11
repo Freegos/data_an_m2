@@ -124,6 +124,8 @@ La fiche demande au moins 15 types de défauts, sur au moins 2 sources, dans 4 c
 | *Format* | *Espace insécable (U+00A0) dans 942 noms d'orateurs (« M. X »)* | *XML* | *Remplacée par une espace avant l'extraction de la civilité (DIF-13)* |
 | *Référence* | *`id_acteur="PA0"` fictif dans 603 paragraphes* | *XML* | *Traité comme vide, repli sur `orateur/id` (DIF-14)* |
 | *Doublon* | *`ordre_absolu_seance` non unique (14 paires)* | *XML* | *Tri sur `ordre_absolu_seance` puis `id_syceron` (DIF-15)* |
+| *Référence* | *`orateur/id` à `0` (2 393, orateurs collectifs) ou négatif (318, personnes extérieures)* | *XML* | *`0` traité comme vide ; négatifs en membre inconnu (DIF-23)* |
+| *Référence* | *`organeRef="PO0"` fictif dans 14 scrutins (146 blocs, 1 916 votants)* | *JSON* | *Blocs écartés, « a voté comme son groupe » non calculé pour ces votants (DIF-20)* |
 | *Valeur* | *Plusieurs orateurs dans 1 040 paragraphes* | *XML* | *Tous gardés en bronze (`B_ORATEUR`) ; règle silver à trancher (DIF-12)* |
 | *Référence* | *Groupe identifié par libellé (CSV) et par `PO…` (JSON), plusieurs `PO` pour un même groupe* | *CSV, JSON* | *Constaté ; contourné par D19* |
 | *Format* | *Entités XML (`&amp;`) dans 1 173 textes* | *XML* | *Décodées en silver (DIF-18)* |

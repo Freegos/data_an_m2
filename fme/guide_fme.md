@@ -106,9 +106,118 @@ Espace de noms par défaut : `http://schemas.assemblee-nationale.fr/referentiel`
 
 ---
 
-## 2. `02_silver.fmw`
+## 2. `02_silver.fmw` : bronze.sqlite → data/silver/silver.sqlite
 
-*À rédiger.*
+Silver = **nettoyage + base relationnelle** : 6 tables, 6 clés étrangères (D21) et la table technique `REJET`. Le schéma cible, qui sert aussi de **contrat silver** pour `03_gold.fmw`, est dans [`scripts/sql/ddl_source.sql`](../scripts/sql/ddl_source.sql).
+
+Chaque défaut de qualité traité est signalé par **[Dxx §5]** (numéro de ligne du tableau de la section 5 de `CLAUDE.md`, dans l'ordre) : c'est ce qu'il faudra montrer dans le rapport.
+
+### 2.0 Mise en place (15 min)
+
+1. **Reader** *SQLite Non-Spatial* sur `$(FME_MF_DIR)..\data\bronze\bronze.sqlite`, en cochant les 8 tables `B_…` (une feature type par table).
+2. **Writer** *SQLite Non-Spatial* sur `$(FME_MF_DIR)..\data\silver\silver.sqlite`, avec 7 feature types : `GROUPE`, `DEPUTE`, `SEANCE`, `INTERVENTION`, `SCRUTIN`, `VOTE`, `REJET`.
+   - Paramètres du writer → *Advanced* → **`SQL To Run Before Write`** : le DDL de `ddl_source.sql` **sans ses commentaires**, précédé d'une première ligne **`FME_SQL_DELIMITER ;`** (il supprime et recrée les tables, avec leurs clés étrangères). Sans délimiteur, FME envoie tout comme une seule instruction ; avec les commentaires, il échoue (DIF-21). Toute modification de `ddl_source.sql` est à reporter ici.
+   - Chaque feature type : *Table Handling* = **`Use Existing`**, définition des attributs **manuelle** (les colonnes du DDL, rien d'autre). Leçon de DIF-19 : en définition automatique, Workbench ajoute toutes les colonnes amont à chaque enregistrement.
+3. Mise en page : une ligne par table cible, comme `01_bronze` (source → transformers → table). Un **signet** (*bookmark*) par table.
+
+Ordre conseillé, du plus simple au plus long : **GROUPE et DEPUTE (sans genre) → SEANCE → INTERVENTION → genre de DEPUTE → SCRUTIN → VOTE**.
+
+### 2.1 `GROUPE` (12 lignes)
+
+`B_DEPUTE` → **`DuplicateFilter`** (clé : `groupe_abrege`) → `AttributeManager` (`id_groupe` = `groupe_abrege`, `libelle` = `groupe_complet`, supprimer le reste) → `GROUPE`.
+
+### 2.2 `DEPUTE` (574 lignes)
+
+`B_DEPUTE` → `AttributeManager` `AM_DEPUTE` :
+
+| Colonne | Valeur | Défaut traité |
+|---|---|---|
+| `id_depute` | `PA@Value(identifiant)` | préfixe `PA` [Référence] |
+| `prenom`, `nom`, `region`, `departement` | inchangés | Latin-1 déjà corrigé en bronze |
+| `num_circonscription` | inchangé (type `integer` dans le writer) | nombre en texte [Format] |
+| `id_groupe` | `groupe_abrege` | |
+
+Le **genre** vient des débats (2.5) : `AM_DEPUTE` part dans un **`FeatureMerger`** (requestor) avant le writer.
+
+### 2.3 `SEANCE` (665 lignes)
+
+1. `B_SEANCE` et `B_SEANCE_REF` → **`FeatureMerger`** (requestor `B_SEANCE`, supplier `B_SEANCE_REF`, clé `uid` = `uid`). Contrôle : 0 feature en *Unmerged*.
+2. **Date** [Format] : `AttributeManager`, `date_heure` = `@Left(@Value(date_seance),14)` (on retire les millisecondes), puis **`DateTimeConverter`** : *Input Format* `%Y%m%d%H%M%S`, *Output Format* `%Y-%m-%dT%H:%M:%S`. L'heure est déjà celle de Paris, pas de fuseau à ajouter. Les échecs sortent par *Rejected* → `REJET`.
+3. **Session** [Format] : `StringReplacer` sur `session`, texte ` -` → `-` (« 2024 -2025 » → « 2024-2025 »).
+4. `AttributeManager` : `id_seance` = `seance_ref`, `uid_compte_rendu` = `uid`, `num_seance`, `session`, `date_heure` ; supprimer le reste → `SEANCE`.
+
+> **Construit le 11/12/2026** : les étapes 2 à 4 tiennent dans un seul `AM_SEANCE`, par expressions FME : `date_heure` = `@Left(@DateTimeFormat(@DateTimeParse(@Left(@Value(date_seance),14),%Y%m%d%H%M%S),%Y-%m-%dT%H:%M:%S),19)` et `session` = `@ReplaceRegularExpression(@Value(session)," +-","-")`. Vérifié : 665 séances, aucune date vide, 296 séances en « 2025-2026 » (dont 225 corrigées). Un `DateTimeConverter` et un `StringReplacer` donneraient le même résultat de façon plus visible sur le canevas : option possible pour le rapport.
+>
+> ⚠️ **Ordre des lignes d'un `AttributeManager`** : elles s'exécutent de haut en bas. Une ligne qui lit `@Value(identifiant)` doit être **au-dessus** de celle qui supprime `identifiant`, sinon elle lit une valeur vide (vu : `id_depute` = `PA` pour tous les députés, puis échec sur la clé primaire).
+
+### 2.4 `INTERVENTION` (construit et vérifié le 11/12/2026)
+
+**Règle retenue pour DIF-12 (à valider par le binôme)** : **une ligne par orateur**. Une interruption lancée par « M. X et M. Y » donne deux lignes : la question 2 porte sur les personnes qui interrompent, en garder une seule perdrait des interrupteurs.
+
+Chaîne construite dans `02_silver.fmw` :
+
+| # | Transformer | Rôle | Défaut traité |
+|---|---|---|---|
+| 1 | `FM_ORATEUR` (FeatureMerger) | `B_ORATEUR` (requestor) ← `B_PARAGRAPHE` (supplier), clés (`uid_compte_rendu`, `xml_parent_id`) = (`uid_compte_rendu`, `xml_id`). *Unmerged* → `AM_REJET_ORATEUR` → `REJET` (`ORATEUR_HORS_PARAGRAPHE`, 4 lignes) | [Valeur] présidents hors paragraphe |
+| 2 | `StringReplacer` (regex) | `nom` : `\x{00A0}` → espace ; `texte` : `(?s)<italique>.*?</italique>\|<[^>]+>` → espace | [Format] DIF-13, balises et didascalies |
+| 3 | `TextDecoder` | `texte` : *XML Decode* (`&amp;` → `&`) | [Format] DIF-18 |
+| 4 | `AM_INTERVENTION` | `id_para`, `id_acteur_source` (`orateur/id` préfixé `PA`, sinon `id_acteur` ; `0` et `PA0` = vide), `civilite`, `est_presidence` (`roledebat` **ou** nom exact « M. le président » / « Mme la présidente »), `est_interruption`, `nb_mots`, `fin_suspendue` (texte fini par « … ») | [Référence] DIF-14, [Valeur] présidence |
+| 5 | `Sorter` | `uid_compte_rendu`, `ordre_absolu_seance` (num.), `id_syceron` (num.), `rang` (num.) | [Doublon] DIF-15 |
+| 6 | `AM_FUSION` (1 feature précédente) | Mémorise la dernière prise de parole hors présidence et hors interruption (`mem_*`) ; `est_suite` = même séance, même orateur, précédent fini par « … » ; `id_intervention` = celui du premier morceau | [Doublon] DIF-05 |
+| 7 | `Aggregator` | *Group By* `id_intervention`, *Attributes Only*, attributs d'une feature, **somme** `nb_mots`, compte → `nb_paragraphes` | |
+| 8 | `FM_DEPUTE` | clé `id_acteur_source` = `id_depute`. *Unmerged* → `id_depute` vide (membre inconnu) **et** copie vers `AM_REJET_HORS_CSV` → `REJET` (`ORATEUR_HORS_CSV`, `ORATEUR_SANS_IDENTIFIANT`) | [Référence] [Valeur] |
+| 9 | `FM_SEANCE` → `AM_FIN` | `id_seance` par `uid_compte_rendu` ; renommages finaux → `INTERVENTION` | |
+
+Pas de `TestFilter` : la parole et les interruptions restent dans le même flux trié. Les interruptions (et la présidence) sont « transparentes » pour la mémoire d'`AM_FUSION`, si bien que la suite d'une intervention coupée retrouve son début malgré l'interruption intercalée.
+
+**Résultats (base bronze complète, 8 min 24 s)** : 330 393 orateurs → **319 285 interventions** (9 563 interventions recollées à partir de 20 671 morceaux) ; 80 981 interruptions ; 113 766 lignes de présidence ; 48 569 sans député rattaché (ministres, anciens députés, collectifs) ; `REJET` : 46 179 `ORATEUR_HORS_CSV`, 2 390 `ORATEUR_SANS_IDENTIFIANT`, 4 `ORATEUR_HORS_PARAGRAPHE` ; 0 clé étrangère violée.
+
+**Pièges FME rencontrés (DIF-22)** : dans un `@Evaluate`, un attribut nul ou absent rend tout le résultat nul (d'où les copies `#@Value(...)` et les choix par expression régulière) ; une expression `@Evaluate("…")` qui commence et finit par un guillemet perd ces guillemets (d'où `@Evaluate((…))`) ; un port relié à deux transformers doit être dupliqué ; la référence `@Value(texte)` d'un `TextDecoder` s'écrit comme dans Workbench.
+
+### 2.5 Genre des députés [D09, DIF-01]
+
+1. À la sortie de l'étape 4 (avant la fusion) : `Tester` `civilite` non vide **et** `est_presidence` = 0 (la civilité « M. le président » désigne la fonction).
+2. **`DuplicateFilter`** sur (`id_acteur_source`, `civilite`) : un couple par député. Contrôle : un `DuplicateFilter` sur `id_acteur_source` seul ne doit trouver **aucun** doublon (sinon, un député a deux civilités : à noter dans `DIFFICULTES.md`).
+3. `FeatureMerger` : requestor `AM_DEPUTE`, supplier ce flux, clé `id_depute` = `id_acteur_source`.
+   - *Merged* : `genre` = `civilite`.
+   - *Unmerged* (les **9 députés qui n'ont jamais parlé**) : `genre` = `non déterminé` [Référence].
+4. Les deux sorties → `DEPUTE`.
+
+### 2.6 `SCRUTIN` (9 969 lignes)
+
+1. `B_SCRUTIN` → `FeatureMerger` sur `SEANCE` (clé `seance_ref` = `id_seance`). *Unmerged* (attendu : **45 scrutins**) : `id_seance` vide, copie vers `REJET` (`regle` = `SEANCE_ABSENTE_DES_DEBATS`, `action` = `gardée en membre inconnu`).
+2. `AttributeManager` : `id_scrutin` = `uid`, `numero`, `date_scrutin` (déjà ISO, `AttributeManager` → type `date` contrôlé par un `DateTimeConverter` *Input* `%Y-%m-%d`), `code_type_vote`, `sort_code`, `titre` → `SCRUTIN`.
+
+### 2.7 `VOTE` (1 468 338 lignes attendues avant rejets)
+
+0. **Défaut `PO0`** [Référence, DIF-20] : dans 14 scrutins (dont 12 du 02/12/2024), **tous** les blocs de groupe ont `organe_ref` = `PO0`, un identifiant fictif (146 blocs, 1 916 votants). La clé (`scrutin_uid`, `organe_ref`) n'y est plus unique : la jointure ci-dessous multiplierait les votes. Avant la jointure, `Tester` `organe_ref` = `PO0` sur `B_VOTANT` **et** sur `B_SCRUTIN_GROUPE` :
+   - côté `B_SCRUTIN_GROUPE`, les blocs `PO0` sont écartés ;
+   - côté `B_VOTANT`, les votants `PO0` contournent la jointure (pas de `position_majoritaire`, donc `vote_comme_groupe` vide), avec une copie vers `REJET` (`regle` = `GROUPE_PO0`, `action` = `gardée en membre inconnu`), puis rejoignent le flux à l'étape 2.
+1. `B_VOTANT` (requestor) → **`FeatureMerger`** avec `B_SCRUTIN_GROUPE` (supplier), clés (`scrutin_uid`, `organe_ref`) : on récupère `position_majoritaire` **du bloc de groupe du votant** (D19). Contrôle : 0 *Unmerged*, 0 doublon de supplier.
+2. `FeatureMerger` avec `B_SCRUTIN` (clé `scrutin_uid` = `uid`) pour récupérer `code_type_vote`.
+3. `AttributeManager` :
+   - `position` (conditionnelle) : `pours` → `pour`, `contres` → `contre`, `abstentions` → `abstention`, `nonVotants` → `non-votant`.
+   - `a_vote` = 1 si `position` ∈ {pour, contre, abstention}, sinon 0.
+   - `vote_comme_groupe` [Valeur, DIF-04] : vide si `code_type_vote` = `MOC` (23 scrutins), si `position` = `non-votant` ou si `position_majoritaire` est vide (`PO0`) ; sinon 1 si `position` = `position_majoritaire` (valeurs `pour`, `contre`, `abstention`), sinon 0.
+   - `par_delegation` : `true` → 1, `false` → 0 (texte → entier) [Format].
+   - `id_acteur_source` = `acteur_ref`, `id_scrutin` = `scrutin_uid`.
+   - Le défaut `votant` objet ou liste est déjà absorbé en bronze (`votant_format`) : rien à faire, mais **citer** le comptage (41 880) dans le rapport.
+4. `FeatureMerger` avec `AM_DEPUTE` (clé `id_acteur_source` = `id_depute`) : *Unmerged* (les 79 votants hors CSV) → `id_depute` vide + copie vers `REJET` (`regle` = `VOTANT_HORS_CSV`), comme en 2.4 étape 9.
+5. `AttributeManager` final (colonnes du DDL) → `VOTE`.
+
+### 2.8 Contrôles après exécution
+
+| Table | Attendu |
+|---|---|
+| `GROUPE` | 12 |
+| `DEPUTE` | 574 ; genre `non déterminé` : 9 ; aucun `id_groupe` hors `GROUPE` |
+| `SEANCE` | 665 ; aucune `date_heure` vide ; sessions sans « 2024 -2025 » |
+| `INTERVENTION` | moins de 330 393 (orateurs hors paragraphe, codes autres que parole et interruption, morceaux fusionnés) ; `est_interruption` = 1 : environ 80 000 |
+| `SCRUTIN` | 9 969 |
+| `VOTE` | 1 468 338 |
+| `REJET` | une ligne par règle et par ligne touchée ; un comptage par `regle` va dans le rapport |
+
+Les requêtes de contrôle vont dans `scripts/sql/recette.sql` (comptages et `PRAGMA foreign_key_check;`, qui doit ne rien renvoyer).
 
 ## 3. `03_gold.fmw`
 
