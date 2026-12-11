@@ -1,0 +1,898 @@
+#! <?xml version="1.0" encoding="UTF-8" ?>
+#! <WORKSPACE
+#    Command line to run this workspace:
+#        "C:\Program Files\FME\fme.exe" "C:\Users\Pro\OneDrive - Université de Rennes\cours\2026-2027-M2\05_Data_engineering_ingenierie_de_la_donnes\data_an_m2\fme\00_pipeline.fmw"
+#          --DestDataset_SQLITE3 ""
+#          --FME_LAUNCH_VIEWER_APP "YES"
+#    
+#!   A0_PREVIEW_IMAGE="data:image/png;base64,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"
+#!   AI_CONTEXT_ENABLED="Yes"
+#!   ARCGIS_COMPATIBILITY="ARCGIS_AUTO"
+#!   ATTR_TYPE_ENCODING="SDF"
+#!   BEGIN_PYTHON=""
+#!   BEGIN_TCL=""
+#!   CATEGORY=""
+#!   DESCRIPTION=""
+#!   DESTINATION="NONE"
+#!   DESTINATION_ROUTING_FILE=""
+#!   DOC_EXTENTS="2633.3 340"
+#!   DOC_TOP_LEFT="577.089 -1194.18"
+#!   ENABLE_DATA_CACHING="Yes"
+#!   ENABLE_FEATURE_COUNTING="Yes"
+#!   ENABLE_PERFORMANCE_PROFILING="No"
+#!   END_PYTHON=""
+#!   END_TCL=""
+#!   EXPLICIT_BOOKMARK_ORDER="false"
+#!   FME_BUILD_NUM="26589"
+#!   FME_BULK_MODE_THRESHOLD="2000"
+#!   FME_DOCUMENT_GUID="8ba361ac-da8f-4dd3-abd0-3eb639f76a1e"
+#!   FME_DOCUMENT_PRIORGUID="db284848-bab1-41a7-a308-2fb2c8249537,68ec8858-452d-4102-b842-61361372f674"
+#!   FME_GEOMETRY_HANDLING="Enhanced"
+#!   FME_IMPLICIT_CSMAP_REPROJECTION_MODE="Auto"
+#!   FME_NAMES_ENCODING="UTF-8"
+#!   FME_REPROJECTION_ENGINE="FME"
+#!   FME_SERVER_SERVICES=""
+#!   FME_STROKE_MAX_DEVIATION="0"
+#!   HISTORY=""
+#!   IGNORE_READER_FAILURE="No"
+#!   INCOMPLETE_CACHE_HANDLING="Stale"
+#!   LAST_SAVE_BUILD="FME(R) 2026.3.0.0 (20260901 - Build 26589 - WIN64)"
+#!   LAST_SAVE_DATE="2026-12-11T15:56:13"
+#!   LOG_FILE=""
+#!   LOG_MAX_RECORDED_FEATURES="200"
+#!   MARKDOWN_DESCRIPTION=""
+#!   MARKDOWN_USAGE=""
+#!   MAX_LOG_FEATURES="200"
+#!   MULTI_WRITER_DATASET_ORDER="BY_ID"
+#!   PASSWORD=""
+#!   PROMPT_FOR_PARAMS="Yes"
+#!   PYTHON_COMPATIBILITY="314"
+#!   PYTHON_SCRIPTS_ENABLED="Yes"
+#!   REDIRECT_TERMINATORS="NONE"
+#!   SAVE_ON_PROMPT_AND_RUN="Yes"
+#!   SHOW_ANNOTATIONS="true"
+#!   SHOW_INFO_NODES="true"
+#!   SOURCE="NONE"
+#!   SOURCE_ROUTING_FILE=""
+#!   STOP_AT_BREAKPOINTS="No"
+#!   TERMINATE_REJECTED="YES"
+#!   TITLE=""
+#!   USAGE=""
+#!   USE_MARKDOWN=""
+#!   VIEW_POSITION="-3.12503 0"
+#!   WARN_INVALID_XFORM_PARAM="Yes"
+#!   WORKSPACE_VERSION="1"
+#!   ZOOM_SCALE="100"
+#! >
+#! <DATASETS>
+#! <DATASET
+#!   IS_SOURCE="false"
+#!   ROLE="WRITER"
+#!   FORMAT="SQLITE3"
+#!   DATASET="$(DestDataset_SQLITE3)"
+#!   KEYWORD="SQLITE3_1"
+#!   MULTI_GEOM_ALLOWED="true"
+#!   ATTR_MAX_LENGTH="255"
+#!   ATTR_CASE="ANY"
+#!   FEATURE_TYPE_CASE="ANY"
+#!   FEATURE_TYPE_LENGTH="255"
+#!   FEATURE_TYPE_INVALID_CHARS=""
+#!   ALLOWED_FEAT_TYPES=""
+#!   WRITE_DEFS="true"
+#!   DEFLINE_TEMPLATE="fme_feature_operation INSERT fme_table_handling CREATE_IF_MISSING fme_selection_method MATCH_COLUMNS fme_match_columns &quot;&quot; fme_where_builder_clause &quot;&quot;"
+#!   DEFLINE_ATTRS="true"
+#!   EXPOSABLE_ATTRS="db_type varchar(254) fme_basename varchar(50) fme_color varchar(50) fme_dataset varchar(50) fme_db_operation varchar(8) fme_db_transaction varchar(16) fme_feature_type varchar(50) fme_fill_color varchar(50) fme_geometry varchar(50) fme_primary_axis double fme_rotation double fme_secondary_axis double fme_start_angle double fme_sweep_angle double fme_text_size double fme_text_string varchar(50) fme_type varchar(50) fme_where varchar(254)"
+#!   DEFLINE_PARMS="&quot;GUI OPTIONAL NAMEDGROUP fme_configuration_group fme_configuration_common_group%fme_spatial_group%fme_advanced_group%oracle_advanced_group Table&quot; &quot;&quot; &quot;GUI OPTIONAL NAMEDGROUP fme_configuration_common_group fme_feature_operation%fme_table_handling%mie_pack%oracle_model%fme_update_geometry%fme_selection_group%fme_table_creation_group General&quot; &quot;&quot; &quot;GUI ACTIVECHOICE_LOOKUP fme_feature_operation Insert,INSERT,fme_update_geometry,fme_selection_group,mie_pack%Update,UPDATE,++fme_table_handling+USE_EXISTING,++fme_selection_group+FME_DISCLOSURE_OPEN%Upsert,UPSERT,fme_where_builder_clause,++fme_table_handling+USE_EXISTING,++fme_selection_group+FME_DISCLOSURE_OPEN%Delete,DELETE,++fme_table_handling+USE_EXISTING,fme_update_geometry,++fme_selection_group+FME_DISCLOSURE_OPEN,fme_spatial_group,fme_advanced_group,oracle_sequenced_cols%&lt;at&gt;Value&lt;openparen&gt;fme_db_operation&lt;closeparen&gt;,MULTIPLE,++fme_table_handling+USE_EXISTING,++fme_selection_group+FME_DISCLOSURE_OPEN Feature Operation&quot; INSERT &quot;GUI ACTIVECHOICE_LOOKUP fme_table_handling Use&lt;space&gt;Existing,USE_EXISTING,fme_table_creation_group%Create&lt;space&gt;If&lt;space&gt;Needed,CREATE_IF_MISSING%Drop&lt;space&gt;and&lt;space&gt;Create,DROP_CREATE%Truncate&lt;space&gt;Existing,TRUNCATE_EXISTING,fme_table_creation_group Table Handling&quot; CREATE_IF_MISSING &quot;GUI OPTIONAL DISCLOSUREGROUP fme_selection_group fme_selection_method Row Selection&quot; &quot;&quot; &quot;GUI OPTIONAL WHOLE_LINE RADIOPARAMETERGROUP fme_selection_method fme_match_columns,MATCH_COLUMNS%fme_where_builder_clause,BUILDER Row Selection Method&quot; MATCH_COLUMNS &quot;GUI WHOLE_LINE ATTRLIST_COMMAS fme_match_columns \&quot; \&quot; Match Columns&quot; &quot;&quot; &quot;GUI WHOLE_LINE TEXT_EDIT_SQL_CFG_OR_ATTR fme_where_builder_clause MODE,WHERE WHERE Clause&quot; &quot;&quot; "
+#!   ATTR_INDEX_TYPES="Indexed Unique"
+#!   ATTR_NAME_INVALID_CHARS=""
+#!   SUPPORTS_FEATURE_TYPE_FANOUT="true"
+#!   ENABLED="true"
+#!   DYNAMIC_FEATURE_TYPES_LIST_ON_MERGE="true"
+#!   DATASET_TYPE="FILE"
+#!   FTTR_TYPE=""
+#!   GENERATE_FME_BUILD_NUM="26589"
+#!   COORDSYS=""
+#!   FANOUT_EXPRESSION=""
+#!   FANOUT_GROUP="NO"
+#! >
+#! <METAFILE_PARAMETER
+#!   NAME="ADVANCED_PARMS"
+#!   VALUE="SQLITE3_IN_BEGIN_SQL SQLITE3_IN_END_SQL SQLITE3_OUT_WRITER_MODE SQLITE3_OUT_ALWAYS_CREATE_FEATURE_TYPES SQLITE3_OUT_TRANSACTION_INTERVAL SQLITE3_OUT_BEGIN_SQL{0} SQLITE3_OUT_END_SQL{0}"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="ALLOW_DATASET_CONFLICT"
+#!   VALUE="YES"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="ATTRIBUTE_READING"
+#!   VALUE="DEFLINE"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="ATTRIBUTE_READING_HISTORIC"
+#!   VALUE="ALL"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="FEATURE_TYPE_DEFAULT_NAME"
+#!   VALUE="Table1"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="FEATURE_TYPE_NAME"
+#!   VALUE="Table"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="READER_DATASET_HINT"
+#!   VALUE="Select the SQLite3 Database file(s)"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="SUPPORTS_ORDERED_FEATURE_TYPE_READING"
+#!   VALUE="yes"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="SUPPORTS_SCHEMA_IN_FEATURE_TYPE_NAME"
+#!   VALUE="NO"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="WRITER_DATASET_HINT"
+#!   VALUE="Specify a name for the SQLite3 Database file"
+#! />
+#! </DATASET>
+#! </DATASETS>
+#! <DATA_TYPES>
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="integer"
+#!   FME_TYPE="fme_int64"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="integer"
+#!   FME_TYPE="fme_int32"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="integer"
+#!   FME_TYPE="fme_uint32"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="integer"
+#!   FME_TYPE="fme_int16"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="integer"
+#!   FME_TYPE="fme_uint16"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="integer"
+#!   FME_TYPE="fme_boolean"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="integer"
+#!   FME_TYPE="fme_int8"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="integer"
+#!   FME_TYPE="fme_uint8"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="text"
+#!   FME_TYPE="fme_buffer"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="text"
+#!   FME_TYPE="fme_xml"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="text"
+#!   FME_TYPE="fme_json"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="blob"
+#!   FME_TYPE="fme_binarybuffer"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="blob"
+#!   FME_TYPE="fme_varbinary(width)"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="blob"
+#!   FME_TYPE="fme_binary(width)"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="text"
+#!   FME_TYPE="fme_datetime"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="text"
+#!   FME_TYPE="fme_date"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="text"
+#!   FME_TYPE="fme_time"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="double"
+#!   FME_TYPE="fme_real64"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="float"
+#!   FME_TYPE="fme_real64"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="float"
+#!   FME_TYPE="fme_real32"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="varchar(width)"
+#!   FME_TYPE="fme_varchar(width)"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="varchar(width)"
+#!   FME_TYPE="fme_char(width)"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="varchar(20)"
+#!   FME_TYPE="fme_uint64"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="real(width,decimal)"
+#!   FME_TYPE="fme_decimal(width,decimal)"
+#!   FORMAT="SQLITE3"
+#! />
+#! </DATA_TYPES>
+#! <GEOM_TYPES>
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_no_geom"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_point"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_line"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_area"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_text"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_ellipse"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_arc"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_rectangle"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_rounded_rectangle"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_collection"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_raster"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_surface"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_solid"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_point_cloud"
+#!   FORMAT="SQLITE3"
+#! />
+#! </GEOM_TYPES>
+#! <FEATURE_TYPES>
+#! <FEATURE_TYPE
+#!   IS_SOURCE="false"
+#!   NODE_NAME="Table1"
+#!   FEATURE_TYPE_NAME=""
+#!   FEATURE_TYPE_NAME_QUALIFIER=""
+#!   IS_EDITABLE="false"
+#!   IDENTIFIER="13"
+#!   POSITION="2774.3859792243757 -1009.1752084187509"
+#!   BOUNDING_RECT="2774.3859792243757 -1009.1752084187509 436 65"
+#!   ORDER="500000000000000"
+#!   COLLAPSED="false"
+#!   KEYWORD="SQLITE3_1"
+#!   PARMS_EDITED="false"
+#!   ENABLED="true"
+#!   FEAT_GEOMTYPE=""
+#!   SCHEMA_ATTRIBUTE_SOURCE="0"
+#! >
+#!     <FEAT_GEOMETRY NAME="" TYPE="" SPATIAL_TYPE=""/>
+#!     <NON_GUI_DEFLINE_PARM VALUE="fme_constant_feature_type,YES"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_configuration_common_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="fme_configuration_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="fme_feature_operation" PARM_VALUE="INSERT"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_match_columns" PARM_VALUE="&lt;Unused&gt;"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_selection_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="fme_selection_method" PARM_VALUE="&lt;Unused&gt;"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_table_handling" PARM_VALUE="CREATE_IF_MISSING"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_where_builder_clause" PARM_VALUE="&lt;Unused&gt;"/>
+#! </FEATURE_TYPE>
+#! </FEATURE_TYPES>
+#! <FMESERVER>
+#! <WRITER_DATASETS>
+#! <DATASET
+#!   NAME="SQLITE3_1"
+#!   OVERRIDE="-SQLITE3_1_DATASET"
+#!   DATASET="SQLITE3_1/"
+#! />
+#! </WRITER_DATASETS>
+#! </FMESERVER>
+#! <GLOBAL_PARAMETERS>
+#! <GLOBAL_PARAMETER
+#!   GUI_LINE="GUI FILENAME DestDataset_SQLITE3 SQLite_Database_Files(*.sqlite;*.db;*.sl3;*.gpkg)|*.sqlite;*.db;*.sl3;*.gpkg|SQLite_Database_Files(*.sqlite)|*.sqlite|SQLite_Database_Files(*.db)|*.db|SQLite_Database_Files(*.sl3)|*.sl3|SQLite_Database_Files(*.gpkg)|*.gpkg|All_files(*)|* SQLite Database"
+#!   DEFAULT_VALUE=""
+#!   IS_STAND_ALONE="false"
+#! />
+#! </GLOBAL_PARAMETERS>
+#! <USER_PARAMETERS
+#!   FORM="eyJwYXJhbWV0ZXJzIjpbeyJuYW1lIjoiRGVzdERhdGFzZXRfU1FMSVRFMyIsInByb21wdCI6IlNRTGl0ZSBEYXRhYmFzZSIsInZhbHVlVHlwZSI6InN0cmluZyIsImRlZmF1bHRWYWx1ZSI6IiIsInR5cGUiOiJmaWxlIiwiYWNjZXNzTW9kZSI6IndyaXRlIiwiaXRlbXNUb1NlbGVjdCI6ImZpbGVzIiwic2VsZWN0TXVsdGlwbGUiOmZhbHNlLCJ2YWxpZGF0ZUV4aXN0ZW5jZSI6ZmFsc2UsImZpbHRlcnMiOlt7ImZpbHRlciI6WyIqLnNxbGl0ZSIsIiouZGIiLCIqLnNsMyIsIiouZ3BrZyJdLCJkZXNjcmlwdGlvbiI6IlNRTGl0ZSBEYXRhYmFzZSBGaWxlcyJ9LHsiZmlsdGVyIjpbIiouc3FsaXRlIl0sImRlc2NyaXB0aW9uIjoiU1FMaXRlIERhdGFiYXNlIEZpbGVzIn0seyJmaWx0ZXIiOlsiKi5kYiJdLCJkZXNjcmlwdGlvbiI6IlNRTGl0ZSBEYXRhYmFzZSBGaWxlcyJ9LHsiZmlsdGVyIjpbIiouc2wzIl0sImRlc2NyaXB0aW9uIjoiU1FMaXRlIERhdGFiYXNlIEZpbGVzIn0seyJmaWx0ZXIiOlsiKi5ncGtnIl0sImRlc2NyaXB0aW9uIjoiU1FMaXRlIERhdGFiYXNlIEZpbGVzIn0seyJmaWx0ZXIiOlsiKiJdLCJkZXNjcmlwdGlvbiI6IkFsbCBmaWxlcyJ9XX1dfQ=="
+#! >
+#! <PARAMETER_INFO>
+#!     <INFO NAME="DestDataset_SQLITE3" 
+#!   DEFAULT_VALUE=""
+#!   SCOPE="DEPENDENT"
+#!   GENERATED_GUI_LINE="true"
+#!   GUI_LINE="GUI FILENAME DestDataset_SQLITE3 SQLite_Database_Files(*.sqlite;*.db;*.sl3;*.gpkg)|*.sqlite;*.db;*.sl3;*.gpkg|SQLite_Database_Files(*.sqlite)|*.sqlite|SQLite_Database_Files(*.db)|*.db|SQLite_Database_Files(*.sl3)|*.sl3|SQLite_Database_Files(*.gpkg)|*.gpkg|All_files(*)|* SQLite Database"
+#! />
+#! </PARAMETER_INFO>
+#! </USER_PARAMETERS>
+#! <COMMENTS>
+#! </COMMENTS>
+#! <CONSTANTS>
+#! </CONSTANTS>
+#! <BOOKMARKS>
+#! </BOOKMARKS>
+#! <LOOPS>
+#! </LOOPS>
+#! <TRANSFORMERS>
+#! <TRANSFORMER
+#!   IDENTIFIER="2"
+#!   TYPE="Creator"
+#!   VERSION="8"
+#!   POSITION="577.08910422437555 -854.17520841875091"
+#!   BOUNDING_RECT="577.08910422437555 -854.17520841875091 436 65"
+#!   ORDER="500000000000150"
+#!   PARMS_EDITED="false"
+#!   ENABLED="true"
+#!   LAST_PARM_EDIT="26589"
+#! >
+#!     <OUTPUT_FEAT NAME="CREATED"/>
+#!     <FEAT_COLLAPSED COLLAPSED="0"/>
+#!     <XFORM_ATTR ATTR_NAME="_creation_instance" IS_USER_CREATED="false" FEAT_INDEX="0" />
+#!     <XFORM_PARM PARM_NAME="ATEND" PARM_VALUE="no"/>
+#!     <XFORM_PARM PARM_NAME="COORDSYS" PARM_VALUE="&lt;Unused&gt;"/>
+#!     <XFORM_PARM PARM_NAME="CRE_ATTR" PARM_VALUE="_creation_instance"/>
+#!     <XFORM_PARM PARM_NAME="GEOJSON" PARM_VALUE="&lt;Unused&gt;"/>
+#!     <XFORM_PARM PARM_NAME="GEOM" PARM_VALUE="&lt;Unused&gt;"/>
+#!     <XFORM_PARM PARM_NAME="GEOMTYPE" PARM_VALUE="No Geometry"/>
+#!     <XFORM_PARM PARM_NAME="NUM" PARM_VALUE="1"/>
+#!     <XFORM_PARM PARM_NAME="OAN_GROUP" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="PARAMETERS_GROUP" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="SHOW_ERROR_INDICATORS" PARM_VALUE="No"/>
+#!     <XFORM_PARM PARM_NAME="TRANSFORMER_GROUP" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="XFORMER_NAME" PARM_VALUE="Creator"/>
+#! </TRANSFORMER>
+#! <TRANSFORMER
+#!   IDENTIFIER="3"
+#!   TYPE="WorkspaceRunner"
+#!   VERSION="6"
+#!   POSITION="1113.0891042243757 -854.17520841875091"
+#!   BOUNDING_RECT="1113.0891042243757 -854.17520841875091 489.296875 65"
+#!   ORDER="500000000000151"
+#!   PARMS_EDITED="true"
+#!   ENABLED="true"
+#!   LAST_PARM_EDIT="26589"
+#! >
+#!     <OUTPUT_FEAT NAME="SUCCEEDED"/>
+#!     <FEAT_COLLAPSED COLLAPSED="0"/>
+#!     <XFORM_ATTR ATTR_NAME="_creation_instance" IS_USER_CREATED="false" FEAT_INDEX="0" />
+#!     <OUTPUT_FEAT NAME="FAILED"/>
+#!     <FEAT_COLLAPSED COLLAPSED="1"/>
+#!     <XFORM_ATTR ATTR_NAME="_creation_instance" IS_USER_CREATED="false" FEAT_INDEX="1" />
+#!     <XFORM_ATTR ATTR_NAME="_failure_message" IS_USER_CREATED="false" FEAT_INDEX="1" />
+#!     <OUTPUT_FEAT NAME="SUMMARY"/>
+#!     <FEAT_COLLAPSED COLLAPSED="2"/>
+#!     <XFORM_ATTR ATTR_NAME="_proc_count" IS_USER_CREATED="false" FEAT_INDEX="2" />
+#!     <XFORM_ATTR ATTR_NAME="_processes{}" IS_USER_CREATED="false" FEAT_INDEX="2" />
+#!     <XFORM_PARM PARM_NAME="ADVANCED_GROUP" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="BLOCKING" PARM_VALUE="No"/>
+#!     <XFORM_PARM PARM_NAME="INPUT_PORT_CONNECTED" PARM_VALUE="CONNECTED"/>
+#!     <XFORM_PARM PARM_NAME="LAST_KNOWN_PARAM_DEFS" PARM_VALUE="eyJwYXJhbWV0ZXJzIjpbeyJuYW1lIjoiU291cmNlRGF0YXNldF9DU1YyIiwicHJvbXB0IjoiU291cmNlIENTViAoQ29tbWEgU2VwYXJhdGVkIFZhbHVlKSBGaWxlKHMpOiIsInZhbHVlVHlwZSI6InN0cmluZyIsImRlZmF1bHRWYWx1ZSI6IiQoRk1FX01GX0RJUl9VU0VSVFlQRUQpLi5cXGRhdGFcXHJhd1xcbGlzdGVfZGVwdXRlc19leGNlbC5jc3YiLCJ0eXBlIjoiZmlsZSIsImFjY2Vzc01vZGUiOiJyZWFkIiwiaXRlbXNUb1NlbGVjdCI6ImZpbGVzIiwic2VsZWN0TXVsdGlwbGUiOnRydWUsInZhbGlkYXRlRXhpc3RlbmNlIjpmYWxzZSwiZmlsdGVycyI6W3siZmlsdGVyIjpbIiouY3N2IiwiKi5neiIsIioudHh0Il0sImRlc2NyaXB0aW9uIjoiQ1NWL0NvbXByZXNzZWQgQ1NWL1RFWFQgRmlsZXMifSx7ImZpbHRlciI6WyIqLmNzdiJdLCJkZXNjcmlwdGlvbiI6IkNTViBGaWxlcyJ9LHsiZmlsdGVyIjpbIiouZ3oiXSwiZGVzY3JpcHRpb24iOiJDb21wcmVzc2VkIENTViBGaWxlcyJ9LHsiZmlsdGVyIjpbIioudHh0Il0sImRlc2NyaXB0aW9uIjoiVGV4dCBGaWxlcyJ9LHsiZmlsdGVyIjpbIiouN3oiLCIqLjd6aXAiLCIqLnJhciIsIioucnZ6IiwiKi50YXIiLCIqLnRhci5iejIiLCIqLnRhci5neiIsIioudGd6IiwiKi56aXAiLCIqLnppcHgiXSwiZGVzY3JpcHRpb24iOiJBcmNoaXZlIEZpbGVzIn0seyJmaWx0ZXIiOlsiKi5iejIiLCIqLmd6Il0sImRlc2NyaXB0aW9uIjoiQ29tcHJlc3NlZCBGaWxlcyJ9LHsiZmlsdGVyIjpbIioiXSwiZGVzY3JpcHRpb24iOiJBbGwgRmlsZXMifV0sImluY2x1ZGVXZWJCcm93c2VyIjp0cnVlfSx7Im5hbWUiOiJEZXN0RGF0YXNldF9TUUxJVEUzIiwicHJvbXB0IjoiU1FMaXRlIERhdGFiYXNlIiwidmFsdWVUeXBlIjoic3RyaW5nIiwiZGVmYXVsdFZhbHVlIjoiJChGTUVfTUZfRElSX1VTRVJUWVBFRCkuLlxcZGF0YVxcYnJvbnplXFxicm9uemUuc3FsaXRlIiwidHlwZSI6ImZpbGUiLCJhY2Nlc3NNb2RlIjoid3JpdGUiLCJpdGVtc1RvU2VsZWN0IjoiZmlsZXMiLCJzZWxlY3RNdWx0aXBsZSI6ZmFsc2UsInZhbGlkYXRlRXhpc3RlbmNlIjpmYWxzZSwiZmlsdGVycyI6W3siZmlsdGVyIjpbIiouc3FsaXRlIiwiKi5kYiIsIiouc2wzIiwiKi5ncGtnIl0sImRlc2NyaXB0aW9uIjoiU1FMaXRlIERhdGFiYXNlIEZpbGVzIn0seyJmaWx0ZXIiOlsiKi5zcWxpdGUiXSwiZGVzY3JpcHRpb24iOiJTUUxpdGUgRGF0YWJhc2UgRmlsZXMifSx7ImZpbHRlciI6WyIqLmRiIl0sImRlc2NyaXB0aW9uIjoiU1FMaXRlIERhdGFiYXNlIEZpbGVzIn0seyJmaWx0ZXIiOlsiKi5zbDMiXSwiZGVzY3JpcHRpb24iOiJTUUxpdGUgRGF0YWJhc2UgRmlsZXMifSx7ImZpbHRlciI6WyIqLmdwa2ciXSwiZGVzY3JpcHRpb24iOiJTUUxpdGUgRGF0YWJhc2UgRmlsZXMifSx7ImZpbHRlciI6WyIqIl0sImRlc2NyaXB0aW9uIjoiQWxsIGZpbGVzIn1dfSx7Im5hbWUiOiJTb3VyY2VEYXRhc2V0X1hNTCIsInByb21wdCI6IlNvdXJjZSBYTUwgRmlsZShzKToiLCJ2YWx1ZVR5cGUiOiJzdHJpbmciLCJkZWZhdWx0VmFsdWUiOiIkKEZNRV9NRl9ESVJfVVNFUlRZUEVEKS4uXFxkYXRhXFxyYXdcXGRlYmF0c19zeXNlcm9uLnhtbC56aXBcXHhtbFxcY29tcHRlUmVuZHVcXCoueG1sIiwidHlwZSI6ImZpbGUiLCJhY2Nlc3NNb2RlIjoicmVhZCIsIml0ZW1zVG9TZWxlY3QiOiJmaWxlcyIsInNlbGVjdE11bHRpcGxlIjp0cnVlLCJ2YWxpZGF0ZUV4aXN0ZW5jZSI6ZmFsc2UsImZpbHRlcnMiOlt7ImZpbHRlciI6WyIqLnhtbCIsIiouZ21sIiwiKi5neiJdLCJkZXNjcmlwdGlvbiI6IlhNTC9HTUwvQ29tcHJlc3NlZCBYTUwgRmlsZXMifSx7ImZpbHRlciI6WyIqLnhtbCJdLCJkZXNjcmlwdGlvbiI6IlhNTCBGaWxlcyJ9LHsiZmlsdGVyIjpbIiouZ21sIl0sImRlc2NyaXB0aW9uIjoiR01MIEZpbGVzIn0seyJmaWx0ZXIiOlsiKi5neiJdLCJkZXNjcmlwdGlvbiI6IkNvbXByZXNzZWQgWE1MIEZpbGVzIn0seyJmaWx0ZXIiOlsiKi43eiIsIiouN3ppcCIsIioucmFyIiwiKi5ydnoiLCIqLnRhciIsIioudGFyLmJ6MiIsIioudGFyLmd6IiwiKi50Z3oiLCIqLnppcCIsIiouemlweCJdLCJkZXNjcmlwdGlvbiI6IkFyY2hpdmUgRmlsZXMifSx7ImZpbHRlciI6WyIqLmJ6MiIsIiouZ3oiXSwiZGVzY3JpcHRpb24iOiJDb21wcmVzc2VkIEZpbGVzIn0seyJmaWx0ZXIiOlsiKiJdLCJkZXNjcmlwdGlvbiI6IkFsbCBGaWxlcyJ9XSwiaW5jbHVkZVdlYkJyb3dzZXIiOnRydWV9LHsibmFtZSI6IlNvdXJjZURhdGFzZXRfSlNPTiIsInByb21wdCI6IlNvdXJjZSBKU09OIChKYXZhU2NyaXB0IE9iamVjdCBOb3RhdGlvbikgRmlsZSBvciBVUkw6IiwidmFsdWVUeXBlIjoic3RyaW5nIiwiZGVmYXVsdFZhbHVlIjoiJChGTUVfTUZfRElSX1VTRVJUWVBFRCkuLlxcZGF0YVxccmF3XFxTY3J1dGlucy5qc29uLnppcFxcanNvblxcKi5qc29uIiwidHlwZSI6ImZpbGUiLCJhY2Nlc3NNb2RlIjoicmVhZCIsIml0ZW1zVG9TZWxlY3QiOiJmaWxlcyIsInNlbGVjdE11bHRpcGxlIjp0cnVlLCJ2YWxpZGF0ZUV4aXN0ZW5jZSI6ZmFsc2UsImZpbHRlcnMiOlt7ImZpbHRlciI6WyIqLmpzb24iXSwiZGVzY3JpcHRpb24iOiJKU09OIERvY3VtZW50cyJ9LHsiZmlsdGVyIjpbIiouN3oiLCIqLjd6aXAiLCIqLnJhciIsIioucnZ6IiwiKi50YXIiLCIqLnRhci5iejIiLCIqLnRhci5neiIsIioudGd6IiwiKi56aXAiLCIqLnppcHgiXSwiZGVzY3JpcHRpb24iOiJBcmNoaXZlIEZpbGVzIn0seyJmaWx0ZXIiOlsiKi5iejIiLCIqLmd6Il0sImRlc2NyaXB0aW9uIjoiQ29tcHJlc3NlZCBGaWxlcyJ9LHsiZmlsdGVyIjpbIioiXSwiZGVzY3JpcHRpb24iOiJBbGwgRmlsZXMifV0sImFsbG93VVJMIjp0cnVlLCJpbmNsdWRlV2ViQnJvd3NlciI6dHJ1ZX0seyJuYW1lIjoiRGVzdERhdGFzZXRfU1FMSVRFM18zIiwicHJvbXB0IjoiQmFzZSBkZXMgcmVqZXRzIGR1IGJyb256ZSIsInZhbHVlVHlwZSI6InN0cmluZyIsImRlZmF1bHRWYWx1ZSI6IiQoRk1FX01GX0RJUl9VU0VSVFlQRUQpLi5cXGRhdGFcXGJyb256ZVxcYnJvbnplX3JlamV0cy5zcWxpdGUiLCJ0eXBlIjoiZmlsZSIsImFjY2Vzc01vZGUiOiJ3cml0ZSIsIml0ZW1zVG9TZWxlY3QiOiJmaWxlcyIsInNlbGVjdE11bHRpcGxlIjpmYWxzZSwidmFsaWRhdGVFeGlzdGVuY2UiOmZhbHNlLCJmaWx0ZXJzIjpbeyJmaWx0ZXIiOlsiKi5zcWxpdGUiLCIqLmRiIiwiKi5zbDMiLCIqLmdwa2ciXSwiZGVzY3JpcHRpb24iOiJTUUxpdGUgRGF0YWJhc2UgRmlsZXMifSx7ImZpbHRlciI6WyIqLnNxbGl0ZSJdLCJkZXNjcmlwdGlvbiI6IlNRTGl0ZSBEYXRhYmFzZSBGaWxlcyJ9LHsiZmlsdGVyIjpbIiouZGIiXSwiZGVzY3JpcHRpb24iOiJTUUxpdGUgRGF0YWJhc2UgRmlsZXMifSx7ImZpbHRlciI6WyIqLnNsMyJdLCJkZXNjcmlwdGlvbiI6IlNRTGl0ZSBEYXRhYmFzZSBGaWxlcyJ9LHsiZmlsdGVyIjpbIiouZ3BrZyJdLCJkZXNjcmlwdGlvbiI6IlNRTGl0ZSBEYXRhYmFzZSBGaWxlcyJ9LHsiZmlsdGVyIjpbIioiXSwiZGVzY3JpcHRpb24iOiJBbGwgZmlsZXMifV19XX0="/>
+#!     <XFORM_PARM PARM_NAME="MAX_PROC" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="MAX_TO_BATCH" PARM_VALUE="1"/>
+#!     <XFORM_PARM PARM_NAME="OVERWRITE_LOG_FILE" PARM_VALUE="HONOR"/>
+#!     <XFORM_PARM PARM_NAME="PARAMETERS_GROUP" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="SHOW_ERROR_INDICATORS" PARM_VALUE="No"/>
+#!     <XFORM_PARM PARM_NAME="STDERR_HANDLING" PARM_VALUE="&lt;Unused&gt;"/>
+#!     <XFORM_PARM PARM_NAME="TRANSFORMER_GROUP" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="WORKSPACE_FILE" PARM_VALUE="$(FME_MF_DIR_ENCODED)01_bronze.fmw"/>
+#!     <XFORM_PARM PARM_NAME="WORKSPACE_PARAMETERS" PARM_VALUE="SourceDataset_CSV2,$(FME_MF_DIR_USERTYPED)..&lt;backslash&gt;data&lt;backslash&gt;raw&lt;backslash&gt;liste_deputes_excel.csv,DestDataset_SQLITE3,$(FME_MF_DIR_USERTYPED)..&lt;backslash&gt;data&lt;backslash&gt;bronze&lt;backslash&gt;bronze.sqlite,SourceDataset_XML,$(FME_MF_DIR_USERTYPED)..&lt;backslash&gt;data&lt;backslash&gt;raw&lt;backslash&gt;debats_syseron.xml.zip&lt;backslash&gt;xml&lt;backslash&gt;compteRendu&lt;backslash&gt;*.xml,SourceDataset_JSON,$(FME_MF_DIR_USERTYPED)..&lt;backslash&gt;data&lt;backslash&gt;raw&lt;backslash&gt;Scrutins.json.zip&lt;backslash&gt;json&lt;backslash&gt;*.json,DestDataset_SQLITE3_3,$(FME_MF_DIR_USERTYPED)..&lt;backslash&gt;data&lt;backslash&gt;bronze&lt;backslash&gt;bronze_rejets.sqlite"/>
+#!     <XFORM_PARM PARM_NAME="WS_PARAMETERS_GROUP" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="XFORMER_NAME" PARM_VALUE="WorkspaceRunner"/>
+#! </TRANSFORMER>
+#! <TRANSFORMER
+#!   IDENTIFIER="5"
+#!   TYPE="SQLExecutor"
+#!   VERSION="13"
+#!   POSITION="1702.3859792243757 -854.17520841875091"
+#!   BOUNDING_RECT="1702.3859792243757 -854.17520841875091 436 65"
+#!   ORDER="500000000000152"
+#!   PARMS_EDITED="true"
+#!   ENABLED="true"
+#!   LAST_PARM_EDIT="26589"
+#! >
+#!     <OUTPUT_FEAT NAME="RESULT"/>
+#!     <FEAT_COLLAPSED COLLAPSED="0"/>
+#!     <XFORM_ATTR ATTR_NAME="controle" IS_USER_CREATED="false" FEAT_INDEX="0" />
+#!     <XFORM_ATTR ATTR_NAME="obtenu" IS_USER_CREATED="false" FEAT_INDEX="0" />
+#!     <XFORM_ATTR ATTR_NAME="ok" IS_USER_CREATED="false" FEAT_INDEX="0" />
+#!     <XFORM_ATTR ATTR_NAME="attendu" IS_USER_CREATED="false" FEAT_INDEX="0" />
+#!     <OUTPUT_FEAT NAME="INITIATOR"/>
+#!     <FEAT_COLLAPSED COLLAPSED="1"/>
+#!     <XFORM_ATTR ATTR_NAME="_creation_instance" IS_USER_CREATED="false" FEAT_INDEX="1" />
+#!     <XFORM_ATTR ATTR_NAME="_matched_records" IS_USER_CREATED="false" FEAT_INDEX="1" />
+#!     <OUTPUT_FEAT NAME="&lt;REJECTED&gt;"/>
+#!     <FEAT_COLLAPSED COLLAPSED="2"/>
+#!     <XFORM_ATTR ATTR_NAME="_creation_instance" IS_USER_CREATED="false" FEAT_INDEX="2" />
+#!     <XFORM_ATTR ATTR_NAME="_reader_error" IS_USER_CREATED="false" FEAT_INDEX="2" />
+#!     <XFORM_ATTR ATTR_NAME="controle" IS_USER_CREATED="false" FEAT_INDEX="2" />
+#!     <XFORM_ATTR ATTR_NAME="obtenu" IS_USER_CREATED="false" FEAT_INDEX="2" />
+#!     <XFORM_ATTR ATTR_NAME="ok" IS_USER_CREATED="false" FEAT_INDEX="2" />
+#!     <XFORM_ATTR ATTR_NAME="attendu" IS_USER_CREATED="false" FEAT_INDEX="2" />
+#!     <XFORM_PARM PARM_NAME="ATTRIBUTE_TYPES" PARM_VALUE="buffer,buffer,buffer,buffer"/>
+#!     <XFORM_PARM PARM_NAME="ATTR_IGNORE_NULLS" PARM_VALUE="&lt;Unused&gt;"/>
+#!     <XFORM_PARM PARM_NAME="COMBINE_ATTRS_OPTIONS" PARM_VALUE="RESULT_ONLY"/>
+#!     <XFORM_PARM PARM_NAME="COMBINE_GEOM_OPTIONS" PARM_VALUE="QUERY_ONLY"/>
+#!     <XFORM_PARM PARM_NAME="COORDSYS" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="DATASET" PARM_VALUE="$(FME_MF_DIR_USERTYPED)..&lt;backslash&gt;data&lt;backslash&gt;bronze&lt;backslash&gt;bronze.sqlite"/>
+#!     <XFORM_PARM PARM_NAME="DYNGROUP_0" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="EXPOSED_ATTRIBUTE_LIST" PARM_VALUE="controle,obtenu,ok,attendu"/>
+#!     <XFORM_PARM PARM_NAME="FEATURETYPES" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="FORMAT" PARM_VALUE="SQLITE3"/>
+#!     <XFORM_PARM PARM_NAME="FORMAT_ATTRIBUTE_TYPES" PARM_VALUE=",,,"/>
+#!     <XFORM_PARM PARM_NAME="FORMAT_PARAMS" PARM_VALUE="&quot;{&quot;&quot;name&quot;&quot;:&quot;&quot;SQLITE3_SUPPORT_INTERNATIONALIZATION&quot;&quot;,&quot;&quot;prompt&quot;&quot;:&quot;&quot;SQLITE3 &quot;&quot;,&quot;&quot;valueType&quot;&quot;:&quot;&quot;string&quot;&quot;,&quot;&quot;visibility&quot;&quot;:&quot;&quot;hiddenEnabled&quot;&quot;,&quot;&quot;type&quot;&quot;:&quot;&quot;text&quot;&quot;}&quot;,&quot;{&quot;&quot;name&quot;&quot;:&quot;&quot;SQLITE3_QUERY_FEATURE_TYPES_FOR_MERGE_FILTERS&quot;&quot;,&quot;&quot;prompt&quot;&quot;:&quot;&quot;SQLITE3 &quot;&quot;,&quot;&quot;valueType&quot;&quot;:&quot;&quot;string&quot;&quot;,&quot;&quot;visibility&quot;&quot;:&quot;&quot;hiddenEnabled&quot;&quot;,&quot;&quot;type&quot;&quot;:&quot;&quot;text&quot;&quot;}&quot;,&quot;{&quot;&quot;name&quot;&quot;:&quot;&quot;SQLITE3_CREATE_FEATURE_TABLES_FROM_DATA&quot;&quot;,&quot;&quot;prompt&quot;&quot;:&quot;&quot;SQLITE3 &quot;&quot;,&quot;&quot;valueType&quot;&quot;:&quot;&quot;string&quot;&quot;,&quot;&quot;visibility&quot;&quot;:&quot;&quot;hiddenEnabled&quot;&quot;,&quot;&quot;type&quot;&quot;:&quot;&quot;text&quot;&quot;}&quot;"/>
+#!     <XFORM_PARM PARM_NAME="FORMAT_PROMPT" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="GEOMETRY_TYPES" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="INPUT_PORT_INITIATOR_CONNECTED" PARM_VALUE="CONNECTED"/>
+#!     <XFORM_PARM PARM_NAME="OUTPUT_FEATURES" PARM_VALUE="DATA_ONLY"/>
+#!     <XFORM_PARM PARM_NAME="OUTPUT_FEATURES_GROUP" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="PARAMETERS_GROUP" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="SHOW_ERROR_INDICATORS" PARM_VALUE="No"/>
+#!     <XFORM_PARM PARM_NAME="SQLITE3_CREATE_FEATURE_TABLES_FROM_DATA" PARM_VALUE="No"/>
+#!     <XFORM_PARM PARM_NAME="SQLITE3_QUERY_FEATURE_TYPES_FOR_MERGE_FILTERS" PARM_VALUE="Yes"/>
+#!     <XFORM_PARM PARM_NAME="SQLITE3_SUPPORT_INTERNATIONALIZATION" PARM_VALUE="YES"/>
+#!     <XFORM_PARM PARM_NAME="SQL_STATEMENT" PARM_VALUE="FME_SQL_DELIMITER&lt;space&gt;&lt;semicolon&gt;&lt;lf&gt;ATTACH&lt;space&gt;DATABASE&lt;space&gt;&lt;apos&gt;$(FME_MF_DIR_USERTYPED)..&lt;backslash&gt;data&lt;backslash&gt;bronze&lt;backslash&gt;bronze_rejets.sqlite&lt;apos&gt;&lt;space&gt;AS&lt;space&gt;rej&lt;semicolon&gt;&lt;lf&gt;SELECT&lt;space&gt;&lt;apos&gt;comptage&lt;space&gt;B_DEPUTE&lt;apos&gt;&lt;space&gt;AS&lt;space&gt;controle&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_DEPUTE&lt;closeparen&gt;&lt;space&gt;AS&lt;space&gt;obtenu&lt;comma&gt;&lt;space&gt;574&lt;space&gt;AS&lt;space&gt;attendu&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_DEPUTE&lt;closeparen&gt;&lt;space&gt;=&lt;space&gt;574&lt;space&gt;AS&lt;space&gt;ok&lt;lf&gt;UNION&lt;space&gt;ALL&lt;space&gt;SELECT&lt;space&gt;&lt;apos&gt;comptage&lt;space&gt;B_SEANCE&lt;apos&gt;&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_SEANCE&lt;closeparen&gt;&lt;comma&gt;&lt;space&gt;665&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_SEANCE&lt;closeparen&gt;&lt;space&gt;=&lt;space&gt;665&lt;lf&gt;UNION&lt;space&gt;ALL&lt;space&gt;SELECT&lt;space&gt;&lt;apos&gt;comptage&lt;space&gt;B_SEANCE_REF&lt;apos&gt;&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_SEANCE_REF&lt;closeparen&gt;&lt;comma&gt;&lt;space&gt;665&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_SEANCE_REF&lt;closeparen&gt;&lt;space&gt;=&lt;space&gt;665&lt;lf&gt;UNION&lt;space&gt;ALL&lt;space&gt;SELECT&lt;space&gt;&lt;apos&gt;comptage&lt;space&gt;B_PARAGRAPHE&lt;apos&gt;&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_PARAGRAPHE&lt;closeparen&gt;&lt;comma&gt;&lt;space&gt;363589&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_PARAGRAPHE&lt;closeparen&gt;&lt;space&gt;=&lt;space&gt;363589&lt;lf&gt;UNION&lt;space&gt;ALL&lt;space&gt;SELECT&lt;space&gt;&lt;apos&gt;comptage&lt;space&gt;B_ORATEUR&lt;apos&gt;&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_ORATEUR&lt;closeparen&gt;&lt;comma&gt;&lt;space&gt;330397&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_ORATEUR&lt;closeparen&gt;&lt;space&gt;=&lt;space&gt;330397&lt;lf&gt;UNION&lt;space&gt;ALL&lt;space&gt;SELECT&lt;space&gt;&lt;apos&gt;comptage&lt;space&gt;B_SCRUTIN&lt;apos&gt;&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_SCRUTIN&lt;closeparen&gt;&lt;comma&gt;&lt;space&gt;9969&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_SCRUTIN&lt;closeparen&gt;&lt;space&gt;=&lt;space&gt;9969&lt;lf&gt;UNION&lt;space&gt;ALL&lt;space&gt;SELECT&lt;space&gt;&lt;apos&gt;comptage&lt;space&gt;B_SCRUTIN_GROUPE&lt;apos&gt;&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_SCRUTIN_GROUPE&lt;closeparen&gt;&lt;comma&gt;&lt;space&gt;119628&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_SCRUTIN_GROUPE&lt;closeparen&gt;&lt;space&gt;=&lt;space&gt;119628&lt;lf&gt;UNION&lt;space&gt;ALL&lt;space&gt;SELECT&lt;space&gt;&lt;apos&gt;comptage&lt;space&gt;B_VOTANT&lt;apos&gt;&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_VOTANT&lt;closeparen&gt;&lt;comma&gt;&lt;space&gt;1468338&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_VOTANT&lt;closeparen&gt;&lt;space&gt;=&lt;space&gt;1468338&lt;lf&gt;UNION&lt;space&gt;ALL&lt;space&gt;SELECT&lt;space&gt;&lt;apos&gt;votants&lt;space&gt;au&lt;space&gt;format&lt;space&gt;objet&lt;apos&gt;&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_VOTANT&lt;space&gt;WHERE&lt;space&gt;votant_format&lt;space&gt;=&lt;space&gt;&lt;apos&gt;objet&lt;apos&gt;&lt;closeparen&gt;&lt;comma&gt;&lt;space&gt;41880&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_VOTANT&lt;space&gt;WHERE&lt;space&gt;votant_format&lt;space&gt;=&lt;space&gt;&lt;apos&gt;objet&lt;apos&gt;&lt;closeparen&gt;&lt;space&gt;=&lt;space&gt;41880&lt;lf&gt;UNION&lt;space&gt;ALL&lt;space&gt;SELECT&lt;space&gt;&lt;apos&gt;rejets&lt;space&gt;niveau&lt;space&gt;erreur&lt;apos&gt;&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;rej.REJET_BRONZE&lt;space&gt;WHERE&lt;space&gt;niveau&lt;space&gt;=&lt;space&gt;&lt;apos&gt;erreur&lt;apos&gt;&lt;closeparen&gt;&lt;comma&gt;&lt;space&gt;0&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;rej.REJET_BRONZE&lt;space&gt;WHERE&lt;space&gt;niveau&lt;space&gt;=&lt;space&gt;&lt;apos&gt;erreur&lt;apos&gt;&lt;closeparen&gt;&lt;space&gt;=&lt;space&gt;0&lt;lf&gt;UNION&lt;space&gt;ALL&lt;space&gt;SELECT&lt;space&gt;&lt;apos&gt;rapprochement&lt;space&gt;pours&lt;apos&gt;&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_VOTANT&lt;space&gt;WHERE&lt;space&gt;position&lt;space&gt;=&lt;space&gt;&lt;apos&gt;pours&lt;apos&gt;&lt;space&gt;AND&lt;space&gt;organe_ref&lt;space&gt;&lt;lt&gt;&lt;gt&gt;&lt;space&gt;&lt;apos&gt;PO0&lt;apos&gt;&lt;closeparen&gt;&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;sum&lt;openparen&gt;CAST&lt;openparen&gt;decompte_pour&lt;space&gt;AS&lt;space&gt;INTEGER&lt;closeparen&gt;&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_SCRUTIN_GROUPE&lt;space&gt;WHERE&lt;space&gt;organe_ref&lt;space&gt;&lt;lt&gt;&lt;gt&gt;&lt;space&gt;&lt;apos&gt;PO0&lt;apos&gt;&lt;closeparen&gt;&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_VOTANT&lt;space&gt;WHERE&lt;space&gt;position&lt;space&gt;=&lt;space&gt;&lt;apos&gt;pours&lt;apos&gt;&lt;space&gt;AND&lt;space&gt;organe_ref&lt;space&gt;&lt;lt&gt;&lt;gt&gt;&lt;space&gt;&lt;apos&gt;PO0&lt;apos&gt;&lt;closeparen&gt;&lt;space&gt;=&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;sum&lt;openparen&gt;CAST&lt;openparen&gt;decompte_pour&lt;space&gt;AS&lt;space&gt;INTEGER&lt;closeparen&gt;&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_SCRUTIN_GROUPE&lt;space&gt;WHERE&lt;space&gt;organe_ref&lt;space&gt;&lt;lt&gt;&lt;gt&gt;&lt;space&gt;&lt;apos&gt;PO0&lt;apos&gt;&lt;closeparen&gt;&lt;lf&gt;UNION&lt;space&gt;ALL&lt;space&gt;SELECT&lt;space&gt;&lt;apos&gt;rapprochement&lt;space&gt;contres&lt;apos&gt;&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_VOTANT&lt;space&gt;WHERE&lt;space&gt;position&lt;space&gt;=&lt;space&gt;&lt;apos&gt;contres&lt;apos&gt;&lt;space&gt;AND&lt;space&gt;organe_ref&lt;space&gt;&lt;lt&gt;&lt;gt&gt;&lt;space&gt;&lt;apos&gt;PO0&lt;apos&gt;&lt;closeparen&gt;&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;sum&lt;openparen&gt;CAST&lt;openparen&gt;decompte_contre&lt;space&gt;AS&lt;space&gt;INTEGER&lt;closeparen&gt;&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_SCRUTIN_GROUPE&lt;space&gt;WHERE&lt;space&gt;organe_ref&lt;space&gt;&lt;lt&gt;&lt;gt&gt;&lt;space&gt;&lt;apos&gt;PO0&lt;apos&gt;&lt;closeparen&gt;&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_VOTANT&lt;space&gt;WHERE&lt;space&gt;position&lt;space&gt;=&lt;space&gt;&lt;apos&gt;contres&lt;apos&gt;&lt;space&gt;AND&lt;space&gt;organe_ref&lt;space&gt;&lt;lt&gt;&lt;gt&gt;&lt;space&gt;&lt;apos&gt;PO0&lt;apos&gt;&lt;closeparen&gt;&lt;space&gt;=&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;sum&lt;openparen&gt;CAST&lt;openparen&gt;decompte_contre&lt;space&gt;AS&lt;space&gt;INTEGER&lt;closeparen&gt;&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_SCRUTIN_GROUPE&lt;space&gt;WHERE&lt;space&gt;organe_ref&lt;space&gt;&lt;lt&gt;&lt;gt&gt;&lt;space&gt;&lt;apos&gt;PO0&lt;apos&gt;&lt;closeparen&gt;&lt;lf&gt;UNION&lt;space&gt;ALL&lt;space&gt;SELECT&lt;space&gt;&lt;apos&gt;rapprochement&lt;space&gt;abstentions&lt;apos&gt;&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_VOTANT&lt;space&gt;WHERE&lt;space&gt;position&lt;space&gt;=&lt;space&gt;&lt;apos&gt;abstentions&lt;apos&gt;&lt;space&gt;AND&lt;space&gt;organe_ref&lt;space&gt;&lt;lt&gt;&lt;gt&gt;&lt;space&gt;&lt;apos&gt;PO0&lt;apos&gt;&lt;closeparen&gt;&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;sum&lt;openparen&gt;CAST&lt;openparen&gt;decompte_abstentions&lt;space&gt;AS&lt;space&gt;INTEGER&lt;closeparen&gt;&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_SCRUTIN_GROUPE&lt;space&gt;WHERE&lt;space&gt;organe_ref&lt;space&gt;&lt;lt&gt;&lt;gt&gt;&lt;space&gt;&lt;apos&gt;PO0&lt;apos&gt;&lt;closeparen&gt;&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_VOTANT&lt;space&gt;WHERE&lt;space&gt;position&lt;space&gt;=&lt;space&gt;&lt;apos&gt;abstentions&lt;apos&gt;&lt;space&gt;AND&lt;space&gt;organe_ref&lt;space&gt;&lt;lt&gt;&lt;gt&gt;&lt;space&gt;&lt;apos&gt;PO0&lt;apos&gt;&lt;closeparen&gt;&lt;space&gt;=&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;sum&lt;openparen&gt;CAST&lt;openparen&gt;decompte_abstentions&lt;space&gt;AS&lt;space&gt;INTEGER&lt;closeparen&gt;&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_SCRUTIN_GROUPE&lt;space&gt;WHERE&lt;space&gt;organe_ref&lt;space&gt;&lt;lt&gt;&lt;gt&gt;&lt;space&gt;&lt;apos&gt;PO0&lt;apos&gt;&lt;closeparen&gt;&lt;lf&gt;UNION&lt;space&gt;ALL&lt;space&gt;SELECT&lt;space&gt;&lt;apos&gt;rapprochement&lt;space&gt;nonVotants&lt;apos&gt;&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_VOTANT&lt;space&gt;WHERE&lt;space&gt;position&lt;space&gt;=&lt;space&gt;&lt;apos&gt;nonVotants&lt;apos&gt;&lt;space&gt;AND&lt;space&gt;organe_ref&lt;space&gt;&lt;lt&gt;&lt;gt&gt;&lt;space&gt;&lt;apos&gt;PO0&lt;apos&gt;&lt;closeparen&gt;&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;sum&lt;openparen&gt;CAST&lt;openparen&gt;decompte_non_votants&lt;space&gt;AS&lt;space&gt;INTEGER&lt;closeparen&gt;&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_SCRUTIN_GROUPE&lt;space&gt;WHERE&lt;space&gt;organe_ref&lt;space&gt;&lt;lt&gt;&lt;gt&gt;&lt;space&gt;&lt;apos&gt;PO0&lt;apos&gt;&lt;closeparen&gt;&lt;comma&gt;&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;count&lt;openparen&gt;*&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_VOTANT&lt;space&gt;WHERE&lt;space&gt;position&lt;space&gt;=&lt;space&gt;&lt;apos&gt;nonVotants&lt;apos&gt;&lt;space&gt;AND&lt;space&gt;organe_ref&lt;space&gt;&lt;lt&gt;&lt;gt&gt;&lt;space&gt;&lt;apos&gt;PO0&lt;apos&gt;&lt;closeparen&gt;&lt;space&gt;=&lt;space&gt;&lt;openparen&gt;SELECT&lt;space&gt;sum&lt;openparen&gt;CAST&lt;openparen&gt;decompte_non_votants&lt;space&gt;AS&lt;space&gt;INTEGER&lt;closeparen&gt;&lt;closeparen&gt;&lt;space&gt;FROM&lt;space&gt;B_SCRUTIN_GROUPE&lt;space&gt;WHERE&lt;space&gt;organe_ref&lt;space&gt;&lt;lt&gt;&lt;gt&gt;&lt;space&gt;&lt;apos&gt;PO0&lt;apos&gt;&lt;closeparen&gt;&lt;semicolon&gt;&lt;lf&gt;"/>
+#!     <XFORM_PARM PARM_NAME="TRANSFORMER_GROUP" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="XFORMER_NAME" PARM_VALUE="SQLExecutor"/>
+#!     <XFORM_PARM PARM_NAME="COMBINE_ATTRS" PARM_IS_LOOKUP="true" PARM_VALUE="Result Attributes Only"/>
+#!     <XFORM_PARM PARM_NAME="COMBINE_GEOM" PARM_IS_LOOKUP="true" PARM_VALUE="Initiator Geometry Only"/>
+#! </TRANSFORMER>
+#! <TRANSFORMER
+#!   IDENTIFIER="7"
+#!   TYPE="Tester"
+#!   VERSION="4"
+#!   POSITION="2238.3859792243757 -854.17520841875091"
+#!   BOUNDING_RECT="2238.3859792243757 -854.17520841875091 436 65"
+#!   ORDER="500000000000153"
+#!   PARMS_EDITED="false"
+#!   ENABLED="true"
+#!   LAST_PARM_EDIT="26589"
+#! >
+#!     <OUTPUT_FEAT NAME="PASSED"/>
+#!     <FEAT_COLLAPSED COLLAPSED="0"/>
+#!     <XFORM_ATTR ATTR_NAME="controle" IS_USER_CREATED="false" FEAT_INDEX="0" />
+#!     <XFORM_ATTR ATTR_NAME="obtenu" IS_USER_CREATED="false" FEAT_INDEX="0" />
+#!     <XFORM_ATTR ATTR_NAME="ok" IS_USER_CREATED="false" FEAT_INDEX="0" />
+#!     <XFORM_ATTR ATTR_NAME="attendu" IS_USER_CREATED="false" FEAT_INDEX="0" />
+#!     <OUTPUT_FEAT NAME="FAILED"/>
+#!     <FEAT_COLLAPSED COLLAPSED="1"/>
+#!     <XFORM_ATTR ATTR_NAME="controle" IS_USER_CREATED="false" FEAT_INDEX="1" />
+#!     <XFORM_ATTR ATTR_NAME="obtenu" IS_USER_CREATED="false" FEAT_INDEX="1" />
+#!     <XFORM_ATTR ATTR_NAME="ok" IS_USER_CREATED="false" FEAT_INDEX="1" />
+#!     <XFORM_ATTR ATTR_NAME="attendu" IS_USER_CREATED="false" FEAT_INDEX="1" />
+#!     <XFORM_PARM PARM_NAME="ADVANCED_GROUP" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="BOOL_OP" PARM_VALUE="OR"/>
+#!     <XFORM_PARM PARM_NAME="COMPOSITE_MSG" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="COMPOSITE_TEST" PARM_VALUE="&lt;Unused&gt;"/>
+#!     <XFORM_PARM PARM_NAME="PRESERVE_FEATURE_ORDER" PARM_VALUE="PER_OUTPUT_PORT"/>
+#!     <XFORM_PARM PARM_NAME="SHOW_ERROR_INDICATORS" PARM_VALUE="No"/>
+#!     <XFORM_PARM PARM_NAME="TEST_CLAUSE" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="TEST_CLAUSE_GRP" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="TEST_MODE" PARM_VALUE="TEST"/>
+#!     <XFORM_PARM PARM_NAME="TEST_PREVIEW_GROUP" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="TRANSFORMER_GROUP" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="XFORMER_NAME" PARM_VALUE="Tester"/>
+#! </TRANSFORMER>
+#! <TRANSFORMER
+#!   IDENTIFIER="9"
+#!   TYPE="Terminator"
+#!   VERSION="4"
+#!   POSITION="2774.3859792243757 -854.17520841875091"
+#!   BOUNDING_RECT="2774.3859792243757 -854.17520841875091 436 65"
+#!   ORDER="500000000000154"
+#!   PARMS_EDITED="false"
+#!   ENABLED="true"
+#!   LAST_PARM_EDIT="26589"
+#! >
+#!     <XFORM_PARM PARM_NAME="GENERAL" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="MESSAGE" PARM_VALUE="Translation&lt;space&gt;Terminated"/>
+#!     <XFORM_PARM PARM_NAME="PARAMETERS_GROUP" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="SHOW_ERROR_INDICATORS" PARM_VALUE="No"/>
+#!     <XFORM_PARM PARM_NAME="TERMINATION_STATUS" PARM_VALUE="1"/>
+#!     <XFORM_PARM PARM_NAME="TRANSFORMER_GROUP" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="XFORMER_NAME" PARM_VALUE="Terminator"/>
+#! </TRANSFORMER>
+#! <TRANSFORMER
+#!   IDENTIFIER="11"
+#!   TYPE="AttributeManager"
+#!   VERSION="5"
+#!   POSITION="2238.3859792243757 -1129.175208418751"
+#!   BOUNDING_RECT="2238.3859792243757 -1129.175208418751 436 65"
+#!   ORDER="500000000000155"
+#!   PARMS_EDITED="false"
+#!   ENABLED="true"
+#!   LAST_PARM_EDIT="26589"
+#! >
+#!     <OUTPUT_FEAT NAME="OUTPUT"/>
+#!     <FEAT_COLLAPSED COLLAPSED="0"/>
+#!     <XFORM_PARM PARM_NAME="ATTRIBUTE_GRP" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="ATTRIBUTE_HANDLING" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="ATTR_TABLE" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="MULTI_FEATURE_MODE" PARM_VALUE="NO"/>
+#!     <XFORM_PARM PARM_NAME="NULL_ATTR_MODE" PARM_VALUE="NO_OP"/>
+#!     <XFORM_PARM PARM_NAME="NULL_ATTR_VALUE" PARM_VALUE="&lt;Unused&gt;"/>
+#!     <XFORM_PARM PARM_NAME="NUM_PRIOR_FEATURES" PARM_VALUE="&lt;Unused&gt;"/>
+#!     <XFORM_PARM PARM_NAME="NUM_SUBSEQUENT_FEATURES" PARM_VALUE="&lt;Unused&gt;"/>
+#!     <XFORM_PARM PARM_NAME="SHOW_ERROR_INDICATORS" PARM_VALUE="No"/>
+#!     <XFORM_PARM PARM_NAME="TRANSFORMER_GROUP" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="USER_EXPOSED_ATTRIBUTES" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="USER_MODIFIED_ATTRIBUTE_TYPES" PARM_VALUE=""/>
+#!     <XFORM_PARM PARM_NAME="XFORMER_NAME" PARM_VALUE="AttributeManager"/>
+#!     <XFORM_PARM PARM_NAME="NULL_ATTR_MODE_DISPLAY" PARM_IS_LOOKUP="true" PARM_VALUE="No Substitution"/>
+#! </TRANSFORMER>
+#! </TRANSFORMERS>
+#! <FEAT_LINKS>
+#! <FEAT_LINK
+#!   IDENTIFIER="4"
+#!   SOURCE_NODE="2"
+#!   TARGET_NODE="3"
+#!   SOURCE_PORT_DESC="fo 0 CREATED"
+#!   TARGET_PORT_DESC="fi 0 "
+#!   ENABLED="true"
+#!   EXECUTION_IDX="0"
+#!   HIDDEN="false"
+#!   COLOUR="0.95686274509803926,0.95294117647058818,0.92941176470588238,1"
+#!   PEN_WIDTH="4"
+#!   PEN_STYLE="1"
+#!   LINK_STYLE_NAME="&lt;Default&gt;"
+#!   EXTRA_POINTS=""
+#! />
+#! <FEAT_LINK
+#!   IDENTIFIER="6"
+#!   SOURCE_NODE="3"
+#!   TARGET_NODE="5"
+#!   SOURCE_PORT_DESC="fo 0 SUCCEEDED"
+#!   TARGET_PORT_DESC="fi 0 INITIATOR"
+#!   ENABLED="true"
+#!   EXECUTION_IDX="0"
+#!   HIDDEN="false"
+#!   COLOUR="0.95686274509803926,0.95294117647058818,0.92941176470588238,1"
+#!   PEN_WIDTH="4"
+#!   PEN_STYLE="1"
+#!   LINK_STYLE_NAME="&lt;Default&gt;"
+#!   EXTRA_POINTS=""
+#! />
+#! <FEAT_LINK
+#!   IDENTIFIER="8"
+#!   SOURCE_NODE="5"
+#!   TARGET_NODE="7"
+#!   SOURCE_PORT_DESC="fo 0 RESULT"
+#!   TARGET_PORT_DESC="fi 0 "
+#!   ENABLED="true"
+#!   EXECUTION_IDX="0"
+#!   HIDDEN="false"
+#!   COLOUR="0.95686274509803926,0.95294117647058818,0.92941176470588238,1"
+#!   PEN_WIDTH="4"
+#!   PEN_STYLE="1"
+#!   LINK_STYLE_NAME="&lt;Default&gt;"
+#!   EXTRA_POINTS=""
+#! />
+#! <FEAT_LINK
+#!   IDENTIFIER="10"
+#!   SOURCE_NODE="7"
+#!   TARGET_NODE="9"
+#!   SOURCE_PORT_DESC="fo 0 PASSED"
+#!   TARGET_PORT_DESC="fi 0 "
+#!   ENABLED="true"
+#!   EXECUTION_IDX="0"
+#!   HIDDEN="false"
+#!   COLOUR="0.95686274509803926,0.95294117647058818,0.92941176470588238,1"
+#!   PEN_WIDTH="4"
+#!   PEN_STYLE="1"
+#!   LINK_STYLE_NAME="&lt;Default&gt;"
+#!   EXTRA_POINTS=""
+#! />
+#! <FEAT_LINK
+#!   IDENTIFIER="12"
+#!   SOURCE_NODE="11"
+#!   TARGET_NODE="9"
+#!   SOURCE_PORT_DESC="fo 0 OUTPUT"
+#!   TARGET_PORT_DESC="fi 0 "
+#!   ENABLED="true"
+#!   EXECUTION_IDX="0"
+#!   HIDDEN="false"
+#!   COLOUR="0.95686274509803926,0.95294117647058818,0.92941176470588238,1"
+#!   PEN_WIDTH="4"
+#!   PEN_STYLE="1"
+#!   LINK_STYLE_NAME="&lt;Default&gt;"
+#!   EXTRA_POINTS=""
+#! />
+#! </FEAT_LINKS>
+#! <BREAKPOINTS>
+#! </BREAKPOINTS>
+#! <ATTR_LINKS>
+#! </ATTR_LINKS>
+#! <SUBDOCUMENTS>
+#! </SUBDOCUMENTS>
+#! <LOOKUP_TABLES>
+#! </LOOKUP_TABLES>
+#! </WORKSPACE>
+
+FME_PYTHON_VERSION 314
+ARCGIS_COMPATIBILITY ARCGIS_AUTO
+GUI IGNORE DestDataset_SQLITE3_1,SQLITE3_OUT_FME_CONNECTION_GROUP_SQLITE3_1,SQLITE3_OUT_OVERWRITE_FILE_SQLITE3_1,SQLITE3_OUT_DATASET_TEMPLATE_SQLITE3_1,SQLITE3_OUT_SPATIAL_GROUP_SQLITE3_1,SQLITE3_OUT_COORDINATE_SYSTEM_SQLITE3_1,SQLITE3_OUT_ADVANCED_SQLITE3_1,SQLITE3_OUT_WRITER_MODE_SQLITE3_1,SQLITE3_OUT_TRANSACTION_INTERVAL_SQLITE3_1,SQLITE3_OUT_BEGIN_SQL{0}_SQLITE3_1,SQLITE3_OUT_END_SQL{0}_SQLITE3_1,SQLITE3_OUT_ALWAYS_CREATE_FEATURE_TYPES_SQLITE3_1
+# ============================================================================
+DEFAULT_MACRO DestDataset_SQLITE3 
+# ============================================================================
+INCLUDE [ if {{$(DestDataset_SQLITE3$encode)} == {}} { puts_real {Parameter 'DestDataset_SQLITE3' must be given a value.}; exit 1; }; ]
+#! START_HEADER
+#! START_WB_HEADER
+READER_TYPE MULTI_READER
+WRITER_TYPE MULTI_WRITER
+WRITER_KEYWORD PRIMARY_DEST
+PRIMARY_DEST_DATASET_ORDER BY_ID
+PRIMARY_DEST_FIRST_WRITER_ID 0
+PRIMARY_DEST_TYPE{0} SQLITE3
+PRIMARY_DEST_KEYWORD{0} SQLITE3_1
+PRIMARY_DEST_GEN_DIRECTIVES{0} DATASET_TEMPLATE,,END_SQL<opencurly>0<closecurly>,,OVERWRITE_FILE,No,ADD_WRITER_NEXT_ACTION,automatic,DESTINATION_DATASETTYPE_VALIDATION,Yes,ALWAYS_CREATE_FEATURE_TYPES,NO,ENCODING,utf-8,COORDINATE_SYSTEM_GRANULARITY,FEATURE,SUPPORT_INTERNATIONALIZATION,YES,SPATIAL_GROUP,,BEGIN_SQL<opencurly>0<closecurly>,,COORDINATE_SYSTEM,,TRANSACTION_INTERVAL,500,CASE_CONTROL_ATTR_NAMES,none,ADVANCED,,CASE_CONTROL_FT_NAMES,none,WRITER_MODE,INSERT
+#! END_WB_HEADER
+#! START_WB_HEADER
+MACRO WB_KEYWORD "SQLITE3_1"
+#! END_WB_HEADER
+#! START_DEST_HEADER SQLITE3 SQLITE3_1
+# ============================================================================
+# First get the dataset for the database.
+GUI MULTIFILE DestDataset_SQLITE3_1 SQLite_Database_Files(*.sqlite;*.db;*.sl3;*.gpkg)|*.sqlite;*.db;*.sl3;*.gpkg|SQLite_Database_Files(*.sqlite)|*.sqlite|SQLite_Database_Files(*.db)|*.db|SQLite_Database_Files(*.sl3)|*.sl3|SQLite_Database_Files(*.gpkg)|*.gpkg|All_files(*)|* SQLite Database
+DEFAULT_MACRO SQLITE3_OUT_FME_CONNECTION_GROUP_SQLITE3_1 
+GUI OPTIONAL DISCLOSUREGROUP SQLITE3_OUT_FME_CONNECTION_GROUP_SQLITE3_1 SQLITE3_OUT_NAMED_CONNECTION%SQLITE3_OUT_OVERWRITE_FILE_SQLITE3_1%SQLITE3_OUT_DATASET_TEMPLATE_SQLITE3_1 Database Connection
+DEFAULT_MACRO SQLITE3_OUT_OVERWRITE_FILE_SQLITE3_1 No
+SQLITE3_1_OVERWRITE_FILE "$(SQLITE3_OUT_OVERWRITE_FILE_SQLITE3_1)"
+GUI OPTIONAL ACTIVECHECK SQLITE3_OUT_OVERWRITE_FILE_SQLITE3_1 Yes%No,SQLITE3_OUT_DATASET_TEMPLATE_SQLITE3_1 Overwrite Existing Database:
+DEFAULT_MACRO SQLITE3_OUT_DATASET_TEMPLATE_SQLITE3_1 
+SQLITE3_1_DATASET_TEMPLATE "$(SQLITE3_OUT_DATASET_TEMPLATE_SQLITE3_1)"
+GUI OPTIONAL FILENAME_MUSTEXIST SQLITE3_OUT_DATASET_TEMPLATE_SQLITE3_1 SQLite_Database_Files(*.sqlite;*.db;*.sl3)|*.sqlite*;.db;*.sl3|SQLite_Database_Files(*.sqlite)|*.sqlite|SQLite_Database_Files(*.db)|*.db|SQLite_Database_Files(*.sl3)|*.sl3|All_files(*)|* Template File:
+GUI LOOKUP SQLITE3_OUT_DATASET_TEMPLATE_SQLITE3_1 <Unused>, 
+# ============================================================================
+# Opt in for destination dataset type vs format type validation
+DEFAULT_MACRO SQLITE3_OUT_DESTINATION_DATASETTYPE_VALIDATION_SQLITE3_1 Yes
+SQLITE3_1_DESTINATION_DATASETTYPE_VALIDATION "$(SQLITE3_OUT_DESTINATION_DATASETTYPE_VALIDATION_SQLITE3_1)"
+# ==============================================================================
+DEFAULT_MACRO SQLITE3_OUT_SPATIAL_GROUP_SQLITE3_1 
+GUI OPTIONAL DISCLOSUREGROUP SQLITE3_OUT_SPATIAL_GROUP_SQLITE3_1 SQLITE3_OUT_COORDINATE_SYSTEM_SQLITE3_1 Spatial
+DEFAULT_MACRO SQLITE3_OUT_COORDINATE_SYSTEM_SQLITE3_1 
+SQLITE3_1_COORDINATE_SYSTEM "$(SQLITE3_OUT_COORDINATE_SYSTEM_SQLITE3_1)"
+GUI OPTIONAL COORDSYS SQLITE3_OUT_COORDINATE_SYSTEM_SQLITE3_1 Coordinate System:
+DEFAULT_MACRO SQLITE3_OUT_ADVANCED_SQLITE3_1 
+GUI OPTIONAL DISCLOSUREGROUP SQLITE3_OUT_ADVANCED_SQLITE3_1 SQLITE3_OUT_WRITER_MODE_SQLITE3_1%SQLITE3_OUT_ALWAYS_CREATE_FEATURE_TYPES_SQLITE3_1%SQLITE3_OUT_TRANSACTION_INTERVAL_SQLITE3_1%SQLITE3_OUT_BEGIN_SQL{0}_SQLITE3_1%SQLITE3_OUT_END_SQL{0}_SQLITE3_1 Advanced
+# ============================================================================
+# This keyword sets the mode of the writer
+DEFAULT_MACRO SQLITE3_OUT_WRITER_MODE_SQLITE3_1 INSERT
+SQLITE3_1_WRITER_MODE "$(SQLITE3_OUT_WRITER_MODE_SQLITE3_1)"
+GUI LOOKUP_CHOICE SQLITE3_OUT_WRITER_MODE_SQLITE3_1 Insert,INSERT%Update,UPDATE%Upsert,UPSERT%Delete,DELETE Writer Mode
+# ============================================================================
+# This keyword sets the number of features between transaction commits
+DEFAULT_MACRO SQLITE3_OUT_TRANSACTION_INTERVAL_SQLITE3_1 500
+SQLITE3_1_TRANSACTION_INTERVAL "$(SQLITE3_OUT_TRANSACTION_INTERVAL_SQLITE3_1)"
+GUI OPTIONAL TEXT SQLITE3_OUT_TRANSACTION_INTERVAL_SQLITE3_1 Features Per Transaction
+# ============================================================================
+# The following specifies an SQL command to execute before opening the first
+# table.
+DEFAULT_MACRO SQLITE3_OUT_BEGIN_SQL{0}_SQLITE3_1 
+SQLITE3_1_BEGIN_SQL{0} "$(SQLITE3_OUT_BEGIN_SQL{0}_SQLITE3_1)"
+GUI OPTIONAL TEXT_EDIT_SQL_CFG SQLITE3_OUT_BEGIN_SQL{0}_SQLITE3_1 MODE,SQL;FORMAT,SQLITE3 SQL To Run Before Write
+# ============================================================================
+# The following specifies an SQL command to execute after closing all the
+# tables.
+DEFAULT_MACRO SQLITE3_OUT_END_SQL{0}_SQLITE3_1 
+SQLITE3_1_END_SQL{0} "$(SQLITE3_OUT_END_SQL{0}_SQLITE3_1)"
+GUI OPTIONAL TEXT_EDIT_SQL_CFG SQLITE3_OUT_END_SQL{0}_SQLITE3_1 MODE,SQL;FORMAT,SQLITE3 SQL To Run After Write
+# ============================================================================
+# This keyword determines whether we enable creating tables when only
+# receiving a schema feature or not receiving any data.
+DEFAULT_MACRO SQLITE3_OUT_ALWAYS_CREATE_FEATURE_TYPES_SQLITE3_1 NO
+SQLITE3_1_ALWAYS_CREATE_FEATURE_TYPES "$(SQLITE3_OUT_ALWAYS_CREATE_FEATURE_TYPES_SQLITE3_1)"
+GUI LOOKUP_CHOICE SQLITE3_OUT_ALWAYS_CREATE_FEATURE_TYPES_SQLITE3_1 YES,YES%NO,NO Always Create Tables
+# ============================================================================
+# Prevent the infrastructure from reprojecting incoming features
+DEFAULT_MACRO SQLITE3_OUT_COORDINATE_SYSTEM_GRANULARITY_SQLITE3_1 FEATURE
+SQLITE3_1_COORDINATE_SYSTEM_GRANULARITY "$(SQLITE3_OUT_COORDINATE_SYSTEM_GRANULARITY_SQLITE3_1)"
+# Compatibility case to support reading old workspaces with raw byte if unicode
+DEFAULT_MACRO SQLITE3_OUT_SUPPORT_INTERNATIONALIZATION_SQLITE3_1 YES
+SQLITE3_1_SUPPORT_INTERNATIONALIZATION "$(SQLITE3_OUT_SUPPORT_INTERNATIONALIZATION_SQLITE3_1)"
+DEFAULT_MACRO SQLITE3_OUT_ENCODING_SQLITE3_1 utf-8
+SQLITE3_1_ENCODING "$(SQLITE3_OUT_ENCODING_SQLITE3_1)"
+# ============================================================================
+SQLITE3_1_GENERATE_FME_BUILD_NUM 26589
+# ============================================================================
+# The following specifies when we should perform table initialization.
+# Table initialization is when we DROP, TRUNCATE, and CREATE TABLE.
+DEFAULT_MACRO SQLITE3_OUT_INIT_TABLES_SQLITE3_1 FIRSTFEATURE
+SQLITE3_1_INIT_TABLES "$(SQLITE3_OUT_INIT_TABLES_SQLITE3_1)"
+#! END_DEST_HEADER
+#! START_WB_HEADER
+DEFAULT_MACRO DestDataset
+INCLUDE [ if {"$(DestDataset)" != ""} {                          \
+ puts {DEFAULT_MACRO DestDataset_SQLITE3_1 $(DestDataset)}         \
+ } ]
+#! END_WB_HEADER
+#! START_DEST_HEADER SQLITE3 SQLITE3_1
+DEFAULT_MACRO DestDataset_SQLITE3_1 $(DestDataset_SQLITE3)
+SQLITE3_1_DATASET "$(DestDataset_SQLITE3_1)"
+#! END_DEST_HEADER
+#! START_WB_HEADER
+#! END_WB_HEADER
+#! END_HEADER
+
+LOG_FILENAME "$(FME_MF_DIR)$(WORKSPACE_NAME).log"
+LOG_APPEND NO
+LOG_MAX_FEATURES 200
+LOG_MAX_RECORDED_FEATURES 200
+FME_REPROJECTION_ENGINE FME
+FME_IMPLICIT_CSMAP_REPROJECTION_MODE Auto
+FME_GEOMETRY_HANDLING Enhanced
+FME_STROKE_MAX_DEVIATION 0
+FME_NAMES_ENCODING UTF-8
+FME_BULK_MODE_THRESHOLD 2000
+LAST_SAVE_BUILD "FME 2026.3.0.0 (20260901 - Build 26589 - WIN64)"
+DEFAULT_MACRO DATASET_KEYWORD_SQLITE3_1 SQLITE3_1
+# -------------------------------------------------------------------------
+
+MULTI_READER_CONTINUE_ON_READER_FAILURE No
+
+# -------------------------------------------------------------------------
+
+MACRO FME_VIEWER_APP fmedatainspector
+DEFAULT_MACRO WB_CURRENT_CONTEXT
+# -------------------------------------------------------------------------
+MACRO Creator_XML     NOT_ACTIVATED
+MACRO Creator_GEOJSON NOT_ACTIVATED
+MACRO Creator_NOGEOM NOT_ACTIVATED
+INCLUDE [ if { {No Geometry} == {Geometry Object} } {            puts {MACRO Creator_XML *} } ]
+INCLUDE [ if { {No Geometry} == {GeoJSON} } {            puts {MACRO Creator_GEOJSON *} } ]
+INCLUDE [ if { {No Geometry} == {No Geometry} } {            puts {MACRO Creator_NOGEOM *} } ]
+FACTORY_DEF {$(Creator_XML)} CreationFactory    FACTORY_NAME { Creator_XML_Creator }    CREATE_AT_END { no }    OUTPUT { FEATURE_TYPE _____CREATED______        @Geometry(FROM_ENCODED_STRING,<Unused>) }
+FACTORY_DEF {$(Creator_GEOJSON)} CreationFactory    FACTORY_NAME { Creator_GEOJSON_Creator }    CREATE_AT_END { no }    OUTPUT { FEATURE_TYPE _____CREATED______        @SupplyAttributes(ENCODED,__GeoJSONCreatorTemp__,<Unused>)        @JSONGeometry(FROM_ATTRIBUTE,GEOJSON,__GeoJSONCreatorTemp__, PREFER_ERROR_OVER_REJECTION)        @RemoveAttributes(__GeoJSONCreatorTemp__) }
+FACTORY_DEF {$(Creator_NOGEOM)} CreationFactory    FACTORY_NAME { Creator_NOGEOM_Creator }    CREATE_AT_END { no }    OUTPUT { FEATURE_TYPE _____CREATED______        @Geometry(CREATE_NO_GEOMETRY) }
+FACTORY_DEF {*} TeeFactory    FACTORY_NAME { Creator_Cloner }    INPUT FEATURE_TYPE _____CREATED______        @CoordSys(__REMOVE_COORDINATE_SYSTEM__)        @CoordSys(<Unused>)    NUMBER_OF_COPIES { 1 }    COPY_NUMBER_ATTRIBUTE { "_creation_instance" }    OUTPUT { FEATURE_TYPE Creator_CREATED        fme_feature_type Creator         }
+FACTORY_DEF * BranchingFactory   FACTORY_NAME "Creator_CREATED Brancher -1 4"   INPUT FEATURE_TYPE Creator_CREATED   TARGET_FACTORY "$(WB_CURRENT_CONTEXT)_CREATOR_BRANCH_TARGET"   MAXIMUM_COUNT None   OUTPUT PASSED FEATURE_TYPE *
+# -------------------------------------------------------------------------
+FACTORY_DEF * TeeFactory   FACTORY_NAME "$(WB_CURRENT_CONTEXT)_CREATOR_BRANCH_TARGET"   INPUT FEATURE_TYPE *  OUTPUT FEATURE_TYPE *
+# -------------------------------------------------------------------------
+FACTORY_DEF {CONNECTED} CreationFactory    FACTORY_NAME { WorkspaceRunner_Creator }    OUTPUT { FEATURE_TYPE WorkspaceRunner_____CREATED______ }
+FACTORY_DEF {*} WorkspaceRunnerFactory    FACTORY_NAME { WorkspaceRunner }    BLOCKING { No }    OVERWRITE_LOG_FILE { HONOR }    STDERR_HANDLING { <Unused> }    MAX_PROC {  }    MAX_TO_BATCH { 1 }    LAST_KNOWN_PARAM_DEFS { eyJwYXJhbWV0ZXJzIjpbeyJuYW1lIjoiU291cmNlRGF0YXNldF9DU1YyIiwicHJvbXB0IjoiU291cmNlIENTViAoQ29tbWEgU2VwYXJhdGVkIFZhbHVlKSBGaWxlKHMpOiIsInZhbHVlVHlwZSI6InN0cmluZyIsImRlZmF1bHRWYWx1ZSI6IiQoRk1FX01GX0RJUl9VU0VSVFlQRUQpLi5cXGRhdGFcXHJhd1xcbGlzdGVfZGVwdXRlc19leGNlbC5jc3YiLCJ0eXBlIjoiZmlsZSIsImFjY2Vzc01vZGUiOiJyZWFkIiwiaXRlbXNUb1NlbGVjdCI6ImZpbGVzIiwic2VsZWN0TXVsdGlwbGUiOnRydWUsInZhbGlkYXRlRXhpc3RlbmNlIjpmYWxzZSwiZmlsdGVycyI6W3siZmlsdGVyIjpbIiouY3N2IiwiKi5neiIsIioudHh0Il0sImRlc2NyaXB0aW9uIjoiQ1NWL0NvbXByZXNzZWQgQ1NWL1RFWFQgRmlsZXMifSx7ImZpbHRlciI6WyIqLmNzdiJdLCJkZXNjcmlwdGlvbiI6IkNTViBGaWxlcyJ9LHsiZmlsdGVyIjpbIiouZ3oiXSwiZGVzY3JpcHRpb24iOiJDb21wcmVzc2VkIENTViBGaWxlcyJ9LHsiZmlsdGVyIjpbIioudHh0Il0sImRlc2NyaXB0aW9uIjoiVGV4dCBGaWxlcyJ9LHsiZmlsdGVyIjpbIiouN3oiLCIqLjd6aXAiLCIqLnJhciIsIioucnZ6IiwiKi50YXIiLCIqLnRhci5iejIiLCIqLnRhci5neiIsIioudGd6IiwiKi56aXAiLCIqLnppcHgiXSwiZGVzY3JpcHRpb24iOiJBcmNoaXZlIEZpbGVzIn0seyJmaWx0ZXIiOlsiKi5iejIiLCIqLmd6Il0sImRlc2NyaXB0aW9uIjoiQ29tcHJlc3NlZCBGaWxlcyJ9LHsiZmlsdGVyIjpbIioiXSwiZGVzY3JpcHRpb24iOiJBbGwgRmlsZXMifV0sImluY2x1ZGVXZWJCcm93c2VyIjp0cnVlfSx7Im5hbWUiOiJEZXN0RGF0YXNldF9TUUxJVEUzIiwicHJvbXB0IjoiU1FMaXRlIERhdGFiYXNlIiwidmFsdWVUeXBlIjoic3RyaW5nIiwiZGVmYXVsdFZhbHVlIjoiJChGTUVfTUZfRElSX1VTRVJUWVBFRCkuLlxcZGF0YVxcYnJvbnplXFxicm9uemUuc3FsaXRlIiwidHlwZSI6ImZpbGUiLCJhY2Nlc3NNb2RlIjoid3JpdGUiLCJpdGVtc1RvU2VsZWN0IjoiZmlsZXMiLCJzZWxlY3RNdWx0aXBsZSI6ZmFsc2UsInZhbGlkYXRlRXhpc3RlbmNlIjpmYWxzZSwiZmlsdGVycyI6W3siZmlsdGVyIjpbIiouc3FsaXRlIiwiKi5kYiIsIiouc2wzIiwiKi5ncGtnIl0sImRlc2NyaXB0aW9uIjoiU1FMaXRlIERhdGFiYXNlIEZpbGVzIn0seyJmaWx0ZXIiOlsiKi5zcWxpdGUiXSwiZGVzY3JpcHRpb24iOiJTUUxpdGUgRGF0YWJhc2UgRmlsZXMifSx7ImZpbHRlciI6WyIqLmRiIl0sImRlc2NyaXB0aW9uIjoiU1FMaXRlIERhdGFiYXNlIEZpbGVzIn0seyJmaWx0ZXIiOlsiKi5zbDMiXSwiZGVzY3JpcHRpb24iOiJTUUxpdGUgRGF0YWJhc2UgRmlsZXMifSx7ImZpbHRlciI6WyIqLmdwa2ciXSwiZGVzY3JpcHRpb24iOiJTUUxpdGUgRGF0YWJhc2UgRmlsZXMifSx7ImZpbHRlciI6WyIqIl0sImRlc2NyaXB0aW9uIjoiQWxsIGZpbGVzIn1dfSx7Im5hbWUiOiJTb3VyY2VEYXRhc2V0X1hNTCIsInByb21wdCI6IlNvdXJjZSBYTUwgRmlsZShzKToiLCJ2YWx1ZVR5cGUiOiJzdHJpbmciLCJkZWZhdWx0VmFsdWUiOiIkKEZNRV9NRl9ESVJfVVNFUlRZUEVEKS4uXFxkYXRhXFxyYXdcXGRlYmF0c19zeXNlcm9uLnhtbC56aXBcXHhtbFxcY29tcHRlUmVuZHVcXCoueG1sIiwidHlwZSI6ImZpbGUiLCJhY2Nlc3NNb2RlIjoicmVhZCIsIml0ZW1zVG9TZWxlY3QiOiJmaWxlcyIsInNlbGVjdE11bHRpcGxlIjp0cnVlLCJ2YWxpZGF0ZUV4aXN0ZW5jZSI6ZmFsc2UsImZpbHRlcnMiOlt7ImZpbHRlciI6WyIqLnhtbCIsIiouZ21sIiwiKi5neiJdLCJkZXNjcmlwdGlvbiI6IlhNTC9HTUwvQ29tcHJlc3NlZCBYTUwgRmlsZXMifSx7ImZpbHRlciI6WyIqLnhtbCJdLCJkZXNjcmlwdGlvbiI6IlhNTCBGaWxlcyJ9LHsiZmlsdGVyIjpbIiouZ21sIl0sImRlc2NyaXB0aW9uIjoiR01MIEZpbGVzIn0seyJmaWx0ZXIiOlsiKi5neiJdLCJkZXNjcmlwdGlvbiI6IkNvbXByZXNzZWQgWE1MIEZpbGVzIn0seyJmaWx0ZXIiOlsiKi43eiIsIiouN3ppcCIsIioucmFyIiwiKi5ydnoiLCIqLnRhciIsIioudGFyLmJ6MiIsIioudGFyLmd6IiwiKi50Z3oiLCIqLnppcCIsIiouemlweCJdLCJkZXNjcmlwdGlvbiI6IkFyY2hpdmUgRmlsZXMifSx7ImZpbHRlciI6WyIqLmJ6MiIsIiouZ3oiXSwiZGVzY3JpcHRpb24iOiJDb21wcmVzc2VkIEZpbGVzIn0seyJmaWx0ZXIiOlsiKiJdLCJkZXNjcmlwdGlvbiI6IkFsbCBGaWxlcyJ9XSwiaW5jbHVkZVdlYkJyb3dzZXIiOnRydWV9LHsibmFtZSI6IlNvdXJjZURhdGFzZXRfSlNPTiIsInByb21wdCI6IlNvdXJjZSBKU09OIChKYXZhU2NyaXB0IE9iamVjdCBOb3RhdGlvbikgRmlsZSBvciBVUkw6IiwidmFsdWVUeXBlIjoic3RyaW5nIiwiZGVmYXVsdFZhbHVlIjoiJChGTUVfTUZfRElSX1VTRVJUWVBFRCkuLlxcZGF0YVxccmF3XFxTY3J1dGlucy5qc29uLnppcFxcanNvblxcKi5qc29uIiwidHlwZSI6ImZpbGUiLCJhY2Nlc3NNb2RlIjoicmVhZCIsIml0ZW1zVG9TZWxlY3QiOiJmaWxlcyIsInNlbGVjdE11bHRpcGxlIjp0cnVlLCJ2YWxpZGF0ZUV4aXN0ZW5jZSI6ZmFsc2UsImZpbHRlcnMiOlt7ImZpbHRlciI6WyIqLmpzb24iXSwiZGVzY3JpcHRpb24iOiJKU09OIERvY3VtZW50cyJ9LHsiZmlsdGVyIjpbIiouN3oiLCIqLjd6aXAiLCIqLnJhciIsIioucnZ6IiwiKi50YXIiLCIqLnRhci5iejIiLCIqLnRhci5neiIsIioudGd6IiwiKi56aXAiLCIqLnppcHgiXSwiZGVzY3JpcHRpb24iOiJBcmNoaXZlIEZpbGVzIn0seyJmaWx0ZXIiOlsiKi5iejIiLCIqLmd6Il0sImRlc2NyaXB0aW9uIjoiQ29tcHJlc3NlZCBGaWxlcyJ9LHsiZmlsdGVyIjpbIioiXSwiZGVzY3JpcHRpb24iOiJBbGwgRmlsZXMifV0sImFsbG93VVJMIjp0cnVlLCJpbmNsdWRlV2ViQnJvd3NlciI6dHJ1ZX0seyJuYW1lIjoiRGVzdERhdGFzZXRfU1FMSVRFM18zIiwicHJvbXB0IjoiQmFzZSBkZXMgcmVqZXRzIGR1IGJyb256ZSIsInZhbHVlVHlwZSI6InN0cmluZyIsImRlZmF1bHRWYWx1ZSI6IiQoRk1FX01GX0RJUl9VU0VSVFlQRUQpLi5cXGRhdGFcXGJyb256ZVxcYnJvbnplX3JlamV0cy5zcWxpdGUiLCJ0eXBlIjoiZmlsZSIsImFjY2Vzc01vZGUiOiJ3cml0ZSIsIml0ZW1zVG9TZWxlY3QiOiJmaWxlcyIsInNlbGVjdE11bHRpcGxlIjpmYWxzZSwidmFsaWRhdGVFeGlzdGVuY2UiOmZhbHNlLCJmaWx0ZXJzIjpbeyJmaWx0ZXIiOlsiKi5zcWxpdGUiLCIqLmRiIiwiKi5zbDMiLCIqLmdwa2ciXSwiZGVzY3JpcHRpb24iOiJTUUxpdGUgRGF0YWJhc2UgRmlsZXMifSx7ImZpbHRlciI6WyIqLnNxbGl0ZSJdLCJkZXNjcmlwdGlvbiI6IlNRTGl0ZSBEYXRhYmFzZSBGaWxlcyJ9LHsiZmlsdGVyIjpbIiouZGIiXSwiZGVzY3JpcHRpb24iOiJTUUxpdGUgRGF0YWJhc2UgRmlsZXMifSx7ImZpbHRlciI6WyIqLnNsMyJdLCJkZXNjcmlwdGlvbiI6IlNRTGl0ZSBEYXRhYmFzZSBGaWxlcyJ9LHsiZmlsdGVyIjpbIiouZ3BrZyJdLCJkZXNjcmlwdGlvbiI6IlNRTGl0ZSBEYXRhYmFzZSBGaWxlcyJ9LHsiZmlsdGVyIjpbIioiXSwiZGVzY3JpcHRpb24iOiJBbGwgZmlsZXMifV19XX0= }    INPUT  FEATURE_TYPE Creator_CREATED    WORKSPACE_FILE { @EvaluateExpression(FDIV,STRING_ENCODED,$(FME_MF_DIR_ENCODED)01_bronze.fmw,WorkspaceRunner) }    WORKSPACE_PARAMETER { SourceDataset_CSV2 .<solidus>..<backslash>data<backslash>raw<backslash>liste_deputes_excel.csv } WORKSPACE_PARAMETER { DestDataset_SQLITE3 .<solidus>..<backslash>data<backslash>bronze<backslash>bronze.sqlite } WORKSPACE_PARAMETER { SourceDataset_XML .<solidus>..<backslash>data<backslash>raw<backslash>debats_syseron.xml.zip<backslash>xml<backslash>compteRendu<backslash>*.xml } WORKSPACE_PARAMETER { SourceDataset_JSON .<solidus>..<backslash>data<backslash>raw<backslash>Scrutins.json.zip<backslash>json<backslash>*.json } WORKSPACE_PARAMETER { DestDataset_SQLITE3_3 .<solidus>..<backslash>data<backslash>bronze<backslash>bronze_rejets.sqlite }    OUTPUT { SUCCEEDED FEATURE_TYPE WorkspaceRunner_SUCCEEDED  }
+# -------------------------------------------------------------------------
+MACRO SQLExecutor_DIRECTIVES CREATE_FEATURE_TABLES_FROM_DATA No QUERY_FEATURE_TYPES_FOR_MERGE_FILTERS Yes SUPPORT_INTERNATIONALIZATION YES
+FACTORY_DEF {CONNECTED} CreationFactory    FACTORY_NAME { SQLExecutor_Creator }    OUTPUT { FEATURE_TYPE SQLExecutor_____CREATED______ }
+FACTORY_DEF {*} QueryFactory    FACTORY_NAME { SQLExecutor }    INPUT { FEATURE_TYPE SQLExecutor_____CREATED______ }    INPUT INITIATOR FEATURE_TYPE WorkspaceRunner_SUCCEEDED    QUERY_SQL            { "@EvaluateExpression(FDIV,STRING_ENCODED,FME_SQL_DELIMITER<space><semicolon><lf>ATTACH<space>DATABASE<space><apos>$(FME_MF_DIR_USERTYPED$encode)..<backslash>data<backslash>bronze<backslash>bronze_rejets.sqlite<apos><space>AS<space>rej<semicolon><lf>SELECT<space><apos>comptage<space>B_DEPUTE<apos><space>AS<space>controle<comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_DEPUTE<closeparen><space>AS<space>obtenu<comma><space>574<space>AS<space>attendu<comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_DEPUTE<closeparen><space>=<space>574<space>AS<space>ok<lf>UNION<space>ALL<space>SELECT<space><apos>comptage<space>B_SEANCE<apos><comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_SEANCE<closeparen><comma><space>665<comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_SEANCE<closeparen><space>=<space>665<lf>UNION<space>ALL<space>SELECT<space><apos>comptage<space>B_SEANCE_REF<apos><comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_SEANCE_REF<closeparen><comma><space>665<comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_SEANCE_REF<closeparen><space>=<space>665<lf>UNION<space>ALL<space>SELECT<space><apos>comptage<space>B_PARAGRAPHE<apos><comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_PARAGRAPHE<closeparen><comma><space>363589<comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_PARAGRAPHE<closeparen><space>=<space>363589<lf>UNION<space>ALL<space>SELECT<space><apos>comptage<space>B_ORATEUR<apos><comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_ORATEUR<closeparen><comma><space>330397<comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_ORATEUR<closeparen><space>=<space>330397<lf>UNION<space>ALL<space>SELECT<space><apos>comptage<space>B_SCRUTIN<apos><comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_SCRUTIN<closeparen><comma><space>9969<comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_SCRUTIN<closeparen><space>=<space>9969<lf>UNION<space>ALL<space>SELECT<space><apos>comptage<space>B_SCRUTIN_GROUPE<apos><comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_SCRUTIN_GROUPE<closeparen><comma><space>119628<comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_SCRUTIN_GROUPE<closeparen><space>=<space>119628<lf>UNION<space>ALL<space>SELECT<space><apos>comptage<space>B_VOTANT<apos><comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_VOTANT<closeparen><comma><space>1468338<comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_VOTANT<closeparen><space>=<space>1468338<lf>UNION<space>ALL<space>SELECT<space><apos>votants<space>au<space>format<space>objet<apos><comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_VOTANT<space>WHERE<space>votant_format<space>=<space><apos>objet<apos><closeparen><comma><space>41880<comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_VOTANT<space>WHERE<space>votant_format<space>=<space><apos>objet<apos><closeparen><space>=<space>41880<lf>UNION<space>ALL<space>SELECT<space><apos>rejets<space>niveau<space>erreur<apos><comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>rej.REJET_BRONZE<space>WHERE<space>niveau<space>=<space><apos>erreur<apos><closeparen><comma><space>0<comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>rej.REJET_BRONZE<space>WHERE<space>niveau<space>=<space><apos>erreur<apos><closeparen><space>=<space>0<lf>UNION<space>ALL<space>SELECT<space><apos>rapprochement<space>pours<apos><comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_VOTANT<space>WHERE<space>position<space>=<space><apos>pours<apos><space>AND<space>organe_ref<space><lt><gt><space><apos>PO0<apos><closeparen><comma><space><openparen>SELECT<space>sum<openparen>CAST<openparen>decompte_pour<space>AS<space>INTEGER<closeparen><closeparen><space>FROM<space>B_SCRUTIN_GROUPE<space>WHERE<space>organe_ref<space><lt><gt><space><apos>PO0<apos><closeparen><comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_VOTANT<space>WHERE<space>position<space>=<space><apos>pours<apos><space>AND<space>organe_ref<space><lt><gt><space><apos>PO0<apos><closeparen><space>=<space><openparen>SELECT<space>sum<openparen>CAST<openparen>decompte_pour<space>AS<space>INTEGER<closeparen><closeparen><space>FROM<space>B_SCRUTIN_GROUPE<space>WHERE<space>organe_ref<space><lt><gt><space><apos>PO0<apos><closeparen><lf>UNION<space>ALL<space>SELECT<space><apos>rapprochement<space>contres<apos><comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_VOTANT<space>WHERE<space>position<space>=<space><apos>contres<apos><space>AND<space>organe_ref<space><lt><gt><space><apos>PO0<apos><closeparen><comma><space><openparen>SELECT<space>sum<openparen>CAST<openparen>decompte_contre<space>AS<space>INTEGER<closeparen><closeparen><space>FROM<space>B_SCRUTIN_GROUPE<space>WHERE<space>organe_ref<space><lt><gt><space><apos>PO0<apos><closeparen><comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_VOTANT<space>WHERE<space>position<space>=<space><apos>contres<apos><space>AND<space>organe_ref<space><lt><gt><space><apos>PO0<apos><closeparen><space>=<space><openparen>SELECT<space>sum<openparen>CAST<openparen>decompte_contre<space>AS<space>INTEGER<closeparen><closeparen><space>FROM<space>B_SCRUTIN_GROUPE<space>WHERE<space>organe_ref<space><lt><gt><space><apos>PO0<apos><closeparen><lf>UNION<space>ALL<space>SELECT<space><apos>rapprochement<space>abstentions<apos><comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_VOTANT<space>WHERE<space>position<space>=<space><apos>abstentions<apos><space>AND<space>organe_ref<space><lt><gt><space><apos>PO0<apos><closeparen><comma><space><openparen>SELECT<space>sum<openparen>CAST<openparen>decompte_abstentions<space>AS<space>INTEGER<closeparen><closeparen><space>FROM<space>B_SCRUTIN_GROUPE<space>WHERE<space>organe_ref<space><lt><gt><space><apos>PO0<apos><closeparen><comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_VOTANT<space>WHERE<space>position<space>=<space><apos>abstentions<apos><space>AND<space>organe_ref<space><lt><gt><space><apos>PO0<apos><closeparen><space>=<space><openparen>SELECT<space>sum<openparen>CAST<openparen>decompte_abstentions<space>AS<space>INTEGER<closeparen><closeparen><space>FROM<space>B_SCRUTIN_GROUPE<space>WHERE<space>organe_ref<space><lt><gt><space><apos>PO0<apos><closeparen><lf>UNION<space>ALL<space>SELECT<space><apos>rapprochement<space>nonVotants<apos><comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_VOTANT<space>WHERE<space>position<space>=<space><apos>nonVotants<apos><space>AND<space>organe_ref<space><lt><gt><space><apos>PO0<apos><closeparen><comma><space><openparen>SELECT<space>sum<openparen>CAST<openparen>decompte_non_votants<space>AS<space>INTEGER<closeparen><closeparen><space>FROM<space>B_SCRUTIN_GROUPE<space>WHERE<space>organe_ref<space><lt><gt><space><apos>PO0<apos><closeparen><comma><space><openparen>SELECT<space>count<openparen>*<closeparen><space>FROM<space>B_VOTANT<space>WHERE<space>position<space>=<space><apos>nonVotants<apos><space>AND<space>organe_ref<space><lt><gt><space><apos>PO0<apos><closeparen><space>=<space><openparen>SELECT<space>sum<openparen>CAST<openparen>decompte_non_votants<space>AS<space>INTEGER<closeparen><closeparen><space>FROM<space>B_SCRUTIN_GROUPE<space>WHERE<space>organe_ref<space><lt><gt><space><apos>PO0<apos><closeparen><semicolon><lf>,SQLExecutor)" }    READER_TYPE          { SQLITE3 }    READER_DATASET       { "@EvaluateExpression(FDIV,STRING_ENCODED,$(FME_MF_DIR_USERTYPED$encode)..<backslash>data<backslash>bronze<backslash>bronze.sqlite,SQLExecutor)" }    COMBINE_ATTRIBUTES   { RESULT_ONLY }    IGNORE_NULLS         { <Unused> }    COMBINE_GEOMETRY     { QUERY_ONLY }    QUERYFCT_OUTPUT      { "DATA_ONLY" }    CONTINUE_ON_READER_ERROR YES    QUERYFCT_PROPAGATE_IDS_ON_SQL_EXECUTE YES    READER_PARAMS        { $(SQLExecutor_DIRECTIVES) }    TREAT_READER_PARAM_AMPERSANDS_AS_LITERALS YES    OUTPUT { RESULT FEATURE_TYPE SQLExecutor_RESULT        @SupplyAttributes(fme_feature_type,SQLExecutor)         }    OUTPUT { READER_ERROR FEATURE_TYPE SQLExecutor_<REJECTED>         }
+DEFAULT_MACRO _WB_BYPASS_TERMINATION No
+FACTORY_DEF * TeeFactory FACTORY_NAME SQLExecutor_<Rejected> INPUT FEATURE_TYPE SQLExecutor_<REJECTED>  NO_LOGGING   OUTPUT FAILED FEATURE_TYPE * @Abort(ENCODED, SQLExecutor<space>output<space>a<space><lt>Rejected<gt><space>feature.<space><space>To<space>continue<space>translation<space>when<space>features<space>are<space>rejected<comma><space>change<space><apos>Workspace<space>Parameters<apos><space><gt><space>Log<space>and<space>Troubleshoot<space><gt><space><apos>Rejected<space>Feature<space>Handling<apos><space>to<space><apos>Continue<space>Translation<apos>)
+# -------------------------------------------------------------------------
+FACTORY_DEF {*} TestFactory    FACTORY_NAME { Tester }    INPUT  FEATURE_TYPE SQLExecutor_RESULT    BOOLEAN_OPERATOR { OR }    COMPOSITE_TEST_EXPR { "<Unused>" }    PRESERVE_FEATURE_ORDER { PER_OUTPUT_PORT }    OUTPUT { PASSED FEATURE_TYPE Tester_PASSED         }
+# -------------------------------------------------------------------------
+# The default behaviour is to abort on any feature entering the transformer.
+# If Workbench has set the _WB_BYPASS_TERMINATION macro to a value of "Yes",
+# then the features will instead be passed through with a feature type of
+# __WB_BYPASS_TERMINATOR__, which Workbench will send to a visualizer or
+# somesuch.
+DEFAULT_MACRO _WB_BYPASS_TERMINATION No
+FACTORY_DEF {*} TestFactory    FACTORY_NAME { Terminator }    INPUT  FEATURE_TYPE Tester_PASSED    INPUT  FEATURE_TYPE AttributeManager_OUTPUT    TEST { "$(_WB_BYPASS_TERMINATION)" == Yes }    OUTPUT { PASSED FEATURE_TYPE __WB_BYPASS_TERMINATOR__       @SupplyAttributes(_wb_termination_feature_type,@FeatureType())       @SupplyAttributes(ENCODED,_wb_termination_message,"Translation<space>Terminated")       @SupplyAttributes(_wb_termination_xformer,"Terminator")       @SupplyAttributes(_wb_termination_feature,Yes) }    OUTPUT { FAILED FEATURE_TYPE * @Abort(ENCODED_NO_PREFIX,"Translation<space>Terminated", 1) }
+# -------------------------------------------------------------------------
+
+FACTORY_DEF * RoutingFactory FACTORY_NAME "Destination Feature Type Routing Correlator"   COMMAND_PARM_EVALUATION SINGLE_PASS   INPUT FEATURE_TYPE *    ROUTE FME_GENERIC __WB_BYPASS_TERMINATOR__ <at>Tcl2<openparen>FME_StatMessage<space>818062<space><opencurly><at>Value<openparen>_wb_termination_message<closeparen><space><openparen><at>Value<openparen>_wb_termination_xformer<closeparen><closeparen><closecurly><space>818063<closeparen> TO FME_GENERIC __WB_BYPASS_TERMINATOR__ __wb_out_feat_type__,__WB_BYPASS_TERMINATOR__ GEOMETRY   FEATURE_TYPE_ATTRIBUTE __wb_out_feat_type__   OUTPUT ROUTED FEATURE_TYPE *    OUTPUT NOT_ROUTED FEATURE_TYPE __nuke_me__ @Tcl2("FME_StatMessage 818059 [FME_GetAttribute fme_template_feature_type] 818060 818061 fme_warn")
+# -------------------------------------------------------------------------
+
+FACTORY_DEF * TeeFactory   FACTORY_NAME "Final Output Nuker"   INPUT FEATURE_TYPE __nuke_me__
+
+# -------------------------------------------------------------------------
+SQLITE3_1_DEF Table1   fme_feature_operation        INSERT   fme_table_handling           CREATE_IF_MISSING   fme_constant_feature_type    YES
