@@ -174,3 +174,20 @@ Copier le modèle à la fin du fichier, avec le numéro suivant, puis ajouter la
 - **Conséquences** : second writer SQLite dans `01_bronze.fmw` ; recette : `niveau = 'erreur'` doit compter 0 ligne.
 - **Statut** : Clos
 - **Liens** : DIF-22, DIF-23.
+
+### D31 — Tableau de bord : Streamlit sur un Hugging Face Space, agrégats seulement, analyses définies
+- **Date / auteur** : 11/12/2026, Adrien (avec Claude)
+- **Contexte** : le professeur doit pouvoir explorer seul un tableau de bord interprétable ; D24 laissait l'outil ouvert.
+- **Décision** : Streamlit déployé sur un **Hugging Face Space public** (repli : HTML statique) ; on ne publie **que des agrégats** (`dashboard/agregats.sqlite`), pas `gold.sqlite`. Lecture par **indice de représentation** (part des femmes dans l'activité ÷ part des femmes parmi les députés), **distributions** par député et comparaison **à groupe politique égal**, avec **IC à 95 % par bootstrap sur les députés**. Parole : interventions et mots, créneaux matin < 14 h / après-midi 14–21 h / soir ≥ 21 h. Votes : participation centrée sur les scrutins solennels, alignement sur les votes exprimés hors motions de censure. Pages : accueil, parole, interruptions, votes, données et méthode. Détail : `dashboard/specification.md`.
+- **Justification** : un lien suffit au professeur ; les agrégats respectent la pseudonymisation (une ligne par député avec circonscription et groupe est ré-identifiable) ; l'indice et le « à groupe égal » rendent les écarts interprétables.
+- **Conséquences** : pour le gold, type de scrutin comme attribut de `F_VOTE`, alignement nul pour non-votants et MOC, participation calculée au tableau de bord (spécification §7).
+- **Statut** : Clos
+- **Liens** : D22, D24 (outil confirmé), D32.
+
+### D32 — Interruption lancée à plusieurs : une par orateur
+- **Date / auteur** : 11/12/2026, Adrien
+- **Contexte** : 1 040 paragraphes ont 2 ou 3 orateurs, presque tous des interruptions collectives (DIF-12, point ouvert 9).
+- **Décision** : une ligne de `F_INTERRUPTION` **par orateur interrompant**.
+- **Justification** : fidèle à la question « par qui ? » ; ne perd aucun interrompant.
+- **Statut** : Clos
+- **Liens** : DIF-12, `dashboard/specification.md` §4.

@@ -162,7 +162,7 @@ La fiche demande au moins 15 types de défauts, sur au moins 2 sources, dans 4 c
 - Les réponses aux trois questions métier.
 - **Bonus** : interruptions par région des protagonistes, par député, avec les précautions de la section 4.
 - **Aucune donnée personnelle identifiante** : uniquement des agrégats.
-- Outil proposé : **Streamlit** (une seule app Python, `dashboard/app.py`, qui lit `data/gold/gold.sqlite`). À confirmer.
+- **Outil (D31)** : Streamlit sur un **Hugging Face Space public**, alimenté par des **agrégats** (`dashboard/agregats.sqlite`) calculés depuis `gold.sqlite`. Analyses, formules, pages et conséquences pour le gold : **`dashboard/specification.md`**.
 
 ## 8. Arborescence
 
@@ -185,7 +185,7 @@ data_an_m2/
 │   ├── sql/             ← ddl_source.sql, ddl_gold.sql, recette.sql, profilage.sql (SQL réduit au strict nécessaire, D26)
 │   └── python/          ← bronze.py : prototype du bronze (contrat bronze), outil de préparation hors chaîne livrée
 ├── fme/                 ← 00_pipeline, 01_bronze, 02_silver, 03_gold, 90_verification_idempotence (.fmw, D27, D29) + guide_fme.md
-├── dashboard/           ← app.py (Streamlit) et captures/
+├── dashboard/           ← specification.md (analyses, D31), app.py (Streamlit), agregats.sqlite, captures/
 └── rapport/             ← rapport (8 à 10 pages visées, 15 max)
 ```
 
@@ -223,27 +223,29 @@ Conventions : tables en MAJUSCULES (`D_DEPUTE`, `F_VOTE`, `REJET`) ; colonnes en
 | D21 | Base relationnelle : 6 tables, 6 clés étrangères | Clos |
 | D22 | 2 mesures additives par fait ; pas de durée ni de mesure non additive stockée | Clos |
 | D23 | Un seul workspace FME, silver et gold en SQL via SQLExecutor | **Remplacée par D26 et D27** |
-| D24 | Tableau de bord : 6 visuels, filtres genre et région | Outil à confirmer |
+| D24 | Tableau de bord : 6 visuels, filtres genre et région | Précisée par D31 |
 | D25 | Arborescence : `data/{raw,bronze,silver,gold}`, `scripts/{sql,python}`, `fme/`, `dashboard/`, `rapport/` ; seule `gold.sqlite` versionnée ; `DIFFICULTES.md` et `journal_decisions.md` à la racine | Clos |
 | **D26** | **Le plus de FME possible** : transformations en transformers ; SQL limité aux DDL, à la recette, au profilage (et aux cas impraticables justifiés) ; Python limité au prototype bronze | Clos |
 | D27 | Un workspace par couche (`01_bronze`, `02_silver`, `03_gold`) + lanceur `00_pipeline` (WorkspaceRunner) | Clos |
 | D28 | Skill `fmw` : l'assistant modifie et exécute les `.fmw` par fichier ; readers, writers et nouveaux types de transformers posés dans Workbench | Clos |
 | D29 | Idempotence vérifiée par `fme/90_verification_idempotence.fmw` (générique, `ChangeDetector`), appelé plus tard par `00_pipeline` | Clos |
 | D30 | Base des rejets `data/bronze/bronze_rejets.sqlite` (`REJET_BRONZE`) : tous les ports de rejet reliés, aucune erreur silencieuse | Clos |
+| D31 | Tableau de bord : Streamlit sur Hugging Face Space public, **agrégats seulement** ; indice de représentation, distributions, à groupe égal, IC bootstrap (`dashboard/specification.md`) | Clos |
+| D32 | Interruption à plusieurs : une ligne par orateur interrompant | Clos |
 
-Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du dépôt (contexte, options, justification, conséquences de chaque décision). Toute nouvelle décision s'y ajoute (D31, D32…) **et** sa ligne de résumé ici. D06 et D10 à D15 sont à compléter.
+Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du dépôt (contexte, options, justification, conséquences de chaque décision). Toute nouvelle décision s'y ajoute (D33, D34…) **et** sa ligne de résumé ici. D06 et D10 à D15 sont à compléter.
 
 ## 10. Points ouverts
 
 1. ~~**Lecture dans les zip** (D07)~~ : validée le 10/12/2026 (DIF-10).
-2. **Outil du tableau de bord** : Streamlit proposé, à confirmer.
+2. ~~**Outil du tableau de bord**~~ : Streamlit sur Hugging Face Space (D31).
 3. **Licence FME** : vérifier que les deux membres du binôme y ont accès.
 4. **Date de rendu** et date du jalon J2 : à confirmer.
 5. **Lettre au prof** : elle évoquait l'âge et la profession comme ventilations. Ce ne sont ni des sources ni des faits : une phrase dans le rapport suffit (option prudente : une ligne au prof).
 6. `data/raw/sources.txt` est incomplet : ajouter les liens des débats et des votes, et la licence.
 7. **Journal des décisions** : D06 et D10 à D15 ne sont documentées nulle part dans le dépôt ; les retrouver (échanges du binôme) et compléter `journal_decisions.md`. Les entrées D01 à D24 ont été reconstituées le 10/12/2026 à partir de ce fichier : à relire par le binôme.
 8. **Chemins relatifs dans FME** : le dossier est sous OneDrive, avec des chemins absolus différents chez Adrien et Thibault.
-9. **Interruptions à plusieurs** (DIF-12) : en silver, compter une interruption par orateur, ou une seule par paragraphe ?
+9. ~~**Interruptions à plusieurs**~~ : une par orateur (D32).
 10. **Taille de bronze.sqlite** (DIF-16) : 526 Mo. La limite de 500 Mo vise-t-elle aussi les bases produites ? À vérifier dans la fiche.
 11. ~~**Texte mêlé de balises dans FME**~~ : résolu le 10/12/2026, texte extrait de `xml_fragment` (DIF-18).
 12. ~~**Lisibilité de `01_bronze.fmw`**~~ (DIF-19) : résolu le 11/12/2026.
@@ -268,7 +270,8 @@ Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du 
 | 8 | Recette (`recette.sql`, idempotence par couche) et profilage | Claude | au fil de l'eau |
 | 8 bis | `90_verification_idempotence.fmw` : poser 2 readers SQLite (*Single Merged Feature Type*), `ChangeDetector`, `Aggregator`, writer CSV (guide §5) | Adrien dans Workbench, puis Claude | à faire |
 | 9 | `00_pipeline.fmw` (3 `WorkspaceRunner`) | binôme | à faire |
-| 10 | Tableau de bord (`dashboard/`) et brouillon du rapport (`rapport/`) | Claude, relecture binôme | à faire |
+| 10 | Tableau de bord (`dashboard/`, spécification faite : D31) et brouillon du rapport (`rapport/`) | Claude, relecture binôme | spécification ✅ ; app à faire après le gold |
+| 11 | **À valider avec la personne du gold** : type de scrutin dans `F_VOTE`, alignement nul (non-votants, MOC), participation calculée au tableau de bord (`dashboard/specification.md` §7) | binôme | à faire |
 
 Principe constant (D28) : **le binôme pose les briques dans Workbench, Claude les configure et vérifie par fichier**, un `.fmw` à la fois, fermé pendant les modifications.
 

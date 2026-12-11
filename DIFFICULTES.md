@@ -94,7 +94,7 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Problème** : 1 040 paragraphes ont 2 ou 3 `<orateur>` (960 sont des interruptions : « M. X et M. Y » interrompent ensemble). Dans 682 d'entre eux, `id_acteur` est vide ; dans d'autres, il vaut `PA0`.
 - **Impact** : ne garder que le premier orateur ferait perdre des interrupteurs, donc biaiserait la question 2.
 - **Solution / contournement** : le bronze garde **tous** les orateurs dans une table à part, `B_ORATEUR` (une ligne par orateur, avec son rang), ce qui correspond à un `ListExploder` dans FME. **À trancher en silver** : compter une interruption par orateur, ou une seule par paragraphe.
-- **Statut** : ouvert (règle silver à décider)
+- **Statut** : résolu (D32 : une par orateur)
 - **Liens** : contrat bronze (`scripts/python/bronze.py`), `fme/guide_fme.md` §1.3.
 
 ### DIF-13 — Espace insécable dans la civilité
