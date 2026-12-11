@@ -1,8 +1,8 @@
 """Calcule les agrégats publiables du tableau de bord à partir d'un gold conforme à scripts/sql/ddl_gold.sql.
 
 Usage : py -I dashboard/build_agregats.py <gold.sqlite> <agregats.sqlite> [provisoire]
-  - cible : py -I dashboard/build_agregats.py data/gold/gold.sqlite dashboard/agregats.sqlite
-  - en attendant le gold FME : py -I dashboard/build_agregats.py dashboard/provisoire/gold_maquette.sqlite dashboard/agregats.sqlite provisoire
+  - cible : py -I dashboard/build_agregats.py data/gold/gold.sqlite dashboard/data/agregats.sqlite
+  - en attendant le gold FME : py -I dashboard/build_agregats.py dashboard/provisoire/gold_maquette.sqlite dashboard/data/agregats.sqlite provisoire
 
 Ne publie AUCUNE ligne par député (D31) : uniquement des sommes par genre x groupe x région x mois x créneau,
 des quantiles par genre (et par groupe si au moins 5 députés), et des indices avec IC à 95 % par bootstrap
@@ -143,6 +143,36 @@ for ind, col, denom in [("interventions", "interventions", None), ("mots", "mots
         dist.append((ind, grp, gen, len(d), *np.percentile(v, [10, 25, 50, 75, 90]), float(v.mean())))
 a_distrib = pd.DataFrame(dist, columns=["indicateur", "groupe_abrege", "genre", "n", "q10", "q25", "q50", "q75", "q90", "moyenne"])
 
+# ---------------------------------------------------------------- confidentialité (D34) : aucune case de moins de SEUIL députés
+MASQUE = "(masqué)"
+n_cell = dep.groupby(["genre", "groupe_abrege", "region"], dropna=False).size()
+n_grp = dep.groupby(["genre", "groupe_abrege"]).size()
+
+
+def masquer(df, genre="genre", groupe="groupe_abrege", region="region"):
+    """Généralise (région, puis groupe) toute case genre x groupe x région de moins de SEUIL députés."""
+    df = df.copy()
+    cle = list(zip(df[genre], df[groupe], df[region]))
+    petit_cell = pd.Series([n_cell.get(k, 0) < SEUIL for k in cle], index=df.index)
+    petit_grp = pd.Series([n_grp.get(k[:2], 0) < SEUIL for k in cle], index=df.index)
+    df.loc[petit_cell, region] = MASQUE
+    df.loc[petit_grp, groupe] = MASQUE
+    return df
+
+
+def regrouper(df, cles, mesures):
+    return df.groupby(cles, dropna=False)[mesures].sum().reset_index()
+
+
+a_deputes = regrouper(masquer(a_deputes), ["genre", "groupe_abrege", "region"], ["nb_deputes"])
+a_parole = regrouper(masquer(a_parole), ["genre", "groupe_abrege", "region", "mois", "creneau"], ["nb_interventions", "nb_mots"])
+a_vote = regrouper(masquer(a_vote), ["genre", "groupe_abrege", "region", "mois", "type_scrutin"],
+                   ["nb_lignes", "nb_votes", "nb_alignes", "nb_alignables"])
+a_interruption = masquer(masquer(a_interruption, "genre_interrompu", "groupe_interrompu", "region_interrompu"),
+                         "genre_interrompant", "groupe_interrompant", "region_interrompant")
+a_interruption = regrouper(a_interruption, [c for c in a_interruption.columns if c != "nb_interruptions"], ["nb_interruptions"])
+print("cases masquées : régions", int((a_deputes.region == MASQUE).sum()), "| groupes", int((a_deputes.groupe_abrege == MASQUE).sum()))
+
 a_meta = pd.DataFrame([("source", GOLD.name), ("provisoire", "oui" if PROVISOIRE else "non"),
                        ("date_calcul", pd.Timestamp.now().strftime("%Y-%m-%d %H:%M")), ("bootstrap", str(B)),
                        ("nb_scrutins_sps", str(NB_SPS)), ("nb_scrutins", str(NB_TOUS)), ("seuil_effectif", str(SEUIL))],
@@ -151,6 +181,7 @@ a_meta = pd.DataFrame([("source", GOLD.name), ("provisoire", "oui" if PROVISOIRE
 # ---------------------------------------------------------------- écriture
 if OUT.exists():
     OUT.unlink()
+OUT.parent.mkdir(parents=True, exist_ok=True)
 o = sqlite3.connect(OUT)
 for name, df in [("A_DEPUTES", a_deputes), ("A_PAROLE", a_parole), ("A_INTERRUPTION", a_interruption), ("A_VOTE", a_vote),
                  ("A_SCRUTINS", a_scrutins), ("A_IC", a_ic), ("A_DISTRIB", a_distrib), ("A_METHODE", a_methode), ("A_META", a_meta), ("A_GROUPES", a_groupes)]:

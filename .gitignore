@@ -35,3 +35,4 @@ data/raw/Scrutins.json/
 
 # Tableau de bord : gold provisoire (maquette)
 dashboard/provisoire/
+!dashboard/data/agregats.sqlite

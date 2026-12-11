@@ -6,11 +6,11 @@ Tableau de bord « Qui parle à l'Assemblée ? » (D31). Spécification : `speci
 
 ```
 data/gold/gold.sqlite  (fme/03_gold.fmw, CIBLE)                 ┐
-dashboard/provisoire/gold_maquette.sqlite  (maquette_gold.py,     ├─▶ build_agregats.py ─▶ agregats.sqlite ─▶ app.py
+dashboard/provisoire/gold_maquette.sqlite  (maquette_gold.py,     ├─▶ build_agregats.py ─▶ data/agregats.sqlite ─▶ app.py
                          TEMPORAIRE, calculée depuis le bronze)  ┘
 ```
 
-- `app.py` ne lit **que** `agregats.sqlite` : sommes par genre × groupe × région × mois × créneau, quantiles, indices et IC
+- `app.py` ne lit **que** `data/agregats.sqlite` (commité, déployé sur Streamlit Community Cloud, D34) : sommes par genre × groupe × région × mois × créneau, quantiles, indices et IC
   (bootstrap sur les députés). **Aucune ligne par député** n'est publiée.
 - `build_agregats.py` accepte **n'importe quel gold conforme à `scripts/sql/ddl_gold.sql`**. Passer de la maquette au vrai
   gold, c'est changer son premier argument.
@@ -23,13 +23,13 @@ dashboard/provisoire/gold_maquette.sqlite  (maquette_gold.py,     ├─▶ buil
 ```bash
 # en attendant le gold FME (environ 3 min)
 py dashboard/maquette_gold.py data/bronze/bronze.sqlite dashboard/provisoire/gold_maquette.sqlite
-py dashboard/build_agregats.py dashboard/provisoire/gold_maquette.sqlite dashboard/agregats.sqlite provisoire
+py dashboard/build_agregats.py dashboard/provisoire/gold_maquette.sqlite dashboard/data/agregats.sqlite provisoire
 
 # CIBLE, dès que fme/03_gold.fmw a produit data/gold/gold.sqlite
-py dashboard/build_agregats.py data/gold/gold.sqlite dashboard/agregats.sqlite
+py dashboard/build_agregats.py data/gold/gold.sqlite dashboard/data/agregats.sqlite
 
 # lancer le tableau de bord (http://localhost:8501)
 py -m streamlit run dashboard/app.py
 ```
 
-Déploiement prévu : Hugging Face Space (Streamlit) avec `app.py`, `requirements.txt` et `agregats.sqlite` seulement.
+Déploiement : **Streamlit Community Cloud** (D34), fichier principal `dashboard/app.py` ; chaque push sur `main` redéploie. Confidentialité : aucune case de moins de 5 députés (genre × groupe × région) n'est publiée.
