@@ -240,6 +240,10 @@ Conventions : tables en MAJUSCULES (`D_DEPUTE`, `F_VOTE`, `REJET`) ; colonnes en
 | D31 | Tableau de bord : Streamlit sur Hugging Face Space public, **agrégats seulement** ; indice de représentation, distributions, à groupe égal, IC bootstrap (`dashboard/specification.md`) | Clos ; hébergement remplacé par D34 |
 | D32 | Interruption à plusieurs : une ligne par orateur interrompant | Clos |
 | D33 | Blocs de position vides écartés en bronze (`TF_BLOC_VIDE`) ; complétude prouvée par rapprochement avec les décomptes officiels | Clos |
+| D34 | Conserver `type_scrutin` (`SPO`, `SPS`, `MOC`) en dimension dégénérée de `F_VOTE` (ex-Q1) | Clos |
+| D35 | Grain de `F_VOTE` limité aux votes listés (pas de génération des absents, ex-Q2) | Clos |
+| D36 | `a_vote_comme_groupe` à `NULL` pour non-votants, abstentions, `MOC` et `PO0` ambigus (ex-Q3) | Clos |
+| D37 | Contrat d'entrée Silver strict (6 tables D21 / `maquette_gold.py`) pour la spécification `03_gold.fmw` | Clos |
 | D34 | Déploiement : **Streamlit Community Cloud** (plan B : GitHub Pages + stlite ; Hugging Face écarté) ; agrégats dans `dashboard/data/` ; cases de moins de 5 députés masquées | Proposé, à valider à deux |
 | D35 | Orchestrateur `00_pipeline.fmw` : séquentiel, recette après chaque couche, `Terminator` si échec, table `EXECUTION` ; agrégats du tableau de bord **hors** orchestrateur | Clos |
 
@@ -282,7 +286,7 @@ Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du 
 | 8 bis | `90_verification_idempotence.fmw` : poser 2 readers SQLite (*Single Merged Feature Type*), `ChangeDetector`, `Aggregator`, writer CSV (guide §5) | Adrien dans Workbench, puis Claude | à faire |
 | 9 | `00_pipeline.fmw` (D35) : poser `Creator`, `WorkspaceRunner`, `SQLExecutor`, `Tester`, `Terminator`, writer SQLite (guide §6) ; d'abord bronze + recette, puis silver et gold | binôme puis Claude | à faire |
 | 10 | Tableau de bord : spécification ✅ ; `maquette_gold.py` (gold provisoire depuis le bronze FME) ✅ ; `build_agregats.py` (agrégats + IC) ✅ ; **`app.py` ✅ (lancé en local, testé)** ; à rebrancher sur `data/gold/gold.sqlite` dès que `03_gold.fmw` existe (une commande, `dashboard/README.md`) ; déploiement Hugging Face Space ; brouillon du rapport | Claude, relecture binôme | en cours |
-| 11 | **À valider avec la personne du gold** : questions ouvertes **Q1 à Q4** en fin de `journal_decisions.md` (type de scrutin dans `F_VOTE`, mesure « a voté », alignement nul, matrice qui interrompt qui) | binôme | à faire |
+| 11 | **À valider avec la personne du gold** : questions ouvertes **Q1 à Q4** en fin de `journal_decisions.md` (type de scrutin dans `F_VOTE`, mesure « a voté », alignement nul, matrice qui interrompt qui) | binôme | Q1–Q3 tranchées (D34–D36) ; Q4 ouverte |
 
 Principe constant (D28) : **le binôme pose les briques dans Workbench, Claude les configure et vérifie par fichier**, un `.fmw` à la fois, fermé pendant les modifications.
 

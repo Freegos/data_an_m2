@@ -144,6 +144,24 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Statut** : résolu (règle)
 - **Liens** : CLAUDE.md §4.
 
+### DIF-33 — Propagation de l'orateur interrompu sur interruptions consécutives dans FME (`F_INTERRUPTION`)
+- **Date / auteur** : 11/12/2026, Nicolas et assistant (conception `03_gold.fmw`)
+- **Couche** : gold (FME)
+- **Problème** : dans `AttributeManager` avec *Adjacent Feature Attributes*, `feature[-1]` lit les attributs **entrants** de la feature précédente, et non une variable mise à jour au fil du flux. Dès que deux interruptions se suivent (ou qu'une interruption collective possède plusieurs orateurs `rang = 0, 1, 2` selon D32), `feature[-1]` pointe vers l'interruption précédente au lieu de l'orateur `PAROLE` interrompu.
+- **Impact** : mauvais `depute_interrompu_id` pour le 2e interrupteur d'une interruption collective ou lors de répliques successives.
+- **Solution / contournement** : configurer *Number of Prior Features = 10* dans `AM_INTERROMPU` et tester en cascade `feature[-1]` à `feature[-10]` pour retenir le premier prédécesseur de même `uid_compte_rendu` dont `code_grammaire` ne commence pas par `INTERRUPTION` (tri préalable `Sorter` sur `uid_compte_rendu`, `ordre_absolu_seance`, `id_syceron`, `rang`). Si le profilage montrait plus de 10 interruptions consécutives, basculer vers `InlineQuerier`/`SQLExecutor` (justifiable au titre de D26).
+- **Statut** : contourné (à vérifier à l'exécution sur `silver.sqlite`)
+- **Liens** : D26, D32, DIF-09, DIF-15, `fme/guide_fme.md` §3.4.
+
+### DIF-34 — Gestion des cas `MOC` et `PO0` pour `a_vote_comme_groupe` (`F_VOTE`)
+- **Date / auteur** : 11/12/2026, Nicolas et assistant (conception `03_gold.fmw`)
+- **Couche** : gold
+- **Problème** : l'alignement avec la position majoritaire du groupe est faussé dans les motions de censure (`MOC`, où `positionMajoritaire` vaut « pour » pour tous les groupes, DIF-04), impossible sur les scrutins/blocs à `organeRef = 'PO0'` (DIF-26), et non pertinent pour les non-votants/abstentions (D36).
+- **Impact** : risque d'inclure de faux `0` ou `1` au dénominateur du taux de discipline dans le tableau de bord.
+- **Solution / contournement** : aiguillage explicite dans `TF_VOTE_ALIGNEMENT` / `AM_F_VOTE` pour affecter `NULL` (`<null>`) à `a_vote_comme_groupe` dès que `code_type_vote = 'MOC'`, `organe_ref = 'PO0'`, `position_majoritaire` est vide/NULL, ou `position IN ('nonVotants', 'abstentions')`.
+- **Statut** : résolu (spécifié pour `03_gold.fmw`)
+- **Liens** : D36, DIF-04, DIF-26, `fme/guide_fme.md` §3.4.
+
 ## FME et outillage
 
 ### DIF-10 — Volume décompressé au-dessus de 500 Mo
@@ -319,6 +337,24 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Solution / contournement** : **civilité majoritaire**. On compte les interventions par (député, civilité) avec un `Aggregator`, on trie par nombre décroissant (`Sorter`), puis on garde la première ligne de chaque député (`DuplicateFilter`). L'écart est massif dans les 4 cas (au moins 98 %), donc le choix est sûr.
 - **Statut** : contourné
 - **Liens** : D09, §5 de `CLAUDE.md` (défaut « Valeur »), `fme/guide_fme.md` §2.5.
+
+### DIF-35 — Injection du membre inconnu (`id = 0`) dans les dimensions Gold
+- **Date / auteur** : 11/12/2026, Nicolas et assistant (conception `03_gold.fmw`)
+- **Couche** : gold (FME)
+- **Problème** : `Counter` génère des clés de substitution à partir de `1`, alors que le contrat `scripts/sql/ddl_gold.sql` impose une ligne `0` (« inconnu ») dans `D_GROUPE`, `D_DEPUTE` et `D_DATE_HEURE` pour préserver l'intégrité référentielle des faits (orateurs collectifs/anciens députés, dates manquantes). De plus, un `FeatureJoiner` classique rejette ou écarte les clés absentes (`<UNJOINED_LEFT>`).
+- **Impact** : violation des clés étrangères (`PRAGMA foreign_keys = ON`) ou perte des lignes d'orateurs/votants hors référentiel.
+- **Solution / contournement** : un `Creator` dédié par dimension injecte exactement la ligne `id = 0` avant le writer ; côté faits, les `FeatureJoiner` utilisent un *Left Join* et chaque port `<UNJOINED_LEFT>` passe par un `AM_*_INCONNU` qui force explicitement la clé à `0`.
+- **Statut** : résolu (spécifié pour `03_gold.fmw`)
+- **Liens** : DIF-06, `scripts/sql/ddl_gold.sql`, `fme/guide_fme.md` §3.3–3.4.
+
+### DIF-36 — Fuite d'attributs techniques et d'identifiants vers le writer Gold automatique
+- **Date / auteur** : 11/12/2026, Nicolas et assistant (conception `03_gold.fmw`)
+- **Couche** : FME (gold)
+- **Problème** : en définition automatique dans Workbench, un writer SQLite ajoute à la table cible **tous** les attributs exposés en amont (DIF-19). Or en Gold, les jointures (`FeatureJoiner`) accumulent des clés naturelles (`id_acteur`, `uid_compte_rendu`, `scrutin_uid`, `date_seance`, `fme_*`) et `DEPUTE` ne doit surtout pas exposer `nom`, `prenom` ou `id_acteur` dans `D_DEPUTE` (pseudonymisation, `gold.sqlite` étant versionnée et rendue).
+- **Impact** : rupture du schéma `scripts/sql/ddl_gold.sql` et risque d'exposition d'identifiants nominatifs.
+- **Solution / contournement** : (1) restreindre les attributs exposés dès le reader SQLite Silver (ne pas exposer `nom`/`prenom`) ; (2) placer un `AttributeManager` final (`AM_D_*` / `AM_F_*`) avant chaque table du writer pour supprimer explicitement (`REMOVE`) tout attribut technique ou clé naturelle ; (3) vérifier les schémas `SQLITE3_*_DEF` avec `fmw_inspect.py --check` et `sqlite3` après chaque enregistrement Workbench.
+- **Statut** : résolu (règle intégrée à la spec `03_gold.fmw`)
+- **Liens** : DIF-19, DIF-23, skill `fmw`, `scripts/sql/ddl_gold.sql`, `fme/guide_fme.md` §3.
 
 ## Organisation et périmètre
 
