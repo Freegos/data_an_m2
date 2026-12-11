@@ -29,3 +29,6 @@ desktop.ini
 
 # Dossier de travail de l'appli Claude
 Claude outputs/
+
+# JSON extraits localement (ne pas versionner, 9 969 fichiers)
+data/raw/Scrutins.json/

@@ -154,3 +154,80 @@ Copier le modèle à la fin du fichier, avec le numéro suivant, puis ajouter la
 - **Conséquences** : un `.fmw` modifié par l'assistant est rouvert et enregistré dans Workbench (qui régénère la partie 2) avant d'être commité ; on ne touche jamais un `.fmw` ouvert (fichier `.recover`).
 - **Statut** : Clos
 - **Liens** : D26, D27 ; `.claude/skills/fmw/SKILL.md`.
+
+### D29 — Vérification de l'idempotence par un workspace FME générique
+- **Date / auteur** : 11/12/2026, Adrien (avec Claude)
+- **Contexte** : le rechargement complet (Drop and Create) doit être démontré rejouable ; une requête SQL existe (`scripts/sql/recette_idempotence.sql`), mais D26 privilégie FME.
+- **Options envisagées** : (A) requête SQL seule ; (B) workspace FME dédié avec `ChangeDetector` ; (C) tout dans l'orchestrateur.
+- **Décision** : B, rendu **générique** : `fme/90_verification_idempotence.fmw` compare deux bases SQLite quelconques (paramètres publiés), toutes tables lues en un seul feature type fusionné, `ChangeDetector` groupé par table, en ignorant `date_chargement`. Le rapport (table, statut, nombre) est écrit dans `rapport/recette_idempotence.csv`. `00_pipeline.fmw` l'appellera plus tard (couche → copie → couche → comparaison). La requête SQL reste un contrôle rapide.
+- **Justification** : preuve reproductible et visible dans FME ; un seul workspace pour bronze, silver et gold.
+- **Conséquences** : reader SQLite et `ChangeDetector` posés dans Workbench (aucun modèle n'existe pour les créer par fichier, D28).
+- **Statut** : Clos (workspace à construire)
+- **Liens** : D26, D27, D28 ; `explications.md` §6.
+
+### D30 — Base des rejets du bronze : aucune erreur silencieuse
+- **Date / auteur** : 11/12/2026, Adrien (avec Claude)
+- **Contexte** : des blocs JSON disparaissaient sans trace ; les autres rejets arrêtaient la traduction sans être journalisés.
+- **Options envisagées** : (A) laisser les avertissements du log FME ; (B) table de rejets dans `bronze.sqlite` ; (C) base dédiée.
+- **Décision** : C, `data/bronze/bronze_rejets.sqlite`, table `REJET_BRONZE`, alimentée par **tous** les ports de rejet (règle : aucun port `<REJECTED>` ou `<UNFILTERED>` non relié). Deux niveaux : `erreur` (inattendu, doit valoir 0) et `info` (absence attendue, par exemple un bloc de position vide).
+- **Justification** : les rejets restent consultables et comptables après chaque exécution (recette) ; séparer la base évite de mélanger données et diagnostics. La même logique s'appliquera en silver (table `REJET`, D21).
+- **Conséquences** : second writer SQLite dans `01_bronze.fmw` ; recette : `niveau = 'erreur'` doit compter 0 ligne.
+- **Statut** : Clos
+- **Liens** : DIF-22, DIF-23.
+
+### D31 — Tableau de bord : Streamlit sur un Hugging Face Space, agrégats seulement, analyses définies
+- **Date / auteur** : 11/12/2026, Adrien (avec Claude)
+- **Contexte** : le professeur doit pouvoir explorer seul un tableau de bord interprétable ; D24 laissait l'outil ouvert.
+- **Décision** : Streamlit déployé sur un **Hugging Face Space public** (repli : HTML statique) ; on ne publie **que des agrégats** (`dashboard/agregats.sqlite`), pas `gold.sqlite`. Lecture par **indice de représentation** (part des femmes dans l'activité ÷ part des femmes parmi les députés), **distributions** par député et comparaison **à groupe politique égal**, avec **IC à 95 % par bootstrap sur les députés**. Parole : interventions et mots, créneaux matin < 14 h / après-midi 14–21 h / soir ≥ 21 h. Votes : participation centrée sur les scrutins solennels, alignement sur les votes exprimés hors motions de censure. Pages : accueil, parole, interruptions, votes, données et méthode. Détail : `dashboard/specification.md`.
+- **Justification** : un lien suffit au professeur ; les agrégats respectent la pseudonymisation (une ligne par député avec circonscription et groupe est ré-identifiable) ; l'indice et le « à groupe égal » rendent les écarts interprétables.
+- **Conséquences** : pour le gold, type de scrutin comme attribut de `F_VOTE`, alignement nul pour non-votants et MOC, participation calculée au tableau de bord (spécification §7).
+- **Statut** : Clos
+- **Liens** : D22, D24 (outil confirmé), D32.
+
+### D32 — Interruption lancée à plusieurs : une par orateur
+- **Date / auteur** : 11/12/2026, Adrien
+- **Contexte** : 1 040 paragraphes ont 2 ou 3 orateurs, presque tous des interruptions collectives (DIF-12, point ouvert 9).
+- **Décision** : une ligne de `F_INTERRUPTION` **par orateur interrompant**.
+- **Justification** : fidèle à la question « par qui ? » ; ne perd aucun interrompant.
+- **Statut** : Clos
+- **Liens** : DIF-12, `dashboard/specification.md` §4.
+
+### D33 — Blocs de position vides écartés en bronze ; complétude prouvée par rapprochement
+- **Date / auteur** : 11/12/2026, Adrien (« corrige le bronze vu le nombre de rejets, sauf si c'est à traiter en argent ») et Claude
+- **Contexte** : 324 742 blocs de position vides rejetés et tracés, 649 484 avertissements (DIF-25).
+- **Décision** : ce ne sont pas des défauts à traiter en silver mais des absences normales. Filtre `TF_BLOC_VIDE` avant `JF_VOTANT`, sans trace individuelle. La recette prouve la complétude par **rapprochement des votants listés avec les décomptes officiels** de chaque groupe. Un cas « ni objet ni liste » reste tracé au niveau `erreur`.
+- **Justification** : log lisible (une vraie anomalie y est visible) ; une preuve globale exacte vaut mieux que 325 000 lignes de bruit ; reste conforme à « aucune erreur silencieuse » (D30) : toute anomalie inattendue est tracée.
+- **Statut** : Clos
+- **Liens** : D30, DIF-25, `scripts/sql/recette_bronze.sql`.
+
+---
+
+## Questions ouvertes (à trancher, puis à transformer en décisions D..)
+
+### Q1 — Type de scrutin dans `F_VOTE`
+- **Posée le** : 11/12/2026 (spécification du tableau de bord, D31)
+- **À trancher par** : la personne qui fait le gold, avec Adrien
+- **Question** : ajoute-t-on le **type de scrutin** (`SPO` ordinaire, `SPS` solennel, `MOC` motion de censure) comme attribut de `F_VOTE` (dimension dégénérée) ?
+- **Recommandation** : oui. Sans lui, le tableau de bord ne peut ni centrer la participation sur les scrutins solennels ni exclure les motions de censure. C'est un attribut descriptif, pas une nouvelle source ni un nouveau fait.
+- **Liens** : `dashboard/specification.md` §5 et §7.
+
+### Q2 — Mesure « a voté (0/1) » de `F_VOTE`
+- **Posée le** : 11/12/2026
+- **À trancher par** : la personne qui fait le gold, avec Adrien
+- **Question** : les absents ne figurent pas dans la source ; `F_VOTE` au grain des votes listés aurait donc « a voté » toujours égal à 1. Génère-t-on les absents (produit député × scrutin, environ 5,7 millions de lignes) ou calcule-t-on la participation au tableau de bord ?
+- **Recommandation** : garder `F_VOTE` au grain des votes listés et calculer la participation au tableau de bord (votes ÷ députés × scrutins). Limite à citer : les députés arrivés en cours de législature sont comptés sur toute la période. Modifie la mesure prévue par D22 : à acter en décision.
+- **Liens** : D22, `dashboard/specification.md` §7.
+
+### Q3 — « A voté comme son groupe » pour les non-votants et les motions de censure
+- **Posée le** : 11/12/2026
+- **À trancher par** : la personne qui fait le gold
+- **Question** : quelle valeur pour cette mesure quand le député n'a pas exprimé de vote (non-votant) ou quand le scrutin est une motion de censure (`positionMajoritaire` inexploitable, DIF-04) ?
+- **Recommandation** : valeur **nulle** (et non 0), pour que ces lignes sortent du calcul du taux d'alignement.
+- **Liens** : DIF-04, D19, `dashboard/specification.md` §5.
+
+### Q4 — Matrice « qui interrompt qui » (genre × genre)
+- **Posée le** : 11/12/2026
+- **À trancher par** : Adrien
+- **Question** : ajoute-t-on au tableau de bord la matrice genre de l'interrompant × genre de l'interrompu, rapportée à l'attendu au hasard ? Non retenue lors de la spécification (les vues par groupe et par région répondent à « par qui ? »).
+- **Recommandation** : facultatif ; peu coûteux si le gold contient déjà le genre des deux rôles (rôle multiple de `D_DEPUTE`).
+- **Liens** : `dashboard/specification.md` §4.

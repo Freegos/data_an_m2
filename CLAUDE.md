@@ -2,7 +2,7 @@
 
 > Fiche de reprise du projet, pour un membre du binôme ou un assistant (Claude Code…).
 > Sources de vérité : ce fichier, le **journal des décisions** (`journal_decisions.md`, D01 à D25, résumé section 9) et le **journal des difficultés** (`DIFFICULTES.md`).
-> Dernière mise à jour : 11/12/2026 — bronze CSV + XML construit et vérifié ; feuille de route en section 11.
+> Dernière mise à jour : 11/12/2026 — bronze complet (CSV, XML, JSON) construit ; feuille de route en section 11 ; `explications.md`.
 
 ---
 
@@ -124,12 +124,12 @@ La fiche demande au moins 15 types de défauts, sur au moins 2 sources, dans 4 c
 | *Format* | *Espace insécable (U+00A0) dans 942 noms d'orateurs (« M. X »)* | *XML* | *Remplacée par une espace avant l'extraction de la civilité (DIF-13)* |
 | *Référence* | *`id_acteur="PA0"` fictif dans 603 paragraphes* | *XML* | *Traité comme vide, repli sur `orateur/id` (DIF-14)* |
 | *Doublon* | *`ordre_absolu_seance` non unique (14 paires)* | *XML* | *Tri sur `ordre_absolu_seance` puis `id_syceron` (DIF-15)* |
-| *Référence* | *`orateur/id` à `0` (2 393, orateurs collectifs) ou négatif (318, personnes extérieures)* | *XML* | *`0` traité comme vide ; négatifs en membre inconnu (DIF-23)* |
-| *Référence* | *`organeRef="PO0"` fictif dans 14 scrutins (146 blocs, 1 916 votants)* | *JSON* | *Blocs écartés, « a voté comme son groupe » non calculé pour ces votants (DIF-20)* |
+| *Référence* | *`orateur/id` à `0` (2 393, orateurs collectifs) ou négatif (318, personnes extérieures)* | *XML* | *`0` traité comme vide ; négatifs en membre inconnu (DIF-29)* |
 | *Valeur* | *Plusieurs orateurs dans 1 040 paragraphes* | *XML* | *Tous gardés en bronze (`B_ORATEUR`) ; règle silver à trancher (DIF-12)* |
 | *Référence* | *Groupe identifié par libellé (CSV) et par `PO…` (JSON), plusieurs `PO` pour un même groupe* | *CSV, JSON* | *Constaté ; contourné par D19* |
 | *Format* | *Entités XML (`&amp;`) dans 1 173 textes* | *XML* | *Décodées en silver (DIF-18)* |
 | *Valeur* | *4 `<orateur>` (présidents) hors de tout paragraphe* | *XML* | *Écartés en silver (DIF-18)* |
+| *Référence* | *`organeRef` fictif `PO0` pour tous les groupes de 12 scrutins (146 blocs `PO0` dans 14 scrutins, 1 916 votants)* | *JSON* | *Alignement NULL, jointure sur blocs uniques (DIF-26)* |
 | *Valeur* | *Intitulés de points incohérents (casse, « (suite) »)* | *XML* | *Constaté ; hors périmètre (pas de TYPE_DEBAT)* |
 
 *En italique : les défauts découverts le 10/12/2026 par le prototype bronze et le bronze FME (en réserve, ou traités en plus si c'est bon marché), puis les 2 défauts constatés hors périmètre.*
@@ -164,7 +164,7 @@ La fiche demande au moins 15 types de défauts, sur au moins 2 sources, dans 4 c
 - Les réponses aux trois questions métier.
 - **Bonus** : interruptions par région des protagonistes, par député, avec les précautions de la section 4.
 - **Aucune donnée personnelle identifiante** : uniquement des agrégats.
-- Outil proposé : **Streamlit** (une seule app Python, `dashboard/app.py`, qui lit `data/gold/gold.sqlite`). À confirmer.
+- **Outil (D31)** : Streamlit sur un **Hugging Face Space public**, alimenté par des **agrégats** (`dashboard/agregats.sqlite`) calculés depuis `gold.sqlite`. Analyses, formules, pages et conséquences pour le gold : **`dashboard/specification.md`**.
 
 ## 8. Arborescence
 
@@ -176,17 +176,18 @@ data_an_m2/
 ├── .claude/skills/fmw/  ← skill Claude Code : inspecter, modifier, exécuter les .fmw (D28)
 ├── DIFFICULTES.md       ← journal des difficultés, à remplir au fil de l'eau (voir ci-dessous)
 ├── journal_decisions.md ← journal complet des décisions (D01, D02…), résumé en section 9
+├── explications.md      ← objectif, entrées et sorties de chaque couche, stratégie de rechargement
 ├── administratif/       ← lettre au prof, échanges
 ├── data/
 │   ├── raw/             ← sources d'origine (zip + csv), ne jamais modifier
-│   ├── bronze/          ← bronze.sqlite  (non versionné, régénérable)
+│   ├── bronze/          ← bronze.sqlite + bronze_rejets.sqlite (REJET_BRONZE, D30)  (non versionnés, régénérables)
 │   ├── silver/          ← silver.sqlite  (non versionné, régénérable)
 │   └── gold/            ← gold.sqlite    (VERSIONNÉ : lu par le tableau de bord, rendu au prof)
 ├── scripts/
 │   ├── sql/             ← ddl_source.sql, ddl_gold.sql, recette.sql, profilage.sql (SQL réduit au strict nécessaire, D26)
 │   └── python/          ← bronze.py : prototype du bronze (contrat bronze), outil de préparation hors chaîne livrée
-├── fme/                 ← 00_pipeline, 01_bronze, 02_silver, 03_gold (.fmw, D27) + guide_fme.md (pas à pas)
-├── dashboard/           ← app.py (Streamlit) et captures/
+├── fme/                 ← 00_pipeline, 01_bronze, 02_silver, 03_gold, 90_verification_idempotence (.fmw, D27, D29) + guide_fme.md
+├── dashboard/           ← specification.md (analyses, D31), app.py (Streamlit), agregats.sqlite, captures/
 └── rapport/             ← rapport (8 à 10 pages visées, 15 max)
 ```
 
@@ -224,26 +225,31 @@ Conventions : tables en MAJUSCULES (`D_DEPUTE`, `F_VOTE`, `REJET`) ; colonnes en
 | D21 | Base relationnelle : 6 tables, 6 clés étrangères | Clos |
 | D22 | 2 mesures additives par fait ; pas de durée ni de mesure non additive stockée | Clos |
 | D23 | Un seul workspace FME, silver et gold en SQL via SQLExecutor | **Remplacée par D26 et D27** |
-| D24 | Tableau de bord : 6 visuels, filtres genre et région | Outil à confirmer |
+| D24 | Tableau de bord : 6 visuels, filtres genre et région | Précisée par D31 |
 | D25 | Arborescence : `data/{raw,bronze,silver,gold}`, `scripts/{sql,python}`, `fme/`, `dashboard/`, `rapport/` ; seule `gold.sqlite` versionnée ; `DIFFICULTES.md` et `journal_decisions.md` à la racine | Clos |
 | **D26** | **Le plus de FME possible** : transformations en transformers ; SQL limité aux DDL, à la recette, au profilage (et aux cas impraticables justifiés) ; Python limité au prototype bronze | Clos |
 | D27 | Un workspace par couche (`01_bronze`, `02_silver`, `03_gold`) + lanceur `00_pipeline` (WorkspaceRunner) | Clos |
 | D28 | Skill `fmw` : l'assistant modifie et exécute les `.fmw` par fichier ; readers, writers et nouveaux types de transformers posés dans Workbench | Clos |
+| D29 | Idempotence vérifiée par `fme/90_verification_idempotence.fmw` (générique, `ChangeDetector`), appelé plus tard par `00_pipeline` | Clos |
+| D30 | Base des rejets `data/bronze/bronze_rejets.sqlite` (`REJET_BRONZE`) : tous les ports de rejet reliés, aucune erreur silencieuse | Clos |
+| D31 | Tableau de bord : Streamlit sur Hugging Face Space public, **agrégats seulement** ; indice de représentation, distributions, à groupe égal, IC bootstrap (`dashboard/specification.md`) | Clos |
+| D32 | Interruption à plusieurs : une ligne par orateur interrompant | Clos |
+| D33 | Blocs de position vides écartés en bronze (`TF_BLOC_VIDE`) ; complétude prouvée par rapprochement avec les décomptes officiels | Clos |
 
-Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du dépôt (contexte, options, justification, conséquences de chaque décision). Toute nouvelle décision s'y ajoute (D29, D30…) **et** sa ligne de résumé ici. D06 et D10 à D15 sont à compléter.
+Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du dépôt (contexte, options, justification, conséquences de chaque décision). Toute nouvelle décision s'y ajoute (D34, D35…) **et** sa ligne de résumé ici. Les **questions ouvertes** (Q1, Q2…) sont en fin de journal ; une fois tranchées, elles deviennent des décisions. D06 et D10 à D15 sont à compléter.
 
 ## 10. Points ouverts
 
 1. ~~**Lecture dans les zip** (D07)~~ : validée le 10/12/2026 (DIF-10).
-2. **Outil du tableau de bord** : Streamlit proposé, à confirmer.
+2. ~~**Outil du tableau de bord**~~ : Streamlit sur Hugging Face Space (D31).
 3. **Licence FME** : vérifier que les deux membres du binôme y ont accès.
 4. **Date de rendu** et date du jalon J2 : à confirmer.
 5. **Lettre au prof** : elle évoquait l'âge et la profession comme ventilations. Ce ne sont ni des sources ni des faits : une phrase dans le rapport suffit (option prudente : une ligne au prof).
 6. `data/raw/sources.txt` est incomplet : ajouter les liens des débats et des votes, et la licence.
 7. **Journal des décisions** : D06 et D10 à D15 ne sont documentées nulle part dans le dépôt ; les retrouver (échanges du binôme) et compléter `journal_decisions.md`. Les entrées D01 à D24 ont été reconstituées le 10/12/2026 à partir de ce fichier : à relire par le binôme.
 8. **Chemins relatifs dans FME** : le dossier est sous OneDrive, avec des chemins absolus différents chez Adrien et Thibault.
-9. **Interruptions à plusieurs** (DIF-12) : en silver, compter une interruption par orateur, ou une seule par paragraphe ?
-10. **Taille de bronze.sqlite** (DIF-16) : 526 Mo. La limite de 500 Mo vise-t-elle aussi les bases produites ? À vérifier dans la fiche.
+9. ~~**Interruptions à plusieurs**~~ : une par orateur (D32).
+10. ~~**Taille de bronze.sqlite**~~ (DIF-16) : 445 Mo pour le bronze FME complet, sous les 500 Mo.
 11. ~~**Texte mêlé de balises dans FME**~~ : résolu le 10/12/2026, texte extrait de `xml_fragment` (DIF-18).
 12. ~~**Lisibilité de `01_bronze.fmw`**~~ (DIF-19) : résolu le 11/12/2026.
 
@@ -259,16 +265,21 @@ Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du 
 |---|---|---|---|
 | 1 | Bronze CSV + XML (5 tables), vérifié par `fme.exe` | Adrien + Claude | ✅ fait (commit `b657780`) |
 | 2 | Bronze lisible : schémas XML réduits, colonnes du writer verrouillées (DIF-19) | Claude (par fichier) | ✅ fait (11/12) |
-| 3 | Bronze JSON : poser un reader JSON (sur **un** fichier) et **un** `JSONFragmenter` | Adrien, 1 min dans Workbench | à faire |
-| 4 | Bronze JSON : 3 tables (`B_SCRUTIN`, `B_SCRUTIN_GROUPE`, `B_VOTANT`), vérification complète | Claude (par fichier) | à faire |
-| 5 | DDL (`ddl_source.sql`, `ddl_gold.sql`), profilage, recette | Claude | à faire (en parallèle) |
-| 6 | `02_silver.fmw` : poser reader SQLite bronze, writer SQLite silver, un exemplaire de chaque transformer (liste dans le guide §2) | binôme dans Workbench | à faire |
-| 7 | `02_silver.fmw` : règles de qualité (§5), table `REJET`, 6 tables, vérification | Claude (par fichier) | à faire |
-| 8 | `03_gold.fmw` : même principe (dimensions, faits, membre inconnu, règle « interrompu ») | binôme + Claude | à faire |
+| 3 | Bronze JSON : poser un reader JSON et **un** `JSONFragmenter` | Adrien, dans Workbench | ✅ fait (11/12) |
+| 4 | Bronze JSON : 3 tables (`B_SCRUTIN`, `B_SCRUTIN_GROUPE`, `B_VOTANT`), `TF_FORMAT_VOTANT` ; bookmarks par fichier | Claude (par fichier) | ✅ construit et testé sur 11 scrutins (DIF-20) ; **exécution complète à faire par Adrien** |
+| 4 bis | **Bronze validé** : exécution complète (Adrien, 11/12, 17 min) ; recette 14/14 (`scripts/sql/recette_bronze.sql`) ; puis filtre des blocs vides (D33) | Adrien + Claude | ✅ ; **relancer une fois** pour profiter de D33 (plus rapide, 0 avertissement) |
+| 5 | **Contrat silver ↔ gold** : `ddl_gold.sql` ✅ (provisoire sur Q1 à Q3) ; `ddl_source.sql` (6 tables + `REJET`) et liste des transformers à poser (guide §2 et §3) | Claude | `ddl_source.sql` à faire |
+| 6 | `02_silver.fmw` (**personne S**) : poser reader SQLite bronze, writer SQLite silver, un exemplaire de `AttributeManager`, `DateTimeConverter`, `StringReplacer`, `TestFilter`, `FeatureJoiner`, `Sorter`, `Aggregator` ; Claude configure les règles §5 | personne S + Claude | ordre de livraison : `GROUPE`, `DEPUTE` → `SEANCE`, `SCRUTIN` → `VOTE` → `INTERVENTION` (la plus complexe) |
+| 7 | `03_gold.fmw` (**personne G**) : poser reader SQLite silver, writer SQLite gold, un exemplaire de `AttributeManager`, `FeatureJoiner`, `Sorter`, `Counter`, `DuplicateFilter`, `DateTimeConverter`, `Creator` (membre inconnu) ; Claude configure | personne G + Claude | démarre dès que `GROUPE`, `DEPUTE`, `SEANCE` existent en silver : dimensions d'abord, faits ensuite |
+| 8 | Recette (`recette.sql`, idempotence par couche) et profilage | Claude | au fil de l'eau |
+| 8 bis | `90_verification_idempotence.fmw` : poser 2 readers SQLite (*Single Merged Feature Type*), `ChangeDetector`, `Aggregator`, writer CSV (guide §5) | Adrien dans Workbench, puis Claude | à faire |
 | 9 | `00_pipeline.fmw` (3 `WorkspaceRunner`) | binôme | à faire |
-| 10 | Tableau de bord (`dashboard/`) et brouillon du rapport (`rapport/`) | Claude, relecture binôme | à faire |
+| 10 | Tableau de bord : spécification ✅ ; `maquette_gold.py` (gold provisoire depuis le bronze, hors chaîne) ✅ ; `build_agregats.py` (agrégats + IC bootstrap) ✅ ; `app.py` à faire ; brouillon du rapport | Claude, relecture binôme | en cours |
+| 11 | **À valider avec la personne du gold** : questions ouvertes **Q1 à Q4** en fin de `journal_decisions.md` (type de scrutin dans `F_VOTE`, mesure « a voté », alignement nul, matrice qui interrompt qui) | binôme | à faire |
 
 Principe constant (D28) : **le binôme pose les briques dans Workbench, Claude les configure et vérifie par fichier**, un `.fmw` à la fois, fermé pendant les modifications.
+
+**Travail en parallèle silver / gold** : chacun ne touche **que son** `.fmw` (S : `02_silver`, G : `03_gold`) ; `git pull` avant de l'ouvrir, commit et push juste après l'avoir fermé. Le contrat commun est `scripts/sql/ddl_source.sql` : on ne le modifie pas sans prévenir l'autre. G travaille sur le `silver.sqlite` partiel produit par S (régénérable à tout moment).
 
 ### Consignes pour un assistant
 - Répondre et documenter **en français**.

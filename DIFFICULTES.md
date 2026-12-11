@@ -94,7 +94,7 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Problème** : 1 040 paragraphes ont 2 ou 3 `<orateur>` (960 sont des interruptions : « M. X et M. Y » interrompent ensemble). Dans 682 d'entre eux, `id_acteur` est vide ; dans d'autres, il vaut `PA0`.
 - **Impact** : ne garder que le premier orateur ferait perdre des interrupteurs, donc biaiserait la question 2.
 - **Solution / contournement** : le bronze garde **tous** les orateurs dans une table à part, `B_ORATEUR` (une ligne par orateur, avec son rang), ce qui correspond à un `ListExploder` dans FME. **À trancher en silver** : compter une interruption par orateur, ou une seule par paragraphe.
-- **Statut** : ouvert (règle silver à décider)
+- **Statut** : résolu (D32 : une par orateur)
 - **Liens** : contrat bronze (`scripts/python/bronze.py`), `fme/guide_fme.md` §1.3.
 
 ### DIF-13 — Espace insécable dans la civilité
@@ -123,15 +123,6 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Solution / contournement** : trier sur `ordre_absolu_seance` **puis** `id_syceron`.
 - **Statut** : contourné (règle de tri)
 - **Liens** : DIF-09.
-
-### DIF-20 — Groupe fictif `PO0` dans 14 scrutins
-- **Date / auteur** : 11/12/2026, Claude (préparation du silver)
-- **Couche** : source → silver
-- **Problème** : dans 14 scrutins (12 le 02/12/2024, un le 07/04/2025, un le 16/04/2026), **tous** les blocs `ventilationVotes…groupe[]` ont `organeRef` = `PO0`, un bouche-trou comme `PA0` (DIF-14). Cela fait 146 blocs et 1 916 votants : la clé (scrutin, groupe) n'est plus unique.
-- **Impact** : la jointure votant → bloc de groupe, nécessaire pour « a voté comme son groupe » (D19), multiplierait les votes de ces scrutins par 10 à 12.
-- **Solution / contournement** : en silver, les blocs `PO0` sont écartés et leurs votants gardés sans `position_majoritaire` : `vote_comme_groupe` vide, trace dans `REJET` (`GROUPE_PO0`). On aurait pu retrouver le bloc par sa position dans le tableau JSON, mais cela demandait un index de bloc en bronze pour 0,13 % des votes : non retenu (règle d'or, D17).
-- **Statut** : contourné (limite assumée)
-- **Liens** : D19, DIF-04, DIF-14, `fme/guide_fme.md` §2.7.
 
 ## Modélisation
 
@@ -170,7 +161,8 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Problème** : `bronze.sqlite` produite par le prototype pèse **526 Mo**, surtout à cause du texte intégral des 363 589 paragraphes et des 1,47 million de votants.
 - **Impact** : si la limite de 500 Mo vise aussi les bases produites, le bronze la dépasse.
 - **Solution / contournement** : à décider selon la fiche (la limite porte-t-elle sur les sources ou sur les bases ?). Pistes : ne pas garder en bronze les paragraphes sans orateur, ou garder le texte seulement pour les paragraphes utiles.
-- **Statut** : ouvert
+- **Résultat (11/12/2026)** : bronze complet FME = 445 Mo (texte intégral) + 44 Mo de rejets, puis moins de 1 Mo après DIF-25 : sous les 500 Mo.
+- **Statut** : résolu
 - **Liens** : D07, DIF-10.
 
 ### DIF-17 — Petits pièges de saisie dans Workbench
@@ -202,7 +194,73 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Statut** : résolu
 - **Liens** : DIF-18, D28, `fme/guide_fme.md` §1.3.
 
-### DIF-21 — Le DDL collé dans le writer SQLite ne s'exécute pas
+### DIF-20 — JSON : `[*]` sur un objet fabrique de faux votants ; blocs vides rejetés
+- **Date / auteur** : 11/12/2026, Claude (branche JSON de `01_bronze.fmw`)
+- **Couche** : FME (bronze)
+- **Problème** : (1) dans un `JSONFragmenter`, la requête `["votant"][*]` appliquée à un `votant` **objet** (41 880 cas) parcourt ses **champs** et produit 5 fausses features (`acteurRef`, `mandatRef`…) au lieu d'un votant ; (2) les blocs de position vides (`"contres": null`) sont **rejetés**, et un port `<REJECTED>` non relié arrête la traduction ; (3) en lecture *All Levels*, le lecteur JSON expose environ 90 attributs de listes imbriquées, illisibles.
+- **Impact** : votants faux ou manquants (question 3), traduction interrompue, canevas illisible.
+- **Solution / contournement** : lecteur en *One Level* (un seul attribut JSON `scrutin`), découpage en cascade groupe → position → votant par `JSONFragmenter`, puis aiguillage `TF_FORMAT_VOTANT` sur `json_type` (objet ou liste), qui est la **règle visible** du défaut ; le port `<REJECTED>` de `JF_VOTANT` est relié au `TestFilter`, et les blocs vides partent vers `<UNFILTERED>`. Mis au point sur des fichiers de mapping de test, qui ont eux-mêmes posé deux pièges : l'ordre des factories, et le fait qu'une feature n'est consommée qu'une fois, d'où les « Splitter ». Vérifié sur 11 scrutins : 0 écart avec le prototype.
+- **Statut** : résolu (exécution complète à faire par Adrien)
+- **Liens** : défaut « votant objet » (CLAUDE.md §5), DIF-02, `fme/guide_fme.md` §1.2.
+
+### DIF-21 — JSON extraits dans `data/raw/`
+- **Date / auteur** : 11/12/2026, Adrien (extraction) et Claude (constat)
+- **Couche** : organisation
+- **Problème** : `Scrutins.json.zip` a été extrait dans `data/raw/Scrutins.json/` (9 969 fichiers, environ 200 Mo). Or `data/raw/` ne doit jamais être modifié, et le dossier n'était pas ignoré par git (risque de commit massif). Le reader JSON pointait alors vers **un seul** fichier extrait, avec un chemin absolu.
+- **Impact** : risque de pousser 200 Mo sur GitHub ; contradiction avec D07 (lecture dans le zip, validée pour le JSON le 10/12).
+- **Solution / contournement** : dossier ajouté au `.gitignore` (fichiers non touchés) ; reader JSON remis sur le zip, avec un chemin relatif. L'extraction n'est pas nécessaire (seul le XML posait problème, à cause du nom en `.xml.zip`, DIF-10). Le dossier extrait peut être supprimé.
+- **Statut** : contourné (suppression du dossier laissée à Adrien)
+- **Liens** : D07, DIF-10.
+
+### DIF-22 — Rejets non journalisés et perte silencieuse
+- **Date / auteur** : 11/12/2026, Adrien (exigence « aucune erreur silencieuse ») et Claude
+- **Couche** : FME (bronze)
+- **Problème** : dans `01_bronze.fmw`, (1) les blocs de position vides du JSON partaient vers le port `<UNFILTERED>` non relié du `TestFilter` et **disparaissaient sans trace** (hors avertissements du log) ; (2) les autres rejets des `JSONFragmenter` **arrêtaient** la traduction sans être enregistrés.
+- **Impact** : impossible de prouver qu'aucune donnée n'est perdue ; un rejet inattendu bloquerait tout le chargement.
+- **Solution / contournement** : base dédiée **`data/bronze/bronze_rejets.sqlite`** (second writer), table `REJET_BRONZE` (`etape`, `niveau`, `motif`, `json_type`, `scrutin_uid`, `organe_ref`, `position`, `source_fichier`, `date_chargement`). **Tous** les ports de rejet y sont reliés : `AM_REJET_JSON` (rejets des `JSONFragmenter`, niveau `erreur`) et `AM_REJET_VIDE` (`<UNFILTERED>` du `TestFilter`, niveau `info`). Règle : **aucun port `<REJECTED>` ni `<UNFILTERED>` non relié** dans les workspaces. Sur 11 scrutins : 367 blocs vides tracés, 0 erreur.
+- **Statut** : résolu
+- **Liens** : D30, DIF-20, `fme/guide_fme.md` §1.4.
+
+### DIF-23 — Un enregistrement dans Workbench a cassé la branche JSON (et c'est la base des rejets qui l'a révélé)
+- **Date / auteur** : 11/12/2026, Claude (constat après l'enregistrement de 13:59)
+- **Couche** : FME (bronze)
+- **Problème** : à l'enregistrement, Workbench (1) a recopié en clair les requêtes JSON que j'avais stockées non encodées en partie 1, donnant `EXPLODE_QUERY { "json["ventilationVotes"]…" }`, une chaîne coupée au premier guillemet : **`JF_GROUPE` rejetait 100 % des scrutins** (`NO_RESULT`), donc ni groupe ni votant ; (2) a retiré de `B_SCRUTIN` les colonnes `uid`, `numero` et `titre` (laissées en NO_OP sur des attributs que Workbench ne connaît pas, car produits dynamiquement par le `JSONFragmenter`) ; (3) a ajouté `fme_rejection_code` à `B_VOTANT`.
+- **Impact** : bronze JSON vide ou incomplet, sans erreur visible (les rejets arrêtaient seulement la branche…). **Détecté au premier test de la base des rejets** : 11 lignes `erreur NO_RESULT`.
+- **Solution / contournement** : requêtes **encodées FME** en partie 1 (`json<openbracket><quote>…`), comme le fait Workbench lui-même ; dans les `AM_…` du JSON, chaque colonne est **créée explicitement** (`SET_TO @Value(champ)`), si bien que les champs aplatis ne sont jamais exposés (ce qui répond aussi à « limiter les champs inutiles ») ; `REMOVE fme_rejection_code`. Revérifié : 0 écart avec le prototype.
+- **Statut** : résolu ; **règle** : après chaque enregistrement Workbench, `fmw_inspect --check`, contrôle des `SQLITE3_*_DEF` et test sur un échantillon.
+- **Liens** : DIF-19, DIF-22, skill `fmw` (pièges connus).
+
+### DIF-24 — Points rouges « Specified attribute does not exist » sur les AM du JSON
+- **Date / auteur** : 11/12/2026, Adrien (constat dans Workbench) et Claude
+- **Couche** : FME (bronze)
+- **Problème** : `AM_SCRUTIN`, `AM_GROUPE`, `AM_VOTANT_OBJET`, `AM_VOTANT_LISTE`, `AM_REJET_JSON` et `AM_REJET_VIDE` affichent un indicateur d'erreur : chaque `@Value(uid)`, `@Value(organeRef)`… vise un attribut que Workbench **ne connaît pas**, car il est produit dynamiquement par l'aplatissement du `JSONFragmenter` et non déclaré. À l'exécution, tout fonctionnait (0 écart avec le prototype) : erreur **de conception** dans Workbench, pas de données.
+- **Impact** : workspace présenté avec des erreurs apparentes ; impossible de distinguer une vraie erreur d'un faux positif.
+- **Solution / contournement** : déclarer les champs produits dans le paramètre **`NEW_ATTRIBUTES`** (« Attributes to Expose ») de chaque `JSONFragmenter`, au format du corrigé du cours (`nom type nom type…`). Conséquence prévue : ces champs étant désormais connus, ils traverseraient les `AM_…` jusqu'au writer automatique (DIF-19). Chaque `AM_…` les **supprime donc explicitement** (`REMOVE`) après les avoir copiés vers les colonnes du contrat. Testé : 0 écart, colonnes inchangées, rejets inchangés. **Second essai nécessaire** : à la réouverture, Workbench n'avait pas recalculé l'exposition à partir de `NEW_ATTRIBUTES` (transformer marqué `PARMS_EDITED="false"`), et les points rouges restaient (message « Incomplete Transformers » à l'exécution). Les champs ont donc aussi été inscrits dans la liste des attributs exposés du transformer (`XFORM_ATTR`, comme dans le corrigé du cours), avec `PARMS_EDITED="true"`.
+- **Statut** : résolu (à confirmer à la réouverture dans Workbench)
+- **Liens** : DIF-19, DIF-23, skill `fmw`.
+
+### DIF-25 — 325 000 « rejets » et 650 000 avertissements qui n'étaient pas des erreurs
+- **Date / auteur** : 11/12/2026, Adrien (exécution complète : 17 min 30 s, 649 484 avertissements, 324 742 lignes dans `REJET_BRONZE`) et Claude
+- **Couche** : FME (bronze)
+- **Problème** : chaque bloc de position vide du JSON (`"contres": null` quand personne n'a voté contre dans le groupe) était lu par `JF_VOTANT`, qui émettait 2 avertissements et un rejet, ensuite tracé en `info`. 324 742 blocs. Le log devenait illisible (un vrai avertissement y serait noyé) et la base des rejets était encombrée.
+- **Impact** : bruit massif ; risque de manquer une vraie anomalie ; exécution plus lente.
+- **Analyse** : ces blocs ne sont **pas des défauts de données à traiter en silver**, mais une absence normale (aucun vote dans cette position). Ils relèvent donc du bronze.
+- **Solution / contournement** : filtre `TF_BLOC_VIDE` (`json_type = object`) **avant** `JF_VOTANT` ; les blocs vides sont écartés sans être lus. La complétude est prouvée autrement, par **rapprochement** : pour chaque position, le nombre de votants listés égale la somme des décomptes officiels des groupes (632 714 pour, 719 743 contre, 88 311 abstentions, 25 654 non-votants : égalité exacte). `AM_REJET_VIDE` (ni objet ni liste) passe au niveau `erreur`, puisque le cas ne doit plus se produire ; « Always Create Tables » sur le writer des rejets, pour qu'une table vide (0 rejet) remplace l'ancienne au lieu de la laisser en place. Testé : 0 avertissement, 0 rejet, votants identiques.
+- **Statut** : résolu
+- **Liens** : D33, DIF-22, `scripts/sql/recette_bronze.sql`.
+
+### DIF-26 — Identifiant de groupe fictif `PO0` dans 12 scrutins
+- **Date / auteur** : 11/12/2026, Claude (maquette du gold : `F_VOTE` avait 20 000 lignes de trop)
+- **Couche** : source → silver/gold
+- **Problème** : dans 12 scrutins, les 12 blocs de groupe ont tous `organeRef = "PO0"` au lieu du vrai identifiant `PO…`. Les votants de ces scrutins ne peuvent pas être rattachés à leur bloc, ni comparés à la position majoritaire de leur groupe. Une jointure naïve sur (scrutin, organe) multiplie les lignes par 12.
+- **Impact** : doublons dans `F_VOTE` ; « a voté comme son groupe » faux pour ces scrutins.
+- **Solution / contournement** : en silver/gold, ne joindre que les blocs uniques par (scrutin, organe) ; « a voté comme son groupe » = NULL pour ces 12 scrutins (participation conservée). Exclus aussi du rapprochement de la recette bronze.
+- **Mesure précise (Thibault et Claude, préparation du silver)** : 146 blocs `PO0` dans 14 scrutins : les 12 blocs de 12 scrutins (dont 11 le 02/12/2024), plus un bloc isolé dans 2 autres scrutins (07/04/2025 et 16/04/2026) ; 1 916 votants concernés.
+- **Traitement silver** : blocs `PO0` écartés de la jointure votant → bloc ; leurs votants gardés avec `vote_comme_groupe` vide et une trace dans `REJET` (`GROUPE_PO0`), voir `fme/guide_fme.md` §2.7.
+- **Statut** : contourné (règle silver décrite)
+- **Liens** : défaut §5, DIF-04, `dashboard/maquette_gold.py`.
+
+### DIF-27 — Le DDL collé dans le writer SQLite ne s'exécute pas
 - **Date / auteur** : 11/12/2026, Thibault et Claude (`02_silver.fmw`)
 - **Couche** : FME (silver)
 - **Problème** : le DDL (`ddl_source.sql`) collé dans *SQL To Run Before Write* échouait : (1) sans délimiteur, FME envoie tout le script comme **une seule instruction** (« No query delimiter specified ») ; (2) avec le délimiteur, le `--` du commentaire de tête perdait un caractère (`- ====…`, « near "-": syntax error »). Les tables n'étaient pas créées, et l'écriture de `GROUPE` en *Use Existing* échouait (« no such table: GROUPE »).
@@ -211,7 +269,7 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Statut** : résolu
 - **Liens** : D21, D26, `fme/guide_fme.md` §2.0.
 
-### DIF-22 — Construire la branche INTERVENTION par fichier : cinq pièges FME
+### DIF-28 — Construire la branche INTERVENTION par fichier : cinq pièges FME
 - **Date / auteur** : 11/12/2026, Thibault et Claude (`02_silver.fmw`)
 - **Couche** : FME (silver)
 - **Problème** : la branche INTERVENTION (fusion des interventions coupées par lecture de la feature précédente) a échoué silencieusement de cinq façons, mises au jour par `fme.exe` sur une mini base bronze de deux séances :
@@ -223,9 +281,9 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Impact** : aucune intervention écrite, ou une seule ; tables DEPUTE et SEANCE vides.
 - **Solution / contournement** : copies « sûres » `#@Value(x)` (jamais nulles) et choix « précédent ou propre » par expression régulière au lieu de `@Evaluate` ; `@Evaluate((…))` ; duplication explicite des ports à deux destinations ; définitions rangées dans l'ordre du flux ; référence écrite comme Workbench (`@EvaluateExpression(…)`). Le `TestFilter` est abandonné : parole et interruptions restent dans le même flux, les interruptions étant « transparentes » pour la mémoire de la fusion. Formats des paramètres lus dans les définitions officielles des transformers (`C:\Program Files\FME\transformers.db`). Résultat vérifié : 319 285 interventions, 9 563 recollées, 0 clé étrangère violée.
 - **Statut** : résolu (Workbench doit réenregistrer le fichier, ce qui régénère proprement la partie exécutable)
-- **Liens** : D26, D28, DIF-05, DIF-12, `fme/guide_fme.md` §2.4.
+- **Liens** : D26, D28, D32, DIF-05, DIF-12, `fme/guide_fme.md` §2.4.
 
-### DIF-23 — `orateur/id` vaut `0` ou un nombre négatif
+### DIF-29 — `orateur/id` vaut `0` ou un nombre négatif
 - **Date / auteur** : 11/12/2026, Claude (préparation du silver)
 - **Couche** : source → silver
 - **Problème** : `orateur/id` vaut `0` dans 2 393 cas (orateurs collectifs : « Un député du groupe RN », « Plusieurs députés… ») et est négatif dans 318 cas (personnes extérieures : `-125869` pour François Bayrou, personnes auditionnées).

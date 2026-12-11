@@ -45,32 +45,26 @@ Ordre conseillé, du plus simple au plus long : **CSV → JSON → XML**.
 
 ### 1.2 Scrutins (JSON) → `B_SCRUTIN`, `B_SCRUTIN_GROUPE`, `B_VOTANT`
 
-1. Reader **JSON**, dataset tapé à la main : `$(FME_MF_DIR)..\data\raw\Scrutins.json.zip\json\*.json` (9 969 fichiers, lus directement dans le zip : D07 validé).
-   - Requête de fragmentation (*JSON Query*) : `json["scrutin"]`. On obtient une feature par scrutin.
-2. **Branche scrutin** : `AttributeManager` → `B_SCRUTIN` (attendu : **9 969**).
+Construit par fichier le 11/12/2026 (skill `fmw`), vérifié par `fme.exe` sur 11 scrutins : identique au prototype (132 groupes, 2 003 votants dont 40 `votant` objet, 0 écart).
 
-| Chemin JSON (sous `scrutin`) | Colonne |
-|---|---|
-| uid | `uid` |
-| numero | `numero` |
-| seanceRef | `seance_ref` |
-| sessionRef | `session_ref` |
-| dateScrutin | `date_scrutin` |
-| typeVote.codeTypeVote | `code_type_vote` |
-| typeVote.libelleTypeVote | `libelle_type_vote` |
-| sort.code | `sort_code` |
-| titre | `titre` |
-| syntheseVote.nombreVotants | `nombre_votants` |
-| syntheseVote.suffragesExprimes | `suffrages_exprimes` |
-| syntheseVote.decompte.pour / contre / abstentions / nonVotants | `decompte_pour` / `decompte_contre` / `decompte_abstentions` / `decompte_non_votants` |
+**Lecteur JSON** : dataset `$(FME_MF_DIR)..\data\raw\Scrutins.json.zip\json\*.json` (lecture dans le zip, D07). **Flatten Mode = One Level** : le lecteur n'expose qu'un attribut `scrutin` (texte JSON) et `fme_basename` (= uid du scrutin). Les `JSONFragmenter` font tout le découpage, avec **JSON Attribute = `scrutin`** et *Flatten Query Result into Attributes* = Yes. Chaque fragment est replacé dans `scrutin`, ce qui permet de le refragmenter à l'étape suivante.
 
-3. **Branche groupes** : `JSONFragmenter` (requête `json["scrutin"]["ventilationVotes"]["organe"]["groupes"]["groupe"][*]`, aplatissement activé), en gardant `uid` comme `scrutin_uid` → `B_SCRUTIN_GROUPE` (attendu : **119 628**).
-   - Colonnes : `scrutin_uid`, `organe_ref`, `nombre_membres_groupe`, `position_majoritaire` (`vote.positionMajoritaire`), `decompte_pour` / `decompte_contre` / `decompte_abstentions` / `decompte_non_votants` (sous `vote.decompteVoix`).
-4. **Branche votants** : à partir des groupes, un `JSONFragmenter` par position : `["vote"]["decompteNominatif"]["pours"]["votant"]`, puis `contres`, `abstentions` et `nonVotants`.
-   - Ajouter `position` = `pours`, `contres`, `abstentions` ou `nonVotants` (une constante par branche).
-   - **Défaut `votant` objet ou liste** (41 880 cas) : si `votant` est un objet, il n'y a pas d'indice. Écrire `votant_format` = `objet` ou `liste`, selon que le fragment vient d'un tableau ou non : `[*]` renvoie rien sur un objet, il faut donc **deux requêtes ou un Tester** sur le type JSON. **C'est la règle FME « vitrine » de ce défaut.**
-   - Colonnes : `scrutin_uid`, `organe_ref`, `position`, `acteur_ref`, `mandat_ref`, `par_delegation`, `cause_position_vote`, `num_place`, `votant_format`.
-   - `B_VOTANT` attendu : **1 468 338** lignes, dont **41 880** `objet`.
+```
+JSONFeature ─┬─ JF_SCRUTIN  (json)                                   → AM_SCRUTIN → B_SCRUTIN
+             └─ JF_GROUPE   (json["ventilationVotes"]["organe"]["groupes"]["groupe"][*])
+                  ├─ AM_GROUPE → B_SCRUTIN_GROUPE
+                  └─ JF_POSITION (json["vote"]["decompteNominatif"][*])  → AM_POSITION (position = json_index)
+                        → TF_BLOC_VIDE (json_type = object ? ; « vide » écarté, D33)
+                        → JF_VOTANT (json["votant"])  ─ FRAGMENTS + <REJECTED> ─→ TF_FORMAT_VOTANT (json_type)
+                              objet → AM_VOTANT_OBJET (votant_format = objet) ───────────────→ B_VOTANT
+                              liste → JF_VOTANT_LISTE (json[*]) → AM_VOTANT_LISTE (= liste) → B_VOTANT
+                              <UNFILTERED> (blocs de position vides, null) : écartés
+```
+
+- **Défaut « `votant` objet ou liste » (règle visible)** : `[*]` appliqué à un **objet** parcourt ses champs (`acteurRef`, `mandatRef`…) et fabrique de faux votants. D'où l'aiguillage `TF_FORMAT_VOTANT` sur `json_type` : un objet est **un** votant, une liste est découpée par `JF_VOTANT_LISTE`.
+- Les blocs de position `null` (pas de « contre » dans ce groupe, par exemple) sont rejetés par `JF_VOTANT`. Son port `<REJECTED>` est relié au `TestFilter`, qui les envoie vers `<UNFILTERED>` (non relié, donc écartés). Sans ce lien, le premier rejet **arrêterait la traduction**. Ces rejets apparaissent comme avertissements « does not contain any JSON text » dans le log.
+- `position` = `json_index` de `JF_POSITION` (nom du bloc : `pours`, `contres`, `abstentions`, `nonVotants`), copié par `AM_POSITION` avant que `JF_VOTANT` ne l'écrase.
+- Colonnes : `B_SCRUTIN` (uid, numero, seance_ref, session_ref, date_scrutin, code_type_vote, libelle_type_vote, sort_code, titre, nombre_votants, suffrages_exprimes, decompte_pour/contre/abstentions/non_votants) ; `B_SCRUTIN_GROUPE` (scrutin_uid, organe_ref, nombre_membres_groupe, position_majoritaire, decompte_*) ; `B_VOTANT` (scrutin_uid, organe_ref, position, acteur_ref, mandat_ref, par_delegation, cause_position_vote, num_place, votant_format). Plus `source_fichier` et `date_chargement` partout.
 
 ### 1.3 Débats (XML) → `B_SEANCE`, `B_PARAGRAPHE`, `B_ORATEUR`
 
@@ -106,6 +100,21 @@ Espace de noms par défaut : `http://schemas.assemblee-nationale.fr/referentiel`
 
 ---
 
+### 1.4 Rejets → `bronze_rejets.sqlite` / `REJET_BRONZE` (D30)
+
+Second writer SQLite (`DestDataset_SQLITE3_3` = `$(FME_MF_DIR)..\data\bronze\bronze_rejets.sqlite`), avec **Always Create Tables = Yes** : la table est recréée vide quand il n'y a aucun rejet, au lieu de laisser l'ancienne en place. **Règle : aucun port `<REJECTED>` ni `<UNFILTERED>` non relié.**
+
+| Source | AttributeManager | niveau | Attendu |
+|---|---|---|---|
+| `<REJECTED>` de `JF_SCRUTIN`, `JF_GROUPE`, `JF_POSITION`, `JF_VOTANT_LISTE` | `AM_REJET_JSON` | `erreur` | **0** |
+| `<UNFILTERED>` de `TF_FORMAT_VOTANT` (ni objet ni liste) | `AM_REJET_VIDE` | `erreur` | **0** (les blocs vides sont écartés avant, par `TF_BLOC_VIDE`, D33) |
+
+Colonnes : `etape`, `niveau`, `motif` (`fme_rejection_code`), `json_type`, `scrutin_uid`, `organe_ref`, `position`, `source_fichier`, `date_chargement`.
+
+⚠️ **Requêtes JSON** : dans la partie 1 du `.fmw`, `JSON_QUERY` doit être **encodé FME** (`json<openbracket><quote>votant<quote><closebracket>`). En clair, Workbench recopie la requête telle quelle en partie 2 et la casse au premier guillemet (DIF-23). Dans Workbench, il suffit de la saisir normalement dans la boîte du transformer.
+
+⚠️ **Attributs produits par un `JSONFragmenter`** : Workbench ne les connaît pas. Dans l'`AttributeManager` suivant, créer chaque colonne par `SET_TO @Value(champ)` (et non par NO_OP ou renommage), sinon la colonne disparaît du writer à l'enregistrement.
+
 ## 2. `02_silver.fmw` : bronze.sqlite → data/silver/silver.sqlite
 
 Silver = **nettoyage + base relationnelle** : 6 tables, 6 clés étrangères (D21) et la table technique `REJET`. Le schéma cible, qui sert aussi de **contrat silver** pour `03_gold.fmw`, est dans [`scripts/sql/ddl_source.sql`](../scripts/sql/ddl_source.sql).
@@ -116,7 +125,7 @@ Chaque défaut de qualité traité est signalé par **[Dxx §5]** (numéro de li
 
 1. **Reader** *SQLite Non-Spatial* sur `$(FME_MF_DIR)..\data\bronze\bronze.sqlite`, en cochant les 8 tables `B_…` (une feature type par table).
 2. **Writer** *SQLite Non-Spatial* sur `$(FME_MF_DIR)..\data\silver\silver.sqlite`, avec 7 feature types : `GROUPE`, `DEPUTE`, `SEANCE`, `INTERVENTION`, `SCRUTIN`, `VOTE`, `REJET`.
-   - Paramètres du writer → *Advanced* → **`SQL To Run Before Write`** : le DDL de `ddl_source.sql` **sans ses commentaires**, précédé d'une première ligne **`FME_SQL_DELIMITER ;`** (il supprime et recrée les tables, avec leurs clés étrangères). Sans délimiteur, FME envoie tout comme une seule instruction ; avec les commentaires, il échoue (DIF-21). Toute modification de `ddl_source.sql` est à reporter ici.
+   - Paramètres du writer → *Advanced* → **`SQL To Run Before Write`** : le DDL de `ddl_source.sql` **sans ses commentaires**, précédé d'une première ligne **`FME_SQL_DELIMITER ;`** (il supprime et recrée les tables, avec leurs clés étrangères). Sans délimiteur, FME envoie tout comme une seule instruction ; avec les commentaires, il échoue (DIF-27). Toute modification de `ddl_source.sql` est à reporter ici.
    - Chaque feature type : *Table Handling* = **`Use Existing`**, définition des attributs **manuelle** (les colonnes du DDL, rien d'autre). Leçon de DIF-19 : en définition automatique, Workbench ajoute toutes les colonnes amont à chaque enregistrement.
 3. Mise en page : une ligne par table cible, comme `01_bronze` (source → transformers → table). Un **signet** (*bookmark*) par table.
 
@@ -152,7 +161,7 @@ Le **genre** vient des débats (2.5) : `AM_DEPUTE` part dans un **`FeatureMerger
 
 ### 2.4 `INTERVENTION` (construit et vérifié le 11/12/2026)
 
-**Règle retenue pour DIF-12 (à valider par le binôme)** : **une ligne par orateur**. Une interruption lancée par « M. X et M. Y » donne deux lignes : la question 2 porte sur les personnes qui interrompent, en garder une seule perdrait des interrupteurs.
+**Règle D32 (DIF-12)** : **une ligne par orateur**. Une interruption lancée par « M. X et M. Y » donne deux lignes : la question 2 porte sur les personnes qui interrompent, en garder une seule perdrait des interrupteurs.
 
 Chaîne construite dans `02_silver.fmw` :
 
@@ -172,7 +181,7 @@ Pas de `TestFilter` : la parole et les interruptions restent dans le même flux 
 
 **Résultats (base bronze complète, 8 min 24 s)** : 330 393 orateurs → **319 285 interventions** (9 563 interventions recollées à partir de 20 671 morceaux) ; 80 981 interruptions ; 113 766 lignes de présidence ; 48 569 sans député rattaché (ministres, anciens députés, collectifs) ; `REJET` : 46 179 `ORATEUR_HORS_CSV`, 2 390 `ORATEUR_SANS_IDENTIFIANT`, 4 `ORATEUR_HORS_PARAGRAPHE` ; 0 clé étrangère violée.
 
-**Pièges FME rencontrés (DIF-22)** : dans un `@Evaluate`, un attribut nul ou absent rend tout le résultat nul (d'où les copies `#@Value(...)` et les choix par expression régulière) ; une expression `@Evaluate("…")` qui commence et finit par un guillemet perd ces guillemets (d'où `@Evaluate((…))`) ; un port relié à deux transformers doit être dupliqué ; la référence `@Value(texte)` d'un `TextDecoder` s'écrit comme dans Workbench.
+**Pièges FME rencontrés (DIF-28)** : dans un `@Evaluate`, un attribut nul ou absent rend tout le résultat nul (d'où les copies `#@Value(...)` et les choix par expression régulière) ; une expression `@Evaluate("…")` qui commence et finit par un guillemet perd ces guillemets (d'où `@Evaluate((…))`) ; un port relié à deux transformers doit être dupliqué ; la référence `@Value(texte)` d'un `TextDecoder` s'écrit comme dans Workbench.
 
 ### 2.5 Genre des députés [D09, DIF-01]
 
@@ -190,7 +199,7 @@ Pas de `TestFilter` : la parole et les interruptions restent dans le même flux 
 
 ### 2.7 `VOTE` (1 468 338 lignes attendues avant rejets)
 
-0. **Défaut `PO0`** [Référence, DIF-20] : dans 14 scrutins (dont 12 du 02/12/2024), **tous** les blocs de groupe ont `organe_ref` = `PO0`, un identifiant fictif (146 blocs, 1 916 votants). La clé (`scrutin_uid`, `organe_ref`) n'y est plus unique : la jointure ci-dessous multiplierait les votes. Avant la jointure, `Tester` `organe_ref` = `PO0` sur `B_VOTANT` **et** sur `B_SCRUTIN_GROUPE` :
+0. **Défaut `PO0`** [Référence, DIF-26] : dans 14 scrutins (dont 12 du 02/12/2024), **tous** les blocs de groupe ont `organe_ref` = `PO0`, un identifiant fictif (146 blocs, 1 916 votants). La clé (`scrutin_uid`, `organe_ref`) n'y est plus unique : la jointure ci-dessous multiplierait les votes. Avant la jointure, `Tester` `organe_ref` = `PO0` sur `B_VOTANT` **et** sur `B_SCRUTIN_GROUPE` :
    - côté `B_SCRUTIN_GROUPE`, les blocs `PO0` sont écartés ;
    - côté `B_VOTANT`, les votants `PO0` contournent la jointure (pas de `position_majoritaire`, donc `vote_comme_groupe` vide), avec une copie vers `REJET` (`regle` = `GROUPE_PO0`, `action` = `gardée en membre inconnu`), puis rejoignent le flux à l'étape 2.
 1. `B_VOTANT` (requestor) → **`FeatureMerger`** avec `B_SCRUTIN_GROUPE` (supplier), clés (`scrutin_uid`, `organe_ref`) : on récupère `position_majoritaire` **du bloc de groupe du votant** (D19). Contrôle : 0 *Unmerged*, 0 doublon de supplier.
@@ -226,3 +235,18 @@ Les requêtes de contrôle vont dans `scripts/sql/recette.sql` (comptages et `PR
 ## 4. `00_pipeline.fmw`
 
 *À rédiger* : trois `WorkspaceRunner` en série (*Wait for Job to Complete* = Yes).
+
+## 5. `90_verification_idempotence.fmw` (D29)
+
+Compare deux bases SQLite **quelconques** : la même couche, exécutée deux fois. Attendu : tout en *Unchanged*.
+
+**À poser dans Workbench** (Claude configure ensuite par fichier) :
+1. Préparer : exécuter la couche, copier `data/bronze/bronze.sqlite` en `data/bronze/bronze_run1.sqlite`, réexécuter la couche.
+2. Nouveau workspace, enregistré sous `fme/90_verification_idempotence.fmw`.
+3. **Reader 1** : *SQLite Non-Spatial*, dataset `…\data\bronze\bronze_run1.sqlite`. Bouton *Parameters* → *Tables* : toutes. Puis, dans la boîte *Add Reader*, **Workflow Options → Single Merged Feature Type** : un seul bloc, avec la table d'origine dans `fme_feature_type`.
+4. **Reader 2** : pareil sur `…\data\bronze\bronze.sqlite`.
+5. Poser, sans configurer : un **ChangeDetector** et un **Aggregator**.
+6. **Writer** : *CSV*, dossier `…\rapport`, nom de fichier `recette_idempotence`.
+7. Enregistrer et fermer.
+
+**Ce que Claude configure** : chemins relatifs et paramètres publiés (pour viser le silver ou le gold) ; `ChangeDetector` (Original = reader 1, Revised = reader 2, *Group By* = `fme_feature_type`, attributs comparés = tous sauf `date_chargement`) ; les 4 ports (*Unchanged*, *Inserted*, *Deleted*, *Updated*) étiquetés `statut` vers l'`Aggregator` (*Group By* `fme_feature_type`, `statut`, avec comptage) ; le writer CSV (`table`, `statut`, `nb`).
