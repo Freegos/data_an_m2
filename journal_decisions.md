@@ -191,3 +191,35 @@ Copier le modèle à la fin du fichier, avec le numéro suivant, puis ajouter la
 - **Justification** : fidèle à la question « par qui ? » ; ne perd aucun interrompant.
 - **Statut** : Clos
 - **Liens** : DIF-12, `dashboard/specification.md` §4.
+
+---
+
+## Questions ouvertes (à trancher, puis à transformer en décisions D..)
+
+### Q1 — Type de scrutin dans `F_VOTE`
+- **Posée le** : 11/12/2026 (spécification du tableau de bord, D31)
+- **À trancher par** : la personne qui fait le gold, avec Adrien
+- **Question** : ajoute-t-on le **type de scrutin** (`SPO` ordinaire, `SPS` solennel, `MOC` motion de censure) comme attribut de `F_VOTE` (dimension dégénérée) ?
+- **Recommandation** : oui. Sans lui, le tableau de bord ne peut ni centrer la participation sur les scrutins solennels ni exclure les motions de censure. C'est un attribut descriptif, pas une nouvelle source ni un nouveau fait.
+- **Liens** : `dashboard/specification.md` §5 et §7.
+
+### Q2 — Mesure « a voté (0/1) » de `F_VOTE`
+- **Posée le** : 11/12/2026
+- **À trancher par** : la personne qui fait le gold, avec Adrien
+- **Question** : les absents ne figurent pas dans la source ; `F_VOTE` au grain des votes listés aurait donc « a voté » toujours égal à 1. Génère-t-on les absents (produit député × scrutin, environ 5,7 millions de lignes) ou calcule-t-on la participation au tableau de bord ?
+- **Recommandation** : garder `F_VOTE` au grain des votes listés et calculer la participation au tableau de bord (votes ÷ députés × scrutins). Limite à citer : les députés arrivés en cours de législature sont comptés sur toute la période. Modifie la mesure prévue par D22 : à acter en décision.
+- **Liens** : D22, `dashboard/specification.md` §7.
+
+### Q3 — « A voté comme son groupe » pour les non-votants et les motions de censure
+- **Posée le** : 11/12/2026
+- **À trancher par** : la personne qui fait le gold
+- **Question** : quelle valeur pour cette mesure quand le député n'a pas exprimé de vote (non-votant) ou quand le scrutin est une motion de censure (`positionMajoritaire` inexploitable, DIF-04) ?
+- **Recommandation** : valeur **nulle** (et non 0), pour que ces lignes sortent du calcul du taux d'alignement.
+- **Liens** : DIF-04, D19, `dashboard/specification.md` §5.
+
+### Q4 — Matrice « qui interrompt qui » (genre × genre)
+- **Posée le** : 11/12/2026
+- **À trancher par** : Adrien
+- **Question** : ajoute-t-on au tableau de bord la matrice genre de l'interrompant × genre de l'interrompu, rapportée à l'attendu au hasard ? Non retenue lors de la spécification (les vues par groupe et par région répondent à « par qui ? »).
+- **Recommandation** : facultatif ; peu coûteux si le gold contient déjà le genre des deux rôles (rôle multiple de `D_DEPUTE`).
+- **Liens** : `dashboard/specification.md` §4.

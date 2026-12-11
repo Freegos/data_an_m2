@@ -233,7 +233,7 @@ Conventions : tables en MAJUSCULES (`D_DEPUTE`, `F_VOTE`, `REJET`) ; colonnes en
 | D31 | Tableau de bord : Streamlit sur Hugging Face Space public, **agrégats seulement** ; indice de représentation, distributions, à groupe égal, IC bootstrap (`dashboard/specification.md`) | Clos |
 | D32 | Interruption à plusieurs : une ligne par orateur interrompant | Clos |
 
-Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du dépôt (contexte, options, justification, conséquences de chaque décision). Toute nouvelle décision s'y ajoute (D33, D34…) **et** sa ligne de résumé ici. D06 et D10 à D15 sont à compléter.
+Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du dépôt (contexte, options, justification, conséquences de chaque décision). Toute nouvelle décision s'y ajoute (D33, D34…) **et** sa ligne de résumé ici. Les **questions ouvertes** (Q1, Q2…) sont en fin de journal ; une fois tranchées, elles deviennent des décisions. D06 et D10 à D15 sont à compléter.
 
 ## 10. Points ouverts
 
@@ -271,7 +271,7 @@ Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du 
 | 8 bis | `90_verification_idempotence.fmw` : poser 2 readers SQLite (*Single Merged Feature Type*), `ChangeDetector`, `Aggregator`, writer CSV (guide §5) | Adrien dans Workbench, puis Claude | à faire |
 | 9 | `00_pipeline.fmw` (3 `WorkspaceRunner`) | binôme | à faire |
 | 10 | Tableau de bord (`dashboard/`, spécification faite : D31) et brouillon du rapport (`rapport/`) | Claude, relecture binôme | spécification ✅ ; app à faire après le gold |
-| 11 | **À valider avec la personne du gold** : type de scrutin dans `F_VOTE`, alignement nul (non-votants, MOC), participation calculée au tableau de bord (`dashboard/specification.md` §7) | binôme | à faire |
+| 11 | **À valider avec la personne du gold** : questions ouvertes **Q1 à Q4** en fin de `journal_decisions.md` (type de scrutin dans `F_VOTE`, mesure « a voté », alignement nul, matrice qui interrompt qui) | binôme | à faire |
 
 Principe constant (D28) : **le binôme pose les briques dans Workbench, Claude les configure et vérifie par fichier**, un `.fmw` à la fois, fermé pendant les modifications.
 
