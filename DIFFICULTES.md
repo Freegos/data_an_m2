@@ -161,7 +161,8 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Problème** : `bronze.sqlite` produite par le prototype pèse **526 Mo**, surtout à cause du texte intégral des 363 589 paragraphes et des 1,47 million de votants.
 - **Impact** : si la limite de 500 Mo vise aussi les bases produites, le bronze la dépasse.
 - **Solution / contournement** : à décider selon la fiche (la limite porte-t-elle sur les sources ou sur les bases ?). Pistes : ne pas garder en bronze les paragraphes sans orateur, ou garder le texte seulement pour les paragraphes utiles.
-- **Statut** : ouvert
+- **Résultat (11/12/2026)** : bronze complet FME = 445 Mo (texte intégral) + 44 Mo de rejets, puis moins de 1 Mo après DIF-25 : sous les 500 Mo.
+- **Statut** : résolu
 - **Liens** : D07, DIF-10.
 
 ### DIF-17 — Petits pièges de saisie dans Workbench
@@ -237,6 +238,25 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Solution / contournement** : déclarer les champs produits dans le paramètre **`NEW_ATTRIBUTES`** (« Attributes to Expose ») de chaque `JSONFragmenter`, au format du corrigé du cours (`nom type nom type…`). Conséquence prévue : ces champs étant désormais connus, ils traverseraient les `AM_…` jusqu'au writer automatique (DIF-19). Chaque `AM_…` les **supprime donc explicitement** (`REMOVE`) après les avoir copiés vers les colonnes du contrat. Testé : 0 écart, colonnes inchangées, rejets inchangés. **Second essai nécessaire** : à la réouverture, Workbench n'avait pas recalculé l'exposition à partir de `NEW_ATTRIBUTES` (transformer marqué `PARMS_EDITED="false"`), et les points rouges restaient (message « Incomplete Transformers » à l'exécution). Les champs ont donc aussi été inscrits dans la liste des attributs exposés du transformer (`XFORM_ATTR`, comme dans le corrigé du cours), avec `PARMS_EDITED="true"`.
 - **Statut** : résolu (à confirmer à la réouverture dans Workbench)
 - **Liens** : DIF-19, DIF-23, skill `fmw`.
+
+### DIF-25 — 325 000 « rejets » et 650 000 avertissements qui n'étaient pas des erreurs
+- **Date / auteur** : 11/12/2026, Adrien (exécution complète : 17 min 30 s, 649 484 avertissements, 324 742 lignes dans `REJET_BRONZE`) et Claude
+- **Couche** : FME (bronze)
+- **Problème** : chaque bloc de position vide du JSON (`"contres": null` quand personne n'a voté contre dans le groupe) était lu par `JF_VOTANT`, qui émettait 2 avertissements et un rejet, ensuite tracé en `info`. 324 742 blocs. Le log devenait illisible (un vrai avertissement y serait noyé) et la base des rejets était encombrée.
+- **Impact** : bruit massif ; risque de manquer une vraie anomalie ; exécution plus lente.
+- **Analyse** : ces blocs ne sont **pas des défauts de données à traiter en silver**, mais une absence normale (aucun vote dans cette position). Ils relèvent donc du bronze.
+- **Solution / contournement** : filtre `TF_BLOC_VIDE` (`json_type = object`) **avant** `JF_VOTANT` ; les blocs vides sont écartés sans être lus. La complétude est prouvée autrement, par **rapprochement** : pour chaque position, le nombre de votants listés égale la somme des décomptes officiels des groupes (632 714 pour, 719 743 contre, 88 311 abstentions, 25 654 non-votants : égalité exacte). `AM_REJET_VIDE` (ni objet ni liste) passe au niveau `erreur`, puisque le cas ne doit plus se produire ; « Always Create Tables » sur le writer des rejets, pour qu'une table vide (0 rejet) remplace l'ancienne au lieu de la laisser en place. Testé : 0 avertissement, 0 rejet, votants identiques.
+- **Statut** : résolu
+- **Liens** : D33, DIF-22, `scripts/sql/recette_bronze.sql`.
+
+### DIF-26 — Identifiant de groupe fictif `PO0` dans 12 scrutins
+- **Date / auteur** : 11/12/2026, Claude (maquette du gold : `F_VOTE` avait 20 000 lignes de trop)
+- **Couche** : source → silver/gold
+- **Problème** : dans 12 scrutins, les 12 blocs de groupe ont tous `organeRef = "PO0"` au lieu du vrai identifiant `PO…`. Les votants de ces scrutins ne peuvent pas être rattachés à leur bloc, ni comparés à la position majoritaire de leur groupe. Une jointure naïve sur (scrutin, organe) multiplie les lignes par 12.
+- **Impact** : doublons dans `F_VOTE` ; « a voté comme son groupe » faux pour ces scrutins.
+- **Solution / contournement** : en silver/gold, ne joindre que les blocs uniques par (scrutin, organe) ; « a voté comme son groupe » = NULL pour ces 12 scrutins (participation conservée). Exclus aussi du rapprochement de la recette bronze.
+- **Statut** : contourné (règle à appliquer en silver)
+- **Liens** : défaut §5, DIF-04, `dashboard/maquette_gold.py`.
 
 ## Organisation et périmètre
 

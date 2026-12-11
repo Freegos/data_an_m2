@@ -128,6 +128,7 @@ La fiche demande au moins 15 types de défauts, sur au moins 2 sources, dans 4 c
 | *Référence* | *Groupe identifié par libellé (CSV) et par `PO…` (JSON), plusieurs `PO` pour un même groupe* | *CSV, JSON* | *Constaté ; contourné par D19* |
 | *Format* | *Entités XML (`&amp;`) dans 1 173 textes* | *XML* | *Décodées en silver (DIF-18)* |
 | *Valeur* | *4 `<orateur>` (présidents) hors de tout paragraphe* | *XML* | *Écartés en silver (DIF-18)* |
+| *Référence* | *`organeRef` fictif `PO0` pour tous les groupes de 12 scrutins* | *JSON* | *Alignement NULL, jointure sur blocs uniques (DIF-26)* |
 | *Valeur* | *Intitulés de points incohérents (casse, « (suite) »)* | *XML* | *Constaté ; hors périmètre (pas de TYPE_DEBAT)* |
 
 *En italique : les défauts découverts le 10/12/2026 par le prototype bronze et le bronze FME (en réserve, ou traités en plus si c'est bon marché), puis les 2 défauts constatés hors périmètre.*
@@ -232,8 +233,9 @@ Conventions : tables en MAJUSCULES (`D_DEPUTE`, `F_VOTE`, `REJET`) ; colonnes en
 | D30 | Base des rejets `data/bronze/bronze_rejets.sqlite` (`REJET_BRONZE`) : tous les ports de rejet reliés, aucune erreur silencieuse | Clos |
 | D31 | Tableau de bord : Streamlit sur Hugging Face Space public, **agrégats seulement** ; indice de représentation, distributions, à groupe égal, IC bootstrap (`dashboard/specification.md`) | Clos |
 | D32 | Interruption à plusieurs : une ligne par orateur interrompant | Clos |
+| D33 | Blocs de position vides écartés en bronze (`TF_BLOC_VIDE`) ; complétude prouvée par rapprochement avec les décomptes officiels | Clos |
 
-Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du dépôt (contexte, options, justification, conséquences de chaque décision). Toute nouvelle décision s'y ajoute (D33, D34…) **et** sa ligne de résumé ici. Les **questions ouvertes** (Q1, Q2…) sont en fin de journal ; une fois tranchées, elles deviennent des décisions. D06 et D10 à D15 sont à compléter.
+Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du dépôt (contexte, options, justification, conséquences de chaque décision). Toute nouvelle décision s'y ajoute (D34, D35…) **et** sa ligne de résumé ici. Les **questions ouvertes** (Q1, Q2…) sont en fin de journal ; une fois tranchées, elles deviennent des décisions. D06 et D10 à D15 sont à compléter.
 
 ## 10. Points ouverts
 
@@ -246,7 +248,7 @@ Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du 
 7. **Journal des décisions** : D06 et D10 à D15 ne sont documentées nulle part dans le dépôt ; les retrouver (échanges du binôme) et compléter `journal_decisions.md`. Les entrées D01 à D24 ont été reconstituées le 10/12/2026 à partir de ce fichier : à relire par le binôme.
 8. **Chemins relatifs dans FME** : le dossier est sous OneDrive, avec des chemins absolus différents chez Adrien et Thibault.
 9. ~~**Interruptions à plusieurs**~~ : une par orateur (D32).
-10. **Taille de bronze.sqlite** (DIF-16) : 526 Mo. La limite de 500 Mo vise-t-elle aussi les bases produites ? À vérifier dans la fiche.
+10. ~~**Taille de bronze.sqlite**~~ (DIF-16) : 445 Mo pour le bronze FME complet, sous les 500 Mo.
 11. ~~**Texte mêlé de balises dans FME**~~ : résolu le 10/12/2026, texte extrait de `xml_fragment` (DIF-18).
 12. ~~**Lisibilité de `01_bronze.fmw`**~~ (DIF-19) : résolu le 11/12/2026.
 
@@ -264,13 +266,14 @@ Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du 
 | 2 | Bronze lisible : schémas XML réduits, colonnes du writer verrouillées (DIF-19) | Claude (par fichier) | ✅ fait (11/12) |
 | 3 | Bronze JSON : poser un reader JSON et **un** `JSONFragmenter` | Adrien, dans Workbench | ✅ fait (11/12) |
 | 4 | Bronze JSON : 3 tables (`B_SCRUTIN`, `B_SCRUTIN_GROUPE`, `B_VOTANT`), `TF_FORMAT_VOTANT` ; bookmarks par fichier | Claude (par fichier) | ✅ construit et testé sur 11 scrutins (DIF-20) ; **exécution complète à faire par Adrien** |
-| 5 | **Contrat silver ↔ gold** : `ddl_source.sql` (6 tables + `REJET`) et `ddl_gold.sql` ; liste des transformers à poser (guide §2 et §3) | Claude | **à faire en premier** : c'est l'interface entre les deux personnes |
+| 4 bis | **Bronze validé** : exécution complète (Adrien, 11/12, 17 min) ; recette 14/14 (`scripts/sql/recette_bronze.sql`) ; puis filtre des blocs vides (D33) | Adrien + Claude | ✅ ; **relancer une fois** pour profiter de D33 (plus rapide, 0 avertissement) |
+| 5 | **Contrat silver ↔ gold** : `ddl_gold.sql` ✅ (provisoire sur Q1 à Q3) ; `ddl_source.sql` (6 tables + `REJET`) et liste des transformers à poser (guide §2 et §3) | Claude | `ddl_source.sql` à faire |
 | 6 | `02_silver.fmw` (**personne S**) : poser reader SQLite bronze, writer SQLite silver, un exemplaire de `AttributeManager`, `DateTimeConverter`, `StringReplacer`, `TestFilter`, `FeatureJoiner`, `Sorter`, `Aggregator` ; Claude configure les règles §5 | personne S + Claude | ordre de livraison : `GROUPE`, `DEPUTE` → `SEANCE`, `SCRUTIN` → `VOTE` → `INTERVENTION` (la plus complexe) |
 | 7 | `03_gold.fmw` (**personne G**) : poser reader SQLite silver, writer SQLite gold, un exemplaire de `AttributeManager`, `FeatureJoiner`, `Sorter`, `Counter`, `DuplicateFilter`, `DateTimeConverter`, `Creator` (membre inconnu) ; Claude configure | personne G + Claude | démarre dès que `GROUPE`, `DEPUTE`, `SEANCE` existent en silver : dimensions d'abord, faits ensuite |
 | 8 | Recette (`recette.sql`, idempotence par couche) et profilage | Claude | au fil de l'eau |
 | 8 bis | `90_verification_idempotence.fmw` : poser 2 readers SQLite (*Single Merged Feature Type*), `ChangeDetector`, `Aggregator`, writer CSV (guide §5) | Adrien dans Workbench, puis Claude | à faire |
 | 9 | `00_pipeline.fmw` (3 `WorkspaceRunner`) | binôme | à faire |
-| 10 | Tableau de bord (`dashboard/`, spécification faite : D31) et brouillon du rapport (`rapport/`) | Claude, relecture binôme | spécification ✅ ; app à faire après le gold |
+| 10 | Tableau de bord : spécification ✅ ; `maquette_gold.py` (gold provisoire depuis le bronze, hors chaîne) ✅ ; `build_agregats.py` (agrégats + IC bootstrap) ✅ ; `app.py` à faire ; brouillon du rapport | Claude, relecture binôme | en cours |
 | 11 | **À valider avec la personne du gold** : questions ouvertes **Q1 à Q4** en fin de `journal_decisions.md` (type de scrutin dans `F_VOTE`, mesure « a voté », alignement nul, matrice qui interrompt qui) | binôme | à faire |
 
 Principe constant (D28) : **le binôme pose les briques dans Workbench, Claude les configure et vérifie par fichier**, un `.fmw` à la fois, fermé pendant les modifications.

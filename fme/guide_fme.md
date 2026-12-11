@@ -54,6 +54,7 @@ JSONFeature ─┬─ JF_SCRUTIN  (json)                                   → A
              └─ JF_GROUPE   (json["ventilationVotes"]["organe"]["groupes"]["groupe"][*])
                   ├─ AM_GROUPE → B_SCRUTIN_GROUPE
                   └─ JF_POSITION (json["vote"]["decompteNominatif"][*])  → AM_POSITION (position = json_index)
+                        → TF_BLOC_VIDE (json_type = object ? ; « vide » écarté, D33)
                         → JF_VOTANT (json["votant"])  ─ FRAGMENTS + <REJECTED> ─→ TF_FORMAT_VOTANT (json_type)
                               objet → AM_VOTANT_OBJET (votant_format = objet) ───────────────→ B_VOTANT
                               liste → JF_VOTANT_LISTE (json[*]) → AM_VOTANT_LISTE (= liste) → B_VOTANT
@@ -101,12 +102,12 @@ Espace de noms par défaut : `http://schemas.assemblee-nationale.fr/referentiel`
 
 ### 1.4 Rejets → `bronze_rejets.sqlite` / `REJET_BRONZE` (D30)
 
-Second writer SQLite (`DestDataset_SQLITE3_3` = `$(FME_MF_DIR)..\data\bronze\bronze_rejets.sqlite`). **Règle : aucun port `<REJECTED>` ni `<UNFILTERED>` non relié.**
+Second writer SQLite (`DestDataset_SQLITE3_3` = `$(FME_MF_DIR)..\data\bronze\bronze_rejets.sqlite`), avec **Always Create Tables = Yes** : la table est recréée vide quand il n'y a aucun rejet, au lieu de laisser l'ancienne en place. **Règle : aucun port `<REJECTED>` ni `<UNFILTERED>` non relié.**
 
 | Source | AttributeManager | niveau | Attendu |
 |---|---|---|---|
 | `<REJECTED>` de `JF_SCRUTIN`, `JF_GROUPE`, `JF_POSITION`, `JF_VOTANT_LISTE` | `AM_REJET_JSON` | `erreur` | **0** |
-| `<UNFILTERED>` de `TF_FORMAT_VOTANT` (blocs de position `null`) | `AM_REJET_VIDE` | `info` | environ 33 par scrutin (367 pour 11 scrutins) |
+| `<UNFILTERED>` de `TF_FORMAT_VOTANT` (ni objet ni liste) | `AM_REJET_VIDE` | `erreur` | **0** (les blocs vides sont écartés avant, par `TF_BLOC_VIDE`, D33) |
 
 Colonnes : `etape`, `niveau`, `motif` (`fme_rejection_code`), `json_type`, `scrutin_uid`, `organe_ref`, `position`, `source_fichier`, `date_chargement`.
 

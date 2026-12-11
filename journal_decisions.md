@@ -192,6 +192,14 @@ Copier le modèle à la fin du fichier, avec le numéro suivant, puis ajouter la
 - **Statut** : Clos
 - **Liens** : DIF-12, `dashboard/specification.md` §4.
 
+### D33 — Blocs de position vides écartés en bronze ; complétude prouvée par rapprochement
+- **Date / auteur** : 11/12/2026, Adrien (« corrige le bronze vu le nombre de rejets, sauf si c'est à traiter en argent ») et Claude
+- **Contexte** : 324 742 blocs de position vides rejetés et tracés, 649 484 avertissements (DIF-25).
+- **Décision** : ce ne sont pas des défauts à traiter en silver mais des absences normales. Filtre `TF_BLOC_VIDE` avant `JF_VOTANT`, sans trace individuelle. La recette prouve la complétude par **rapprochement des votants listés avec les décomptes officiels** de chaque groupe. Un cas « ni objet ni liste » reste tracé au niveau `erreur`.
+- **Justification** : log lisible (une vraie anomalie y est visible) ; une preuve globale exacte vaut mieux que 325 000 lignes de bruit ; reste conforme à « aucune erreur silencieuse » (D30) : toute anomalie inattendue est tracée.
+- **Statut** : Clos
+- **Liens** : D30, DIF-25, `scripts/sql/recette_bronze.sql`.
+
 ---
 
 ## Questions ouvertes (à trancher, puis à transformer en décisions D..)
