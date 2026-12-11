@@ -12,7 +12,8 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-AGREGATS = Path(__file__).resolve().parent / "agregats.sqlite"
+AGREGATS = Path(__file__).resolve().parent / "data" / "agregats.sqlite"
+MASQUE = "(masqué)"
 CRENEAUX = ["matin", "après-midi", "soir"]
 COULEURS = alt.Scale(domain=["Députées", "Députés"], range=["#b8336a", "#2b6cb0"])
 LIBELLE_GENRE = {"F": "Députées", "M": "Députés"}
@@ -146,8 +147,8 @@ if META.get("provisoire") == "oui":
 dep_all = T["A_DEPUTES"]
 with st.sidebar:
     st.header("Filtres")
-    groupes = sorted(dep_all.groupe_abrege.dropna().unique())
-    regions = sorted(dep_all.region.dropna().unique())
+    groupes = sorted(g for g in dep_all.groupe_abrege.dropna().unique() if g != MASQUE)
+    regions = sorted(r for r in dep_all.region.dropna().unique() if r != MASQUE)
     mois = sorted(T["A_PAROLE"].mois.dropna().unique())
     groupes_sel = st.multiselect("Groupe politique", groupes, placeholder="Tous", format_func=lambda g: f"{g} – {nom(g)}")
     regions_sel = st.multiselect("Région (de la circonscription)", regions, placeholder="Toutes")
@@ -393,7 +394,7 @@ with interruptions:
     st.markdown("#### Par qui ? Les groupes qui interrompent")
     attendu = faites.get("F", 0) / faites[["F", "M"]].sum() if {"F", "M"} <= set(faites.index) else float("nan")
     pg = filtrer(it[it.genre_interrompu.isin(["F", "M"])], col_groupe=None, col_region="region_interrompu")
-    pg = pg[pg.groupe_interrompant != "inconnu"].groupby(["groupe_interrompant", "genre_interrompu"]).nb_interruptions.sum().unstack().fillna(0)
+    pg = pg[~pg.groupe_interrompant.isin(["inconnu", MASQUE])].groupby(["groupe_interrompant", "genre_interrompu"]).nb_interruptions.sum().unstack().fillna(0)
     if {"F", "M"} <= set(pg.columns):
         pg = pd.DataFrame({"groupe": pg.index, "nb": pg.F + pg.M, "part_f": pg.F / (pg.F + pg.M)})
         pg["indice"] = pg.part_f / attendu
@@ -518,6 +519,8 @@ partir de cet entrepôt : aucune donnée par député n'est publiée.
 - *Genre* : déduit de la civilité (« M. », « Mme ») dans les comptes rendus ; « non déterminé » pour les 9 députés
   n'ayant jamais parlé (exclus des indices).
 - *Moment de la journée* : heure d'ouverture de la séance (matin < 14 h, après-midi 14 h–21 h, soir ≥ 21 h).
+
+**Confidentialité** : aucune case de moins de 5 députés n'est publiée. Quand un croisement genre × groupe × région compte moins de 5 députés, sa région est remplacée par « (masqué) » ; si le genre × groupe lui-même compte moins de 5 députés, le groupe aussi. Les totaux restent exacts ; seuls les filtres très fins perdent ces cases.
 
 **Limites** : groupe politique **actuel** (pas d'historique des changements de groupe) ; genre déduit de la civilité ;
 heure de la séance et non de chaque prise de parole ; absents non listés dans les votes ; les ministres et anciens députés
