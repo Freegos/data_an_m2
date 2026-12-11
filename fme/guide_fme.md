@@ -191,14 +191,21 @@ Pas de `TestFilter` : la parole et les interruptions restent dans le même flux 
 
 **Pièges FME rencontrés (DIF-28)** : dans un `@Evaluate`, un attribut nul ou absent rend tout le résultat nul (d'où les copies `#@Value(...)` et les choix par expression régulière) ; une expression `@Evaluate("…")` qui commence et finit par un guillemet perd ces guillemets (d'où `@Evaluate((…))`) ; un port relié à deux transformers doit être dupliqué ; la référence `@Value(texte)` d'un `TextDecoder` s'écrit comme dans Workbench.
 
-### 2.5 Genre des députés [D09, DIF-01]
+### 2.5 Genre des députés [D09, DIF-01, DIF-32]
 
-1. À la sortie de l'étape 4 (avant la fusion) : `Tester` `civilite` non vide **et** `est_presidence` = 0 (la civilité « M. le président » désigne la fonction).
-2. **`DuplicateFilter`** sur (`id_acteur_source`, `civilite`) : un couple par député. Contrôle : un `DuplicateFilter` sur `id_acteur_source` seul ne doit trouver **aucun** doublon (sinon, un député a deux civilités : à noter dans `DIFFICULTES.md`).
-3. `FeatureMerger` : requestor `AM_DEPUTE`, supplier ce flux, clé `id_depute` = `id_acteur_source`.
-   - *Merged* : `genre` = `civilite`.
-   - *Unmerged* (les **9 députés qui n'ont jamais parlé**) : `genre` = `non déterminé` [Référence].
-4. Les deux sorties → `DEPUTE`.
+Mesure sur le silver complet : **4 députés ont deux civilités** (erreurs isolées), d'où la **civilité majoritaire** plutôt qu'un simple dédoublonnage. **10 députés** ne parlent jamais hors présidence.
+
+| # | Transformer | Entrée | Réglage |
+|---|---|---|---|
+| 1 | `Tester` (déjà posé) | **`AM_FIN` OUTPUT** (le relier ici, plus à `B_ORATEUR`) | `id_depute` *Has a Value* ; `civilite` *In* `F,M` ; `est_presidence` = `0` (toutes les conditions) |
+| 2 | `AG_GENRE` (copie de `Aggregator`) | `Tester` PASSED | *Group By* `id_depute`, `civilite` ; mode *Attributes Only* ; *Count Attribute* `nb` |
+| 3 | `SO_GENRE` (copie de `Sorter`) | `AG_GENRE` | `id_depute` alphabétique croissant, puis `nb` numérique **décroissant** |
+| 4 | `DF_GENRE` (copie de `DuplicateFilter`) | `SO_GENRE` | clé `id_depute` : garde la civilité majoritaire |
+| 5 | `FM_GENRE` (copie de `FM_DEPUTE`) | Requestor : `AM_DEPUTE` OUTPUT ; Supplier : `DF_GENRE` UNIQUE | clé `id_depute` = `id_depute` |
+| 6 | `AM_GENRE` (copie d'un `AttributeManager`) | `FM_GENRE` **MERGED et UNMERGED_REQUESTOR** | `genre` = valeur conditionnelle : `F` si `civilite` = F, `M` si `civilite` = M, sinon `non déterminé` ; supprimer `civilite`, `nb` |
+| 7 | writer `DEPUTE` | `AM_GENRE` OUTPUT | **supprimer** le lien direct `AM_DEPUTE` → `DEPUTE` |
+
+Contrôle : `DEPUTE` garde 574 lignes ; 10 « non déterminé » sur la base complète.
 
 ### 2.6 `SCRUTIN` (9 969 lignes)
 

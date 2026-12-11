@@ -310,6 +310,16 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Statut** : résolu
 - **Liens** : D28, DIF-28, `.claude/skills/fmw/SKILL.md` (pièges connus).
 
+### DIF-32 — Quatre députés ont deux civilités dans les comptes rendus
+
+- **Date / auteur** : 11/12/2026, Thibault et Claude
+- **Couche** : silver (genre des députés, D09)
+- **Problème** : la règle prévue (un couple député-civilité unique, `DuplicateFilter`) suppose une civilité par député. Sur le silver complet, 4 députés en ont deux, par erreur de saisie isolée : `PA722142` (179 « M. », 1 « Mme »), `PA793214` (159 / 5), `PA795228` (103 / 1), `PA795310` (171 / 2). Par ailleurs, 10 députés du CSV (et non 9) ne prennent jamais la parole hors présidence.
+- **Impact** : avec la règle initiale, ces 4 députés auraient deux lignes, ou un genre tiré au hasard.
+- **Solution / contournement** : **civilité majoritaire**. On compte les interventions par (député, civilité) avec un `Aggregator`, on trie par nombre décroissant (`Sorter`), puis on garde la première ligne de chaque député (`DuplicateFilter`). L'écart est massif dans les 4 cas (au moins 98 %), donc le choix est sûr.
+- **Statut** : contourné
+- **Liens** : D09, §5 de `CLAUDE.md` (défaut « Valeur »), `fme/guide_fme.md` §2.5.
+
 ## Organisation et périmètre
 
 ### DIF-11 — Ambition du projet à contenir

@@ -114,7 +114,7 @@ La fiche demande au moins 15 types de défauts, sur au moins 2 sources, dans 4 c
 | Format | Libellé de session écrit de deux façons (« 2024-2025 » et « 2024 -2025 ») | XML | Normalisé |
 | Référence | Identifiant sans `PA` (CSV, `orateur/id`) ou avec (ailleurs) | CSV, XML | Préfixe `PA` ajouté |
 | Référence | 79 votants et 170 orateurs absents du CSV (anciens députés, ministres) | JSON, XML | Membre inconnu + rejet tracé |
-| Référence | 9 députés du CSV n'ont jamais pris la parole | CSV, XML | Genre « non déterminé » |
+| Référence | 10 députés du CSV n'ont jamais pris la parole (hors présidence) | CSV, XML | Genre « non déterminé » |
 | Valeur | 2 678 prises de parole sans `id_acteur` (« Plusieurs députés », « Un député ») | XML | Membre inconnu |
 | Valeur | Orateurs désignés par leur fonction (« M. le président ») | XML | Exclus des faits (rôle de présidence) |
 | Valeur | `roledebat` parfois absent pour le président | XML | Détecté par le nom de l'orateur |
@@ -124,6 +124,7 @@ La fiche demande au moins 15 types de défauts, sur au moins 2 sources, dans 4 c
 | *Format* | *Espace insécable (U+00A0) dans 942 noms d'orateurs (« M. X »)* | *XML* | *Remplacée par une espace avant l'extraction de la civilité (DIF-13)* |
 | *Référence* | *`id_acteur="PA0"` fictif dans 603 paragraphes* | *XML* | *Traité comme vide, repli sur `orateur/id` (DIF-14)* |
 | *Doublon* | *`ordre_absolu_seance` non unique (14 paires)* | *XML* | *Tri sur `ordre_absolu_seance` puis `id_syceron` (DIF-15)* |
+| *Valeur* | *Deux civilités pour 4 députés (erreurs isolées : 1 à 5 occurrences contre plus de 100)* | *XML* | *Civilité majoritaire (DIF-32)* |
 | *Référence* | *`orateur/id` à `0` (2 393, orateurs collectifs) ou négatif (318, personnes extérieures)* | *XML* | *`0` traité comme vide ; négatifs en membre inconnu (DIF-29)* |
 | *Valeur* | *Plusieurs orateurs dans 1 040 paragraphes* | *XML* | *Tous gardés en bronze (`B_ORATEUR`) ; règle silver à trancher (DIF-12)* |
 | *Référence* | *Groupe identifié par libellé (CSV) et par `PO…` (JSON), plusieurs `PO` pour un même groupe* | *CSV, JSON* | *Constaté ; contourné par D19* |
