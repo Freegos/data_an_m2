@@ -178,7 +178,7 @@ data_an_m2/
 ├── administratif/       ← lettre au prof, échanges
 ├── data/
 │   ├── raw/             ← sources d'origine (zip + csv), ne jamais modifier
-│   ├── bronze/          ← bronze.sqlite  (non versionné, régénérable)
+│   ├── bronze/          ← bronze.sqlite + bronze_rejets.sqlite (REJET_BRONZE, D30)  (non versionnés, régénérables)
 │   ├── silver/          ← silver.sqlite  (non versionné, régénérable)
 │   └── gold/            ← gold.sqlite    (VERSIONNÉ : lu par le tableau de bord, rendu au prof)
 ├── scripts/
@@ -229,8 +229,9 @@ Conventions : tables en MAJUSCULES (`D_DEPUTE`, `F_VOTE`, `REJET`) ; colonnes en
 | D27 | Un workspace par couche (`01_bronze`, `02_silver`, `03_gold`) + lanceur `00_pipeline` (WorkspaceRunner) | Clos |
 | D28 | Skill `fmw` : l'assistant modifie et exécute les `.fmw` par fichier ; readers, writers et nouveaux types de transformers posés dans Workbench | Clos |
 | D29 | Idempotence vérifiée par `fme/90_verification_idempotence.fmw` (générique, `ChangeDetector`), appelé plus tard par `00_pipeline` | Clos |
+| D30 | Base des rejets `data/bronze/bronze_rejets.sqlite` (`REJET_BRONZE`) : tous les ports de rejet reliés, aucune erreur silencieuse | Clos |
 
-Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du dépôt (contexte, options, justification, conséquences de chaque décision). Toute nouvelle décision s'y ajoute (D30, D31…) **et** sa ligne de résumé ici. D06 et D10 à D15 sont à compléter.
+Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du dépôt (contexte, options, justification, conséquences de chaque décision). Toute nouvelle décision s'y ajoute (D31, D32…) **et** sa ligne de résumé ici. D06 et D10 à D15 sont à compléter.
 
 ## 10. Points ouverts
 

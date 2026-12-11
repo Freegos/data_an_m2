@@ -71,6 +71,9 @@ Corrigés du cours, dans `../exercice/exercice 4 corrigés/`. Ils servent à voi
 ## Pièges connus
 
 - **Writer en définition automatique** : à chaque enregistrement, Workbench donne à une table du writer **tous les attributs exposés en amont** (vu : 310 colonnes au lieu de 8). Toujours (1) réduire les attributs exposés des readers aux seuls utiles (`FEAT_ATTRIBUTE` en partie 1, `<KEYWORD>_DEF` en partie 2) ; (2) supprimer explicitement (`REMOVE`) les attributs techniques dans l'`AttributeManager` de fin de branche ; (3) après chaque enregistrement par Workbench, vérifier les `SQLITE3_1_DEF` (DIF-19).
+- **Valeurs encodées en partie 1** : un paramètre contenant `[ ] " ( ) ,`… (ex. `JSON_QUERY`) doit être stocké **encodé FME** (`fme_encode`) dans `XFORM_PARM`, sinon Workbench le recopie en clair en partie 2 et casse la chaîne (DIF-23).
+- **Attributs dynamiques** (`JSONFragmenter`, aplatissement) : Workbench ne les expose pas. En aval, `AttributeManager` en `SET_TO @Value(x)`, jamais `NO_OP` ou renommage, sinon la colonne disparaît du writer à l'enregistrement (DIF-23).
+- **Aucun port de rejet non relié** (D30) : `<REJECTED>` et `<UNFILTERED>` vont vers la base des rejets ; tester ensuite que le niveau `erreur` vaut 0.
 - **Reader XML aplati** : un élément à contenu mixte (texte et balises) perd son texte ; le récupérer dans `xml_fragment` (DIF-18).
 
 - `TERMINATE_REJECTED="YES"` (réglage du workspace) : un port `<Rejected>` non relié **arrête la traduction** au premier rejet. Relier les rejets (vers la table `REJET` en silver) ou changer ce réglage.

@@ -56,6 +56,8 @@ data/raw/                     fme/01_bronze.fmw        fme/02_silver.fmw        
 | `B_SCRUTIN_GROUPE` | 119 628 | position majoritaire et effectif de chaque groupe par scrutin |
 | `B_VOTANT` | 1 468 338 | votes nominatifs (position, groupe, cause) |
 
+**Rejets** (D30) : `data/bronze/bronze_rejets.sqlite`, table `REJET_BRONZE`. **Tous** les ports de rejet y sont reliés, donc **aucune perte silencieuse**. Niveau `erreur` : rejet inattendu d'un `JSONFragmenter`, qui doit compter 0 ligne. Niveau `info` : absence attendue, par exemple un bloc de position vide (« pas de vote contre dans ce groupe »). Chaque ligne indique l'étape, le motif, le scrutin, le groupe et la position.
+
 ## 4. Silver (`fme/02_silver.fmw`) : données propres et reliées *(à construire)*
 
 **Entrées** : les 8 tables de `bronze.sqlite`.

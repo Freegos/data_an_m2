@@ -164,3 +164,13 @@ Copier le modèle à la fin du fichier, avec le numéro suivant, puis ajouter la
 - **Conséquences** : reader SQLite et `ChangeDetector` posés dans Workbench (aucun modèle n'existe pour les créer par fichier, D28).
 - **Statut** : Clos (workspace à construire)
 - **Liens** : D26, D27, D28 ; `explications.md` §6.
+
+### D30 — Base des rejets du bronze : aucune erreur silencieuse
+- **Date / auteur** : 11/12/2026, Adrien (avec Claude)
+- **Contexte** : des blocs JSON disparaissaient sans trace ; les autres rejets arrêtaient la traduction sans être journalisés.
+- **Options envisagées** : (A) laisser les avertissements du log FME ; (B) table de rejets dans `bronze.sqlite` ; (C) base dédiée.
+- **Décision** : C, `data/bronze/bronze_rejets.sqlite`, table `REJET_BRONZE`, alimentée par **tous** les ports de rejet (règle : aucun port `<REJECTED>` ou `<UNFILTERED>` non relié). Deux niveaux : `erreur` (inattendu, doit valoir 0) et `info` (absence attendue, par exemple un bloc de position vide).
+- **Justification** : les rejets restent consultables et comptables après chaque exécution (recette) ; séparer la base évite de mélanger données et diagnostics. La même logique s'appliquera en silver (table `REJET`, D21).
+- **Conséquences** : second writer SQLite dans `01_bronze.fmw` ; recette : `niveau = 'erreur'` doit compter 0 ligne.
+- **Statut** : Clos
+- **Liens** : DIF-22, DIF-23.

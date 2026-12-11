@@ -211,6 +211,24 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Statut** : contourné (suppression du dossier laissée à Adrien)
 - **Liens** : D07, DIF-10.
 
+### DIF-22 — Rejets non journalisés et perte silencieuse
+- **Date / auteur** : 11/12/2026, Adrien (exigence « aucune erreur silencieuse ») et Claude
+- **Couche** : FME (bronze)
+- **Problème** : dans `01_bronze.fmw`, (1) les blocs de position vides du JSON partaient vers le port `<UNFILTERED>` non relié du `TestFilter` et **disparaissaient sans trace** (hors avertissements du log) ; (2) les autres rejets des `JSONFragmenter` **arrêtaient** la traduction sans être enregistrés.
+- **Impact** : impossible de prouver qu'aucune donnée n'est perdue ; un rejet inattendu bloquerait tout le chargement.
+- **Solution / contournement** : base dédiée **`data/bronze/bronze_rejets.sqlite`** (second writer), table `REJET_BRONZE` (`etape`, `niveau`, `motif`, `json_type`, `scrutin_uid`, `organe_ref`, `position`, `source_fichier`, `date_chargement`). **Tous** les ports de rejet y sont reliés : `AM_REJET_JSON` (rejets des `JSONFragmenter`, niveau `erreur`) et `AM_REJET_VIDE` (`<UNFILTERED>` du `TestFilter`, niveau `info`). Règle : **aucun port `<REJECTED>` ni `<UNFILTERED>` non relié** dans les workspaces. Sur 11 scrutins : 367 blocs vides tracés, 0 erreur.
+- **Statut** : résolu
+- **Liens** : D30, DIF-20, `fme/guide_fme.md` §1.4.
+
+### DIF-23 — Un enregistrement dans Workbench a cassé la branche JSON (et c'est la base des rejets qui l'a révélé)
+- **Date / auteur** : 11/12/2026, Claude (constat après l'enregistrement de 13:59)
+- **Couche** : FME (bronze)
+- **Problème** : à l'enregistrement, Workbench (1) a recopié en clair les requêtes JSON que j'avais stockées non encodées en partie 1, donnant `EXPLODE_QUERY { "json["ventilationVotes"]…" }`, une chaîne coupée au premier guillemet : **`JF_GROUPE` rejetait 100 % des scrutins** (`NO_RESULT`), donc ni groupe ni votant ; (2) a retiré de `B_SCRUTIN` les colonnes `uid`, `numero` et `titre` (laissées en NO_OP sur des attributs que Workbench ne connaît pas, car produits dynamiquement par le `JSONFragmenter`) ; (3) a ajouté `fme_rejection_code` à `B_VOTANT`.
+- **Impact** : bronze JSON vide ou incomplet, sans erreur visible (les rejets arrêtaient seulement la branche…). **Détecté au premier test de la base des rejets** : 11 lignes `erreur NO_RESULT`.
+- **Solution / contournement** : requêtes **encodées FME** en partie 1 (`json<openbracket><quote>…`), comme le fait Workbench lui-même ; dans les `AM_…` du JSON, chaque colonne est **créée explicitement** (`SET_TO @Value(champ)`), si bien que les champs aplatis ne sont jamais exposés (ce qui répond aussi à « limiter les champs inutiles ») ; `REMOVE fme_rejection_code`. Revérifié : 0 écart avec le prototype.
+- **Statut** : résolu ; **règle** : après chaque enregistrement Workbench, `fmw_inspect --check`, contrôle des `SQLITE3_*_DEF` et test sur un échantillon.
+- **Liens** : DIF-19, DIF-22, skill `fmw` (pièges connus).
+
 ## Organisation et périmètre
 
 ### DIF-11 — Ambition du projet à contenir

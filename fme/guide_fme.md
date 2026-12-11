@@ -99,6 +99,21 @@ Espace de noms par défaut : `http://schemas.assemblee-nationale.fr/referentiel`
 
 ---
 
+### 1.4 Rejets → `bronze_rejets.sqlite` / `REJET_BRONZE` (D30)
+
+Second writer SQLite (`DestDataset_SQLITE3_3` = `$(FME_MF_DIR)..\data\bronze\bronze_rejets.sqlite`). **Règle : aucun port `<REJECTED>` ni `<UNFILTERED>` non relié.**
+
+| Source | AttributeManager | niveau | Attendu |
+|---|---|---|---|
+| `<REJECTED>` de `JF_SCRUTIN`, `JF_GROUPE`, `JF_POSITION`, `JF_VOTANT_LISTE` | `AM_REJET_JSON` | `erreur` | **0** |
+| `<UNFILTERED>` de `TF_FORMAT_VOTANT` (blocs de position `null`) | `AM_REJET_VIDE` | `info` | environ 33 par scrutin (367 pour 11 scrutins) |
+
+Colonnes : `etape`, `niveau`, `motif` (`fme_rejection_code`), `json_type`, `scrutin_uid`, `organe_ref`, `position`, `source_fichier`, `date_chargement`.
+
+⚠️ **Requêtes JSON** : dans la partie 1 du `.fmw`, `JSON_QUERY` doit être **encodé FME** (`json<openbracket><quote>votant<quote><closebracket>`). En clair, Workbench recopie la requête telle quelle en partie 2 et la casse au premier guillemet (DIF-23). Dans Workbench, il suffit de la saisir normalement dans la boîte du transformer.
+
+⚠️ **Attributs produits par un `JSONFragmenter`** : Workbench ne les connaît pas. Dans l'`AttributeManager` suivant, créer chaque colonne par `SET_TO @Value(champ)` (et non par NO_OP ou renommage), sinon la colonne disparaît du writer à l'enregistrement.
+
 ## 2. `02_silver.fmw`
 
 *À rédiger.*
