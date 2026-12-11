@@ -104,6 +104,13 @@ Concrètement, pour mettre les données à jour, on **remplace les fichiers dans
 - **Le volume est modeste** : quelques minutes pour le bronze. Le coût d'un rechargement complet est négligeable.
 - **Simplicité** (D17) : un upsert exigerait une clé unique par table (`uid`, (`uid_compte_rendu`, `id_syceron`)…), le mode *Upsert* du writer, la gestion des suppressions et le maintien de la cohérence entre couches. C'est de la complexité sans bénéfice ici.
 
+**Comment vérifier l'idempotence** (recette, `scripts/sql/recette_idempotence.sql`) :
+1. exécuter `01_bronze.fmw`, puis copier `bronze.sqlite` en `bronze_run1.sqlite` ;
+2. réexécuter `01_bronze.fmw` sans rien changer ;
+3. lancer la requête : pour chacune des 8 tables, elle compare le nombre de lignes des deux exécutions et compte les lignes présentes d'un seul côté. **Attendu : mêmes comptages, 0 ligne d'écart.** Seule `date_chargement` est exclue, puisqu'elle change par construction.
+
+Même principe pour le silver et le gold, dès qu'ils existent. **Faut-il le justifier ?** Oui, brièvement : un paragraphe dans le rapport (choix du rechargement complet, raisons ci-dessus) et le **tableau de résultat de cette requête** comme preuve. C'est une propriété attendue d'une chaîne de données rejouable, et la démontrer coûte une exécution de plus.
+
 **Traçabilité** : chaque ligne du bronze porte `source_fichier` (de quel fichier elle vient) et `date_chargement` (quand elle a été chargée). Comme les tables sont recréées, **on ne garde pas l'historique** des chargements précédents. C'est une limite assumée, au même titre que le « groupe actuel » (D19).
 
 **Piste d'amélioration**, à citer dans le rapport et non à construire : un chargement incrémental ne lirait que les nouveaux scrutins et comptes rendus, repérés par leur nom de fichier (`fme_basename`) absent de la base, et les ajouterait en mode *Insert*. Il garderait aussi un historique daté des référentiels.

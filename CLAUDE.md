@@ -260,14 +260,16 @@ Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du 
 | 2 | Bronze lisible : schémas XML réduits, colonnes du writer verrouillées (DIF-19) | Claude (par fichier) | ✅ fait (11/12) |
 | 3 | Bronze JSON : poser un reader JSON et **un** `JSONFragmenter` | Adrien, dans Workbench | ✅ fait (11/12) |
 | 4 | Bronze JSON : 3 tables (`B_SCRUTIN`, `B_SCRUTIN_GROUPE`, `B_VOTANT`), `TF_FORMAT_VOTANT` ; bookmarks par fichier | Claude (par fichier) | ✅ construit et testé sur 11 scrutins (DIF-20) ; **exécution complète à faire par Adrien** |
-| 5 | DDL (`ddl_source.sql`, `ddl_gold.sql`), profilage, recette | Claude | à faire (en parallèle) |
-| 6 | `02_silver.fmw` : poser reader SQLite bronze, writer SQLite silver, un exemplaire de chaque transformer (liste dans le guide §2) | binôme dans Workbench | à faire |
-| 7 | `02_silver.fmw` : règles de qualité (§5), table `REJET`, 6 tables, vérification | Claude (par fichier) | à faire |
-| 8 | `03_gold.fmw` : même principe (dimensions, faits, membre inconnu, règle « interrompu ») | binôme + Claude | à faire |
+| 5 | **Contrat silver ↔ gold** : `ddl_source.sql` (6 tables + `REJET`) et `ddl_gold.sql` ; liste des transformers à poser (guide §2 et §3) | Claude | **à faire en premier** : c'est l'interface entre les deux personnes |
+| 6 | `02_silver.fmw` (**personne S**) : poser reader SQLite bronze, writer SQLite silver, un exemplaire de `AttributeManager`, `DateTimeConverter`, `StringReplacer`, `TestFilter`, `FeatureJoiner`, `Sorter`, `Aggregator` ; Claude configure les règles §5 | personne S + Claude | ordre de livraison : `GROUPE`, `DEPUTE` → `SEANCE`, `SCRUTIN` → `VOTE` → `INTERVENTION` (la plus complexe) |
+| 7 | `03_gold.fmw` (**personne G**) : poser reader SQLite silver, writer SQLite gold, un exemplaire de `AttributeManager`, `FeatureJoiner`, `Sorter`, `Counter`, `DuplicateFilter`, `DateTimeConverter`, `Creator` (membre inconnu) ; Claude configure | personne G + Claude | démarre dès que `GROUPE`, `DEPUTE`, `SEANCE` existent en silver : dimensions d'abord, faits ensuite |
+| 8 | Recette (`recette.sql`, idempotence par couche) et profilage | Claude | au fil de l'eau |
 | 9 | `00_pipeline.fmw` (3 `WorkspaceRunner`) | binôme | à faire |
 | 10 | Tableau de bord (`dashboard/`) et brouillon du rapport (`rapport/`) | Claude, relecture binôme | à faire |
 
 Principe constant (D28) : **le binôme pose les briques dans Workbench, Claude les configure et vérifie par fichier**, un `.fmw` à la fois, fermé pendant les modifications.
+
+**Travail en parallèle silver / gold** : chacun ne touche **que son** `.fmw` (S : `02_silver`, G : `03_gold`) ; `git pull` avant de l'ouvrir, commit et push juste après l'avoir fermé. Le contrat commun est `scripts/sql/ddl_source.sql` : on ne le modifie pas sans prévenir l'autre. G travaille sur le `silver.sqlite` partiel produit par S (régénérable à tout moment).
 
 ### Consignes pour un assistant
 - Répondre et documenter **en français**.
