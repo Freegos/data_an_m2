@@ -229,6 +229,15 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Statut** : résolu ; **règle** : après chaque enregistrement Workbench, `fmw_inspect --check`, contrôle des `SQLITE3_*_DEF` et test sur un échantillon.
 - **Liens** : DIF-19, DIF-22, skill `fmw` (pièges connus).
 
+### DIF-24 — Points rouges « Specified attribute does not exist » sur les AM du JSON
+- **Date / auteur** : 11/12/2026, Adrien (constat dans Workbench) et Claude
+- **Couche** : FME (bronze)
+- **Problème** : `AM_SCRUTIN`, `AM_GROUPE`, `AM_VOTANT_OBJET`, `AM_VOTANT_LISTE`, `AM_REJET_JSON` et `AM_REJET_VIDE` affichent un indicateur d'erreur : chaque `@Value(uid)`, `@Value(organeRef)`… vise un attribut que Workbench **ne connaît pas**, car il est produit dynamiquement par l'aplatissement du `JSONFragmenter` et non déclaré. À l'exécution, tout fonctionnait (0 écart avec le prototype) : erreur **de conception** dans Workbench, pas de données.
+- **Impact** : workspace présenté avec des erreurs apparentes ; impossible de distinguer une vraie erreur d'un faux positif.
+- **Solution / contournement** : déclarer les champs produits dans le paramètre **`NEW_ATTRIBUTES`** (« Attributes to Expose ») de chaque `JSONFragmenter`, au format du corrigé du cours (`nom type nom type…`). Conséquence prévue : ces champs étant désormais connus, ils traverseraient les `AM_…` jusqu'au writer automatique (DIF-19). Chaque `AM_…` les **supprime donc explicitement** (`REMOVE`) après les avoir copiés vers les colonnes du contrat. Testé : 0 écart, colonnes inchangées, rejets inchangés.
+- **Statut** : résolu (appliqué à la fermeture du workspace)
+- **Liens** : DIF-19, DIF-23, skill `fmw`.
+
 ## Organisation et périmètre
 
 ### DIF-11 — Ambition du projet à contenir
