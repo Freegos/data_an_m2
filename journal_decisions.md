@@ -220,6 +220,38 @@ Copier le modèle à la fin du fichier, avec le numéro suivant, puis ajouter la
 - **Statut** : Clos
 - **Liens** : D26, D27, D29, D30.
 
+### D34 — Conserver `type_scrutin` dans `F_VOTE` (ex-Q1)
+- **Date / auteur** : 11/12/2026, Nicolas (personne Gold)
+- **Contexte** : le tableau de bord doit centrer l'indicateur de participation sur les scrutins solennels (`SPS`) et exclure les motions de censure (`MOC`) du taux d'alignement (D31, `dashboard/specification.md` §5 et §7).
+- **Décision** : conserver l'attribut descriptif `type_scrutin` (`SPO`, `SPS`, `MOC`…) en dimension dégénérée dans `F_VOTE`, conformément à `scripts/sql/ddl_gold.sql`.
+- **Justification** : attribut descriptif indispensable au filtrage analytique, sans ajout de source ni de nouveau fait.
+- **Statut** : Clos (résout Q1)
+- **Liens** : D31, `scripts/sql/ddl_gold.sql`, `fme/guide_fme.md` §3.4.
+
+### D35 — Grain de `F_VOTE` limité aux votes listés (ex-Q2)
+- **Date / auteur** : 11/12/2026, Nicolas (personne Gold)
+- **Contexte** : les absents ne figurent pas dans `Scrutins.json.zip` (DIF-03) ; générer le produit cartésien député × scrutin produirait environ 5,7 millions de lignes artificielles.
+- **Décision** : conserver `F_VOTE` au grain des votes listés dans la source (`a_vote = 1` pour pour/contre/abstention, `0` pour non-votant), sans générer les absents ; la participation est calculée au tableau de bord (`votes ÷ (députés × scrutins)`).
+- **Justification** : évite l'explosion volumétrique de `gold.sqlite` (versionnée sur Git) et respecte D22 (mesures non additives calculées au tableau de bord). Limite à citer dans le rapport : les députés arrivés en cours de législature sont comptés sur toute la période.
+- **Statut** : Clos (résout Q2)
+- **Liens** : D22, DIF-03, `scripts/sql/ddl_gold.sql`, `fme/guide_fme.md` §3.4.
+
+### D36 — `a_vote_comme_groupe` à `NULL` pour non-votants, abstentions, `MOC` et `PO0` (ex-Q3)
+- **Date / auteur** : 11/12/2026, Nicolas (personne Gold)
+- **Contexte** : la mesure d'alignement avec la position majoritaire du groupe n'a pas de sens pour les motions de censure (`positionMajoritaire = pour` partout, DIF-04), pour les blocs `PO0` ambigus (DIF-26), ni lorsque le député ne prend pas position.
+- **Décision** : affecter `NULL` à `a_vote_comme_groupe` en cas de `nonVotants`, d'`abstentions`, de scrutin `MOC` ou de bloc `PO0` ambigu (avec `position_majoritaire` nulle).
+- **Justification** : exclut automatiquement ces cas du calcul du taux d'alignement (moyenne SQL / agrégation sur les lignes non nulles). *(Note : à rapprocher le cas échéant de `dashboard/specification.md` §5 et `dashboard/maquette_gold.py` qui incluaient `abstentions` comme vote exprimé.)*
+- **Statut** : Clos (résout Q3)
+- **Liens** : DIF-04, DIF-26, `scripts/sql/ddl_gold.sql`, `fme/guide_fme.md` §3.4.
+
+### D37 — Contrat d'entrée Silver strict pour la spécification Gold
+- **Date / auteur** : 11/12/2026, Nicolas (personne Gold)
+- **Contexte** : `scripts/sql/ddl_source.sql` et `fme/02_silver.fmw` ne sont pas encore construits, alors que la spécification de `fme/03_gold.fmw` doit fixer précisément les lectures et jointures.
+- **Décision** : concevoir `fme/03_gold.fmw` sur l'hypothèse d'un contrat d'entrée `data/silver/silver.sqlite` strictement conforme au schéma relationnel (6 tables, 6 clés étrangères : `GROUPE`, `DEPUTE`, `SEANCE`, `INTERVENTION`, `SCRUTIN`, `VOTE`) défini dans `CLAUDE.md` §4 (D21) et exploité dans `dashboard/maquette_gold.py`.
+- **Conséquences** : tout écart éventuel de nom de colonne lors de la livraison de `ddl_source.sql` sera répercuté dans les `FeatureJoiner` / `AttributeManager` de `03_gold.fmw` et documenté.
+- **Statut** : Clos
+- **Liens** : D21, `CLAUDE.md` §4, `fme/guide_fme.md` §3.1.
+
 ---
 
 ## Questions ouvertes (à trancher, puis à transformer en décisions D..)
@@ -227,6 +259,7 @@ Copier le modèle à la fin du fichier, avec le numéro suivant, puis ajouter la
 ### Q1 — Type de scrutin dans `F_VOTE`
 - **Posée le** : 11/12/2026 (spécification du tableau de bord, D31)
 - **À trancher par** : la personne qui fait le gold, avec Adrien
+- **Statut** : **Tranchée → D34** (conserver `type_scrutin` dans `F_VOTE`)
 - **Question** : ajoute-t-on le **type de scrutin** (`SPO` ordinaire, `SPS` solennel, `MOC` motion de censure) comme attribut de `F_VOTE` (dimension dégénérée) ?
 - **Recommandation** : oui. Sans lui, le tableau de bord ne peut ni centrer la participation sur les scrutins solennels ni exclure les motions de censure. C'est un attribut descriptif, pas une nouvelle source ni un nouveau fait.
 - **Liens** : `dashboard/specification.md` §5 et §7.
@@ -234,6 +267,7 @@ Copier le modèle à la fin du fichier, avec le numéro suivant, puis ajouter la
 ### Q2 — Mesure « a voté (0/1) » de `F_VOTE`
 - **Posée le** : 11/12/2026
 - **À trancher par** : la personne qui fait le gold, avec Adrien
+- **Statut** : **Tranchée → D35** (conserver le grain des votes listés sans générer les absents)
 - **Question** : les absents ne figurent pas dans la source ; `F_VOTE` au grain des votes listés aurait donc « a voté » toujours égal à 1. Génère-t-on les absents (produit député × scrutin, environ 5,7 millions de lignes) ou calcule-t-on la participation au tableau de bord ?
 - **Recommandation** : garder `F_VOTE` au grain des votes listés et calculer la participation au tableau de bord (votes ÷ députés × scrutins). Limite à citer : les députés arrivés en cours de législature sont comptés sur toute la période. Modifie la mesure prévue par D22 : à acter en décision.
 - **Liens** : D22, `dashboard/specification.md` §7.
@@ -241,6 +275,7 @@ Copier le modèle à la fin du fichier, avec le numéro suivant, puis ajouter la
 ### Q3 — « A voté comme son groupe » pour les non-votants et les motions de censure
 - **Posée le** : 11/12/2026
 - **À trancher par** : la personne qui fait le gold
+- **Statut** : **Tranchée → D36** (`NULL` pour non-votants, abstentions, `MOC` et blocs `PO0` ambigus)
 - **Question** : quelle valeur pour cette mesure quand le député n'a pas exprimé de vote (non-votant) ou quand le scrutin est une motion de censure (`positionMajoritaire` inexploitable, DIF-04) ?
 - **Recommandation** : valeur **nulle** (et non 0), pour que ces lignes sortent du calcul du taux d'alignement.
 - **Liens** : DIF-04, D19, `dashboard/specification.md` §5.
