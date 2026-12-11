@@ -28,6 +28,7 @@ deps_fm = dep[dep.genre.isin(["F", "M"])].copy()
 
 # ---------------------------------------------------------------- tables de cubes (filtrables)
 a_deputes = dep.groupby(["genre", "groupe_abrege", "region"], dropna=False).size().rename("nb_deputes").reset_index()
+a_groupes = q("select groupe_abrege, groupe_complet from D_GROUPE where groupe_id > 0")
 
 a_parole = q("""select d.genre, d.groupe_abrege, d.region, t.mois, t.creneau,
                        sum(f.nb_interventions) nb_interventions, sum(f.nb_mots) nb_mots
@@ -152,7 +153,7 @@ if OUT.exists():
     OUT.unlink()
 o = sqlite3.connect(OUT)
 for name, df in [("A_DEPUTES", a_deputes), ("A_PAROLE", a_parole), ("A_INTERRUPTION", a_interruption), ("A_VOTE", a_vote),
-                 ("A_SCRUTINS", a_scrutins), ("A_IC", a_ic), ("A_DISTRIB", a_distrib), ("A_METHODE", a_methode), ("A_META", a_meta)]:
+                 ("A_SCRUTINS", a_scrutins), ("A_IC", a_ic), ("A_DISTRIB", a_distrib), ("A_METHODE", a_methode), ("A_META", a_meta), ("A_GROUPES", a_groupes)]:
     df.to_sql(name, o, index=False)
     print(f"{name:15} {len(df):7} lignes")
 o.commit()
