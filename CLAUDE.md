@@ -2,7 +2,7 @@
 
 > Fiche de reprise du projet, pour un membre du binôme ou un assistant (Claude Code…).
 > Sources de vérité : ce fichier, le **journal des décisions** (`journal_decisions.md`, D01 à D25, résumé section 9) et le **journal des difficultés** (`DIFFICULTES.md`).
-> Dernière mise à jour : 11/12/2026 — bronze complet (CSV, XML, JSON) construit ; feuille de route en section 11 ; `explications.md`.
+> Dernière mise à jour : 12/12/2026 — silver complet (7 tables, recette 22/22) ; bronze complet ; feuille de route en section 11 ; `explications.md`.
 
 ---
 
@@ -280,7 +280,7 @@ Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du 
 | 4 | Bronze JSON : 3 tables (`B_SCRUTIN`, `B_SCRUTIN_GROUPE`, `B_VOTANT`), `TF_FORMAT_VOTANT` ; bookmarks par fichier | Claude (par fichier) | ✅ construit et testé sur 11 scrutins (DIF-20) ; **exécution complète à faire par Adrien** |
 | 4 bis | **Bronze validé** : exécution complète (Adrien, 11/12, 17 min) ; recette 14/14 (`scripts/sql/recette_bronze.sql`) ; puis filtre des blocs vides (D33) | Adrien + Claude | ✅ ; **relancer une fois** pour profiter de D33 (plus rapide, 0 avertissement) |
 | 5 | **Contrat silver ↔ gold** : `ddl_gold.sql` ✅ (provisoire sur Q1 à Q3) ; `ddl_source.sql` (6 tables + `REJET`) et liste des transformers à poser (guide §2 et §3) | Claude | `ddl_source.sql` à faire |
-| 6 | `02_silver.fmw` (**personne S**) : poser reader SQLite bronze, writer SQLite silver, un exemplaire de `AttributeManager`, `DateTimeConverter`, `StringReplacer`, `TestFilter`, `FeatureJoiner`, `Sorter`, `Aggregator` ; Claude configure les règles §5 | personne S + Claude | ordre de livraison : `GROUPE`, `DEPUTE` → `SEANCE`, `SCRUTIN` → `VOTE` → `INTERVENTION` (la plus complexe) |
+| 6 | `02_silver.fmw` (**personne S**) : poser reader SQLite bronze, writer SQLite silver, un exemplaire de `AttributeManager`, `DateTimeConverter`, `StringReplacer`, `TestFilter`, `FeatureJoiner`, `Sorter`, `Aggregator` ; Claude configure les règles §5 | personne S + Claude | ✅ fait (12/12) : 7 tables, recette 22/22 (`scripts/sql/recette_silver.sql`) |
 | 7 | `03_gold.fmw` (**personne G**) : poser reader SQLite silver, writer SQLite gold, un exemplaire de `AttributeManager`, `FeatureJoiner`, `Sorter`, `Counter`, `DuplicateFilter`, `DateTimeConverter`, `Creator` (membre inconnu) ; Claude configure | personne G + Claude | démarre dès que `GROUPE`, `DEPUTE`, `SEANCE` existent en silver : dimensions d'abord, faits ensuite |
 | 8 | Recette (`recette.sql`, idempotence par couche) et profilage | Claude | au fil de l'eau |
 | 8 bis | `90_verification_idempotence.fmw` : poser 2 readers SQLite (*Single Merged Feature Type*), `ChangeDetector`, `Aggregator`, writer CSV (guide §5) | Adrien dans Workbench, puis Claude | à faire |

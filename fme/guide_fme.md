@@ -229,6 +229,18 @@ Simplification par rapport au plan initial : pas de `Tester` pour `PO0` [Référ
 
 Résultat sur `mini_bronze.sqlite` (11/12/2026) : 18 scrutins ; 3 651 votes (autant que de votants en bronze) ; `vote_comme_groupe` vide pour les motions de censure (335), les blocs `PO0` (486) et les non-votants ; 386 votes hors CSV, gardés avec `id_depute` vide et tracés dans `REJET` ; aucune violation de clé étrangère.
 
+**Exécution complète (12/12/2026)** : SUCCESSFUL, 0 avertissement, environ 14 min de calcul. Recette `scripts/sql/recette_silver.sql` : **22/22**.
+
+| Table | Lignes |
+|---|---|
+| `GROUPE` | 12 |
+| `DEPUTE` | 574 (213 F, 351 M, 10 non déterminé) |
+| `SEANCE` | 665 |
+| `INTERVENTION` | 319 285 |
+| `SCRUTIN` | 9 969 (45 sans séance dans les débats) |
+| `VOTE` | 1 468 338 (`vote_comme_groupe` : 1 339 371 à 1, 97 360 à 0, 31 607 vides) |
+| `REJET` | 136 302 : `VOTANT_HORS_CSV` 87 684, `ORATEUR_HORS_CSV` 46 179, `ORATEUR_SANS_IDENTIFIANT` 2 390, `SEANCE_ABSENTE_DES_DEBATS` 45, `ORATEUR_HORS_PARAGRAPHE` 4 |
+
 ### 2.8 Contrôles après exécution
 
 | Table | Attendu |
