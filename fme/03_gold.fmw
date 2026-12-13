@@ -2,9 +2,12 @@
 #! <WORKSPACE
 #    Command line to run this workspace:
 #        /Library/FME/2026.3/fme /Users/nicolas/nicolas/SDSP/data_management/Projet/assemblee/data_an_m2/fme/03_gold.fmw
+#          --SourceDataset_SQLITE3 "/Users/nicolas/nicolas/SDSP/data_management/Projet/assemblee/data_an_m2/data/silver/silver.sqlite"
+#          --DestDataset_SQLITE3_4 "/Users/nicolas/nicolas/SDSP/data_management/Projet/assemblee/data_an_m2/data/gold/gold_rejet.sqlite"
+#          --DestDataset_SQLITE3 "/Users/nicolas/nicolas/SDSP/data_management/Projet/assemblee/data_an_m2/data/gold/gold.sqlite"
 #          --FME_LAUNCH_VIEWER_APP "YES"
 #    
-#!   A0_PREVIEW_IMAGE="data:image/png;base64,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"
+#!   A0_PREVIEW_IMAGE="data:image/png;base64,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"
 #!   AI_CONTEXT_ENABLED="Yes"
 #!   ARCGIS_COMPATIBILITY="ARCGIS_AUTO"
 #!   ATTR_TYPE_ENCODING="SDF"
@@ -14,8 +17,8 @@
 #!   DESCRIPTION=""
 #!   DESTINATION="NONE"
 #!   DESTINATION_ROUTING_FILE=""
-#!   DOC_EXTENTS="4237.04 65"
-#!   DOC_TOP_LEFT="219.002 -614.005"
+#!   DOC_EXTENTS="5914.83 927.009"
+#!   DOC_TOP_LEFT="-729.847 -1190.01"
 #!   ENABLE_DATA_CACHING="Yes"
 #!   ENABLE_FEATURE_COUNTING="Yes"
 #!   ENABLE_PERFORMANCE_PROFILING="No"
@@ -24,8 +27,8 @@
 #!   EXPLICIT_BOOKMARK_ORDER="false"
 #!   FME_BUILD_NUM="26589"
 #!   FME_BULK_MODE_THRESHOLD="2000"
-#!   FME_DOCUMENT_GUID="38a61d08-96da-453e-a71c-966a265090fc"
-#!   FME_DOCUMENT_PRIORGUID="b3af6206-30a4-4348-b7ef-a0555b3e9ae0"
+#!   FME_DOCUMENT_GUID="f4c61acf-2a6a-40f7-af1f-905dbbe565b3"
+#!   FME_DOCUMENT_PRIORGUID="b3af6206-30a4-4348-b7ef-a0555b3e9ae0,38a61d08-96da-453e-a71c-966a265090fc,2a61859c-86c0-482f-a617-06963759e4c2,d6de9a07-3a87-443f-9f98-26983a4feb98,8d6dc65c-9e41-4dfe-af89-4d24c3321745,f9a2a1d9-43e3-4525-8c8b-fea310fd8ccb"
 #!   FME_GEOMETRY_HANDLING="Enhanced"
 #!   FME_IMPLICIT_CSMAP_REPROJECTION_MODE="Auto"
 #!   FME_NAMES_ENCODING="UTF-8"
@@ -36,7 +39,7 @@
 #!   IGNORE_READER_FAILURE="No"
 #!   INCOMPLETE_CACHE_HANDLING="Stale"
 #!   LAST_SAVE_BUILD="FME(R) 2026.3.0.0 (20260901 - Build 26589 - macosx-aarch64)"
-#!   LAST_SAVE_DATE="2026-12-11T17:53:37"
+#!   LAST_SAVE_DATE="2026-12-13T01:10:31"
 #!   LOG_FILE=""
 #!   LOG_MAX_RECORDED_FEATURES="200"
 #!   MARKDOWN_DESCRIPTION=""
@@ -58,27 +61,1219 @@
 #!   TITLE=""
 #!   USAGE=""
 #!   USE_MARKDOWN=""
-#!   VIEW_POSITION="-282.003 -33.0003"
+#!   VIEW_POSITION="2472.02 108.001"
 #!   WARN_INVALID_XFORM_PARAM="Yes"
 #!   WORKSPACE_VERSION="1"
 #!   ZOOM_SCALE="100"
 #! >
 #! <DATASETS>
+#! <DATASET
+#!   IS_SOURCE="true"
+#!   ROLE="READER"
+#!   FORMAT="SQLITE3"
+#!   DATASET="$(SourceDataset_SQLITE3)"
+#!   KEYWORD="SQLITE3_1"
+#!   MULTI_GEOM_ALLOWED="false"
+#!   ATTR_MAX_LENGTH="0"
+#!   ATTR_CASE="ANY"
+#!   FEATURE_TYPE_CASE=""
+#!   FEATURE_TYPE_LENGTH="0"
+#!   FEATURE_TYPE_INVALID_CHARS=""
+#!   ALLOWED_FEAT_TYPES=""
+#!   WRITE_DEFS="true"
+#!   DEFLINE_TEMPLATE="sqlite3_sql_statement &quot;&quot; sqlite3_where_clause &quot;&quot;"
+#!   DEFLINE_ATTRS="true"
+#!   EXPOSABLE_ATTRS="db_type varchar(254) fme_basename varchar(50) fme_color varchar(50) fme_dataset varchar(50) fme_feature_type varchar(50) fme_fill_color varchar(50) fme_geometry varchar(50) fme_primary_axis double fme_rotation double fme_secondary_axis double fme_start_angle double fme_sweep_angle double fme_text_size double fme_text_string varchar(50) fme_type varchar(50) multi_reader_full_id integer multi_reader_id integer multi_reader_keyword varchar(50) multi_reader_type varchar(50)"
+#!   DEFLINE_PARMS="&quot;GUI OPTIONAL NAMEDGROUP sqlite3_reader_table_group sqlite3_where_clause Table&quot; &quot;&quot; &quot;GUI OPTIONAL TEXT sqlite3_where_clause WHERE Clause&quot; &quot;&quot; "
+#!   ATTR_INDEX_TYPES="Indexed Unique"
+#!   ATTR_NAME_INVALID_CHARS=""
+#!   SUPPORTS_FEATURE_TYPE_FANOUT="true"
+#!   ENABLED="true"
+#!   DYNAMIC_FEATURE_TYPES_LIST_ON_MERGE="true"
+#!   DATASET_TYPE="FILE"
+#!   FTTR_TYPE="LISTBOX_ENCODED"
+#!   GENERATE_FME_BUILD_NUM="26589"
+#!   COORDSYS=""
+#!   FEATURE_TYPES=""
+#!   MAX_FEATURES=""
+#!   MAX_FEATURES_PER_FEATURE_TYPE=""
+#!   MIN_FEATURES=""
+#!   START_FEATURE=""
+#! >
+#! <METAFILE_PARAMETER
+#!   NAME="ADVANCED_PARMS"
+#!   VALUE="SQLITE3_IN_BEGIN_SQL SQLITE3_IN_END_SQL SQLITE3_OUT_WRITER_MODE SQLITE3_OUT_ALWAYS_CREATE_FEATURE_TYPES SQLITE3_OUT_TRANSACTION_INTERVAL SQLITE3_OUT_BEGIN_SQL{0} SQLITE3_OUT_END_SQL{0}"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="ALLOW_DATASET_CONFLICT"
+#!   VALUE="YES"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="ATTRIBUTE_READING"
+#!   VALUE="DEFLINE"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="ATTRIBUTE_READING_HISTORIC"
+#!   VALUE="ALL"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="FEATURE_TYPE_DEFAULT_NAME"
+#!   VALUE="Table1"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="FEATURE_TYPE_NAME"
+#!   VALUE="Table"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="READER_DATASET_HINT"
+#!   VALUE="Select the SQLite3 Database file(s)"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="SUPPORTS_ORDERED_FEATURE_TYPE_READING"
+#!   VALUE="yes"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="SUPPORTS_SCHEMA_IN_FEATURE_TYPE_NAME"
+#!   VALUE="NO"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="WRITER_DATASET_HINT"
+#!   VALUE="Specify a name for the SQLite3 Database file"
+#! />
+#! </DATASET>
+#! <DATASET
+#!   IS_SOURCE="false"
+#!   ROLE="WRITER"
+#!   FORMAT="SQLITE3"
+#!   DATASET="$(DestDataset_SQLITE3)"
+#!   KEYWORD="SQLITE3_2"
+#!   MULTI_GEOM_ALLOWED="true"
+#!   ATTR_MAX_LENGTH="255"
+#!   ATTR_CASE="ANY"
+#!   FEATURE_TYPE_CASE="ANY"
+#!   FEATURE_TYPE_LENGTH="255"
+#!   FEATURE_TYPE_INVALID_CHARS=""
+#!   ALLOWED_FEAT_TYPES=""
+#!   WRITE_DEFS="true"
+#!   DEFLINE_TEMPLATE="fme_feature_operation INSERT fme_table_handling CREATE_IF_MISSING fme_selection_method MATCH_COLUMNS fme_match_columns &quot;&quot; fme_where_builder_clause &quot;&quot;"
+#!   DEFLINE_ATTRS="true"
+#!   EXPOSABLE_ATTRS="db_type varchar(254) fme_basename varchar(50) fme_color varchar(50) fme_dataset varchar(50) fme_db_operation varchar(8) fme_db_transaction varchar(16) fme_feature_type varchar(50) fme_fill_color varchar(50) fme_geometry varchar(50) fme_primary_axis double fme_rotation double fme_secondary_axis double fme_start_angle double fme_sweep_angle double fme_text_size double fme_text_string varchar(50) fme_type varchar(50) fme_where varchar(254)"
+#!   DEFLINE_PARMS="&quot;GUI OPTIONAL NAMEDGROUP fme_configuration_group fme_configuration_common_group%fme_spatial_group%fme_advanced_group%oracle_advanced_group Table&quot; &quot;&quot; &quot;GUI OPTIONAL NAMEDGROUP fme_configuration_common_group fme_feature_operation%fme_table_handling%mie_pack%oracle_model%fme_update_geometry%fme_selection_group%fme_table_creation_group General&quot; &quot;&quot; &quot;GUI ACTIVECHOICE_LOOKUP fme_feature_operation Insert,INSERT,fme_update_geometry,fme_selection_group,mie_pack%Update,UPDATE,++fme_table_handling+USE_EXISTING,++fme_selection_group+FME_DISCLOSURE_OPEN%Upsert,UPSERT,fme_where_builder_clause,++fme_table_handling+USE_EXISTING,++fme_selection_group+FME_DISCLOSURE_OPEN%Delete,DELETE,++fme_table_handling+USE_EXISTING,fme_update_geometry,++fme_selection_group+FME_DISCLOSURE_OPEN,fme_spatial_group,fme_advanced_group,oracle_sequenced_cols%&lt;at&gt;Value&lt;openparen&gt;fme_db_operation&lt;closeparen&gt;,MULTIPLE,++fme_table_handling+USE_EXISTING,++fme_selection_group+FME_DISCLOSURE_OPEN Feature Operation&quot; INSERT &quot;GUI ACTIVECHOICE_LOOKUP fme_table_handling Use&lt;space&gt;Existing,USE_EXISTING,fme_table_creation_group%Create&lt;space&gt;If&lt;space&gt;Needed,CREATE_IF_MISSING%Drop&lt;space&gt;and&lt;space&gt;Create,DROP_CREATE%Truncate&lt;space&gt;Existing,TRUNCATE_EXISTING,fme_table_creation_group Table Handling&quot; CREATE_IF_MISSING &quot;GUI OPTIONAL DISCLOSUREGROUP fme_selection_group fme_selection_method Row Selection&quot; &quot;&quot; &quot;GUI OPTIONAL WHOLE_LINE RADIOPARAMETERGROUP fme_selection_method fme_match_columns,MATCH_COLUMNS%fme_where_builder_clause,BUILDER Row Selection Method&quot; MATCH_COLUMNS &quot;GUI WHOLE_LINE ATTRLIST_COMMAS fme_match_columns \&quot; \&quot; Match Columns&quot; &quot;&quot; &quot;GUI WHOLE_LINE TEXT_EDIT_SQL_CFG_OR_ATTR fme_where_builder_clause MODE,WHERE WHERE Clause&quot; &quot;&quot; "
+#!   ATTR_INDEX_TYPES="Indexed Unique"
+#!   ATTR_NAME_INVALID_CHARS=""
+#!   SUPPORTS_FEATURE_TYPE_FANOUT="true"
+#!   ENABLED="true"
+#!   DYNAMIC_FEATURE_TYPES_LIST_ON_MERGE="true"
+#!   DATASET_TYPE="FILE"
+#!   FTTR_TYPE=""
+#!   GENERATE_FME_BUILD_NUM="26589"
+#!   COORDSYS=""
+#!   FANOUT_EXPRESSION=""
+#!   FANOUT_GROUP="NO"
+#! >
+#! <METAFILE_PARAMETER
+#!   NAME="ADVANCED_PARMS"
+#!   VALUE="SQLITE3_IN_BEGIN_SQL SQLITE3_IN_END_SQL SQLITE3_OUT_WRITER_MODE SQLITE3_OUT_ALWAYS_CREATE_FEATURE_TYPES SQLITE3_OUT_TRANSACTION_INTERVAL SQLITE3_OUT_BEGIN_SQL{0} SQLITE3_OUT_END_SQL{0}"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="ALLOW_DATASET_CONFLICT"
+#!   VALUE="YES"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="ATTRIBUTE_READING"
+#!   VALUE="DEFLINE"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="ATTRIBUTE_READING_HISTORIC"
+#!   VALUE="ALL"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="FEATURE_TYPE_DEFAULT_NAME"
+#!   VALUE="Table1"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="FEATURE_TYPE_NAME"
+#!   VALUE="Table"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="READER_DATASET_HINT"
+#!   VALUE="Select the SQLite3 Database file(s)"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="SUPPORTS_ORDERED_FEATURE_TYPE_READING"
+#!   VALUE="yes"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="SUPPORTS_SCHEMA_IN_FEATURE_TYPE_NAME"
+#!   VALUE="NO"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="WRITER_DATASET_HINT"
+#!   VALUE="Specify a name for the SQLite3 Database file"
+#! />
+#! </DATASET>
+#! <DATASET
+#!   IS_SOURCE="false"
+#!   ROLE="WRITER"
+#!   FORMAT="SQLITE3"
+#!   DATASET="$(DestDataset_SQLITE3_4)"
+#!   KEYWORD="SQLITE3_3"
+#!   MULTI_GEOM_ALLOWED="true"
+#!   ATTR_MAX_LENGTH="255"
+#!   ATTR_CASE="ANY"
+#!   FEATURE_TYPE_CASE="ANY"
+#!   FEATURE_TYPE_LENGTH="255"
+#!   FEATURE_TYPE_INVALID_CHARS=""
+#!   ALLOWED_FEAT_TYPES=""
+#!   WRITE_DEFS="true"
+#!   DEFLINE_TEMPLATE="fme_feature_operation INSERT fme_table_handling CREATE_IF_MISSING fme_selection_method MATCH_COLUMNS fme_match_columns &quot;&quot; fme_where_builder_clause &quot;&quot;"
+#!   DEFLINE_ATTRS="true"
+#!   EXPOSABLE_ATTRS="db_type varchar(254) fme_basename varchar(50) fme_color varchar(50) fme_dataset varchar(50) fme_db_operation varchar(8) fme_db_transaction varchar(16) fme_feature_type varchar(50) fme_fill_color varchar(50) fme_geometry varchar(50) fme_primary_axis double fme_rotation double fme_secondary_axis double fme_start_angle double fme_sweep_angle double fme_text_size double fme_text_string varchar(50) fme_type varchar(50) fme_where varchar(254)"
+#!   DEFLINE_PARMS="&quot;GUI OPTIONAL NAMEDGROUP fme_configuration_group fme_configuration_common_group%fme_spatial_group%fme_advanced_group%oracle_advanced_group Table&quot; &quot;&quot; &quot;GUI OPTIONAL NAMEDGROUP fme_configuration_common_group fme_feature_operation%fme_table_handling%mie_pack%oracle_model%fme_update_geometry%fme_selection_group%fme_table_creation_group General&quot; &quot;&quot; &quot;GUI ACTIVECHOICE_LOOKUP fme_feature_operation Insert,INSERT,fme_update_geometry,fme_selection_group,mie_pack%Update,UPDATE,++fme_table_handling+USE_EXISTING,++fme_selection_group+FME_DISCLOSURE_OPEN%Upsert,UPSERT,fme_where_builder_clause,++fme_table_handling+USE_EXISTING,++fme_selection_group+FME_DISCLOSURE_OPEN%Delete,DELETE,++fme_table_handling+USE_EXISTING,fme_update_geometry,++fme_selection_group+FME_DISCLOSURE_OPEN,fme_spatial_group,fme_advanced_group,oracle_sequenced_cols%&lt;at&gt;Value&lt;openparen&gt;fme_db_operation&lt;closeparen&gt;,MULTIPLE,++fme_table_handling+USE_EXISTING,++fme_selection_group+FME_DISCLOSURE_OPEN Feature Operation&quot; INSERT &quot;GUI ACTIVECHOICE_LOOKUP fme_table_handling Use&lt;space&gt;Existing,USE_EXISTING,fme_table_creation_group%Create&lt;space&gt;If&lt;space&gt;Needed,CREATE_IF_MISSING%Drop&lt;space&gt;and&lt;space&gt;Create,DROP_CREATE%Truncate&lt;space&gt;Existing,TRUNCATE_EXISTING,fme_table_creation_group Table Handling&quot; CREATE_IF_MISSING &quot;GUI OPTIONAL DISCLOSUREGROUP fme_selection_group fme_selection_method Row Selection&quot; &quot;&quot; &quot;GUI OPTIONAL WHOLE_LINE RADIOPARAMETERGROUP fme_selection_method fme_match_columns,MATCH_COLUMNS%fme_where_builder_clause,BUILDER Row Selection Method&quot; MATCH_COLUMNS &quot;GUI WHOLE_LINE ATTRLIST_COMMAS fme_match_columns \&quot; \&quot; Match Columns&quot; &quot;&quot; &quot;GUI WHOLE_LINE TEXT_EDIT_SQL_CFG_OR_ATTR fme_where_builder_clause MODE,WHERE WHERE Clause&quot; &quot;&quot; "
+#!   ATTR_INDEX_TYPES="Indexed Unique"
+#!   ATTR_NAME_INVALID_CHARS=""
+#!   SUPPORTS_FEATURE_TYPE_FANOUT="true"
+#!   ENABLED="true"
+#!   DYNAMIC_FEATURE_TYPES_LIST_ON_MERGE="true"
+#!   DATASET_TYPE="FILE"
+#!   FTTR_TYPE=""
+#!   GENERATE_FME_BUILD_NUM="26589"
+#!   COORDSYS=""
+#!   FANOUT_EXPRESSION=""
+#!   FANOUT_GROUP="NO"
+#! >
+#! <METAFILE_PARAMETER
+#!   NAME="ADVANCED_PARMS"
+#!   VALUE="SQLITE3_IN_BEGIN_SQL SQLITE3_IN_END_SQL SQLITE3_OUT_WRITER_MODE SQLITE3_OUT_ALWAYS_CREATE_FEATURE_TYPES SQLITE3_OUT_TRANSACTION_INTERVAL SQLITE3_OUT_BEGIN_SQL{0} SQLITE3_OUT_END_SQL{0}"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="ALLOW_DATASET_CONFLICT"
+#!   VALUE="YES"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="ATTRIBUTE_READING"
+#!   VALUE="DEFLINE"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="ATTRIBUTE_READING_HISTORIC"
+#!   VALUE="ALL"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="FEATURE_TYPE_DEFAULT_NAME"
+#!   VALUE="Table1"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="FEATURE_TYPE_NAME"
+#!   VALUE="Table"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="READER_DATASET_HINT"
+#!   VALUE="Select the SQLite3 Database file(s)"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="SUPPORTS_ORDERED_FEATURE_TYPE_READING"
+#!   VALUE="yes"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="SUPPORTS_SCHEMA_IN_FEATURE_TYPE_NAME"
+#!   VALUE="NO"
+#! />
+#! <METAFILE_PARAMETER
+#!   NAME="WRITER_DATASET_HINT"
+#!   VALUE="Specify a name for the SQLite3 Database file"
+#! />
+#! </DATASET>
 #! </DATASETS>
 #! <DATA_TYPES>
+#! <DATA_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="integer"
+#!   FME_TYPE="fme_int64"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="integer"
+#!   FME_TYPE="fme_int32"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="integer"
+#!   FME_TYPE="fme_uint32"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="integer"
+#!   FME_TYPE="fme_int16"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="integer"
+#!   FME_TYPE="fme_uint16"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="integer"
+#!   FME_TYPE="fme_boolean"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="integer"
+#!   FME_TYPE="fme_int8"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="integer"
+#!   FME_TYPE="fme_uint8"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="text"
+#!   FME_TYPE="fme_buffer"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="text"
+#!   FME_TYPE="fme_xml"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="text"
+#!   FME_TYPE="fme_json"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="blob"
+#!   FME_TYPE="fme_binarybuffer"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="blob"
+#!   FME_TYPE="fme_varbinary(width)"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="blob"
+#!   FME_TYPE="fme_binary(width)"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="text"
+#!   FME_TYPE="fme_datetime"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="text"
+#!   FME_TYPE="fme_date"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="text"
+#!   FME_TYPE="fme_time"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="double"
+#!   FME_TYPE="fme_real64"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="float"
+#!   FME_TYPE="fme_real64"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="float"
+#!   FME_TYPE="fme_real32"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="varchar(width)"
+#!   FME_TYPE="fme_varchar(width)"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="varchar(width)"
+#!   FME_TYPE="fme_char(width)"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="varchar(20)"
+#!   FME_TYPE="fme_uint64"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="real(width,decimal)"
+#!   FME_TYPE="fme_decimal(width,decimal)"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="integer"
+#!   FME_TYPE="fme_int64"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="integer"
+#!   FME_TYPE="fme_int32"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="integer"
+#!   FME_TYPE="fme_uint32"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="integer"
+#!   FME_TYPE="fme_int16"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="integer"
+#!   FME_TYPE="fme_uint16"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="integer"
+#!   FME_TYPE="fme_boolean"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="integer"
+#!   FME_TYPE="fme_int8"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="integer"
+#!   FME_TYPE="fme_uint8"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="text"
+#!   FME_TYPE="fme_buffer"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="text"
+#!   FME_TYPE="fme_xml"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="text"
+#!   FME_TYPE="fme_json"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="blob"
+#!   FME_TYPE="fme_binarybuffer"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="blob"
+#!   FME_TYPE="fme_varbinary(width)"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="blob"
+#!   FME_TYPE="fme_binary(width)"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="text"
+#!   FME_TYPE="fme_datetime"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="text"
+#!   FME_TYPE="fme_date"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="text"
+#!   FME_TYPE="fme_time"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="double"
+#!   FME_TYPE="fme_real64"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="float"
+#!   FME_TYPE="fme_real64"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="float"
+#!   FME_TYPE="fme_real32"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="varchar(width)"
+#!   FME_TYPE="fme_varchar(width)"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="varchar(width)"
+#!   FME_TYPE="fme_char(width)"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="varchar(20)"
+#!   FME_TYPE="fme_uint64"
+#!   FORMAT="SQLITE3"
+#! />
+#! <DATA_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="real(width,decimal)"
+#!   FME_TYPE="fme_decimal(width,decimal)"
+#!   FORMAT="SQLITE3"
+#! />
 #! </DATA_TYPES>
 #! <GEOM_TYPES>
+#! <GEOM_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_no_geom"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_point"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_line"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_area"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_text"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_ellipse"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_arc"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_rectangle"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_rounded_rectangle"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_collection"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_raster"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_surface"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_solid"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="true"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_point_cloud"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_no_geom"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_point"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_line"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_area"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_text"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_ellipse"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_arc"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_rectangle"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_rounded_rectangle"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_collection"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_raster"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_surface"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_solid"
+#!   FORMAT="SQLITE3"
+#! />
+#! <GEOM_TYPE
+#!   IS_SOURCE="false"
+#!   FORMAT_TYPE="db_none"
+#!   FME_TYPE="fme_point_cloud"
+#!   FORMAT="SQLITE3"
+#! />
 #! </GEOM_TYPES>
 #! <FEATURE_TYPES>
+#! <FEATURE_TYPE
+#!   IS_SOURCE="true"
+#!   NODE_NAME="DEPUTE"
+#!   FEATURE_TYPE_NAME=""
+#!   FEATURE_TYPE_NAME_QUALIFIER=""
+#!   IS_EDITABLE="false"
+#!   IDENTIFIER="10"
+#!   POSITION="-615.00279002790035 -263.00033000330006"
+#!   BOUNDING_RECT="-615.00279002790035 -263.00033000330006 436 65"
+#!   ORDER="500000000000000"
+#!   COLLAPSED="true"
+#!   KEYWORD="SQLITE3_1"
+#!   PARMS_EDITED="false"
+#!   ENABLED="true"
+#!   FEAT_GEOMTYPE="db_none"
+#!   HIDDEN_USER_ATTRS=""
+#!   READ_SELECT_ATTRS="true"
+#!   MERGE_FILTER=""
+#!   MERGE_FILTER_TYPE="FILTER_TYPE_GLOB"
+#!   MERGE_FILTER_CASE_SENSITIVE="true"
+#!   DYNAMIC_SCHEMA="false"
+#! >
+#!     <FEAT_GEOMETRY NAME="" TYPE="db_none" SPATIAL_TYPE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="id_depute" ATTR_TYPE="text,Unique" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="prenom" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="nom" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="genre" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="region" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="departement" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="num_circonscription" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="id_groupe" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="sqlite3_reader_table_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="sqlite3_where_clause" PARM_VALUE=""/>
+#! </FEATURE_TYPE>
+#! <FEATURE_TYPE
+#!   IS_SOURCE="true"
+#!   NODE_NAME="GROUPE"
+#!   FEATURE_TYPE_NAME=""
+#!   FEATURE_TYPE_NAME_QUALIFIER=""
+#!   IS_EDITABLE="false"
+#!   IDENTIFIER="11"
+#!   POSITION="-615.00279002790035 -358.00033000330006"
+#!   BOUNDING_RECT="-615.00279002790035 -358.00033000330006 436 65"
+#!   ORDER="500000000000000"
+#!   COLLAPSED="true"
+#!   KEYWORD="SQLITE3_1"
+#!   PARMS_EDITED="false"
+#!   ENABLED="true"
+#!   FEAT_GEOMTYPE="db_none"
+#!   HIDDEN_USER_ATTRS=""
+#!   READ_SELECT_ATTRS="true"
+#!   MERGE_FILTER=""
+#!   MERGE_FILTER_TYPE="FILTER_TYPE_GLOB"
+#!   MERGE_FILTER_CASE_SENSITIVE="true"
+#!   DYNAMIC_SCHEMA="false"
+#! >
+#!     <FEAT_GEOMETRY NAME="" TYPE="db_none" SPATIAL_TYPE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="id_groupe" ATTR_TYPE="text,Unique" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="libelle" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="sqlite3_reader_table_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="sqlite3_where_clause" PARM_VALUE=""/>
+#! </FEATURE_TYPE>
+#! <FEATURE_TYPE
+#!   IS_SOURCE="true"
+#!   NODE_NAME="INTERVENTION"
+#!   FEATURE_TYPE_NAME=""
+#!   FEATURE_TYPE_NAME_QUALIFIER=""
+#!   IS_EDITABLE="false"
+#!   IDENTIFIER="12"
+#!   POSITION="-729.84654002790035 -453.00033000330006"
+#!   BOUNDING_RECT="-729.84654002790035 -453.00033000330006 550.84375 65"
+#!   ORDER="500000000000000"
+#!   COLLAPSED="true"
+#!   KEYWORD="SQLITE3_1"
+#!   PARMS_EDITED="false"
+#!   ENABLED="true"
+#!   FEAT_GEOMTYPE="db_none"
+#!   HIDDEN_USER_ATTRS=""
+#!   READ_SELECT_ATTRS="true"
+#!   MERGE_FILTER=""
+#!   MERGE_FILTER_TYPE="FILTER_TYPE_GLOB"
+#!   MERGE_FILTER_CASE_SENSITIVE="true"
+#!   DYNAMIC_SCHEMA="false"
+#! >
+#!     <FEAT_GEOMETRY NAME="" TYPE="db_none" SPATIAL_TYPE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="id_intervention" ATTR_TYPE="text,Unique" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="id_seance" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="id_depute" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="id_acteur_source" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="nom_orateur" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="civilite" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="ordre_absolu_seance" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="id_syceron" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="code_grammaire" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="est_interruption" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="est_presidence" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="nb_paragraphes" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="nb_mots" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="sqlite3_reader_table_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="sqlite3_where_clause" PARM_VALUE=""/>
+#! </FEATURE_TYPE>
+#! <FEATURE_TYPE
+#!   IS_SOURCE="true"
+#!   NODE_NAME="REJET"
+#!   FEATURE_TYPE_NAME=""
+#!   FEATURE_TYPE_NAME_QUALIFIER=""
+#!   IS_EDITABLE="false"
+#!   IDENTIFIER="13"
+#!   POSITION="-615.00279002790035 -548.00033000330006"
+#!   BOUNDING_RECT="-615.00279002790035 -548.00033000330006 436 65"
+#!   ORDER="500000000000000"
+#!   COLLAPSED="true"
+#!   KEYWORD="SQLITE3_1"
+#!   PARMS_EDITED="false"
+#!   ENABLED="true"
+#!   FEAT_GEOMTYPE="db_none"
+#!   HIDDEN_USER_ATTRS=""
+#!   READ_SELECT_ATTRS="true"
+#!   MERGE_FILTER=""
+#!   MERGE_FILTER_TYPE="FILTER_TYPE_GLOB"
+#!   MERGE_FILTER_CASE_SENSITIVE="true"
+#!   DYNAMIC_SCHEMA="false"
+#! >
+#!     <FEAT_GEOMETRY NAME="" TYPE="db_none" SPATIAL_TYPE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="table_cible" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="cle_source" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="regle" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="motif" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="action" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="source_fichier" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="sqlite3_reader_table_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="sqlite3_where_clause" PARM_VALUE=""/>
+#! </FEATURE_TYPE>
+#! <FEATURE_TYPE
+#!   IS_SOURCE="true"
+#!   NODE_NAME="SCRUTIN"
+#!   FEATURE_TYPE_NAME=""
+#!   FEATURE_TYPE_NAME_QUALIFIER=""
+#!   IS_EDITABLE="false"
+#!   IDENTIFIER="14"
+#!   POSITION="-615.00279002790035 -643.00033000330006"
+#!   BOUNDING_RECT="-615.00279002790035 -643.00033000330006 436 65"
+#!   ORDER="500000000000000"
+#!   COLLAPSED="true"
+#!   KEYWORD="SQLITE3_1"
+#!   PARMS_EDITED="false"
+#!   ENABLED="true"
+#!   FEAT_GEOMTYPE="db_none"
+#!   HIDDEN_USER_ATTRS=""
+#!   READ_SELECT_ATTRS="true"
+#!   MERGE_FILTER=""
+#!   MERGE_FILTER_TYPE="FILTER_TYPE_GLOB"
+#!   MERGE_FILTER_CASE_SENSITIVE="true"
+#!   DYNAMIC_SCHEMA="false"
+#! >
+#!     <FEAT_GEOMETRY NAME="" TYPE="db_none" SPATIAL_TYPE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="id_scrutin" ATTR_TYPE="text,Unique" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="id_seance" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="numero" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="date_scrutin" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="code_type_vote" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="sort_code" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="titre" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="sqlite3_reader_table_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="sqlite3_where_clause" PARM_VALUE=""/>
+#! </FEATURE_TYPE>
+#! <FEATURE_TYPE
+#!   IS_SOURCE="true"
+#!   NODE_NAME="SEANCE"
+#!   FEATURE_TYPE_NAME=""
+#!   FEATURE_TYPE_NAME_QUALIFIER=""
+#!   IS_EDITABLE="false"
+#!   IDENTIFIER="15"
+#!   POSITION="-615.00279002790035 -738.00033000330006"
+#!   BOUNDING_RECT="-615.00279002790035 -738.00033000330006 436 65"
+#!   ORDER="500000000000000"
+#!   COLLAPSED="true"
+#!   KEYWORD="SQLITE3_1"
+#!   PARMS_EDITED="false"
+#!   ENABLED="true"
+#!   FEAT_GEOMTYPE="db_none"
+#!   HIDDEN_USER_ATTRS=""
+#!   READ_SELECT_ATTRS="true"
+#!   MERGE_FILTER=""
+#!   MERGE_FILTER_TYPE="FILTER_TYPE_GLOB"
+#!   MERGE_FILTER_CASE_SENSITIVE="true"
+#!   DYNAMIC_SCHEMA="false"
+#! >
+#!     <FEAT_GEOMETRY NAME="" TYPE="db_none" SPATIAL_TYPE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="id_seance" ATTR_TYPE="text,Unique" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="uid_compte_rendu" ATTR_TYPE="text,Unique" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="date_heure" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="num_seance" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="session" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="sqlite3_reader_table_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="sqlite3_where_clause" PARM_VALUE=""/>
+#! </FEATURE_TYPE>
+#! <FEATURE_TYPE
+#!   IS_SOURCE="true"
+#!   NODE_NAME="VOTE"
+#!   FEATURE_TYPE_NAME=""
+#!   FEATURE_TYPE_NAME_QUALIFIER=""
+#!   IS_EDITABLE="false"
+#!   IDENTIFIER="16"
+#!   POSITION="-615.00279002790035 -833.00033000330006"
+#!   BOUNDING_RECT="-615.00279002790035 -833.00033000330006 436 65"
+#!   ORDER="500000000000000"
+#!   COLLAPSED="true"
+#!   KEYWORD="SQLITE3_1"
+#!   PARMS_EDITED="false"
+#!   ENABLED="true"
+#!   FEAT_GEOMTYPE="db_none"
+#!   HIDDEN_USER_ATTRS=""
+#!   READ_SELECT_ATTRS="true"
+#!   MERGE_FILTER=""
+#!   MERGE_FILTER_TYPE="FILTER_TYPE_GLOB"
+#!   MERGE_FILTER_CASE_SENSITIVE="true"
+#!   DYNAMIC_SCHEMA="false"
+#! >
+#!     <FEAT_GEOMETRY NAME="" TYPE="db_none" SPATIAL_TYPE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="id_scrutin" ATTR_TYPE="text,Unique" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="id_depute" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="id_acteur_source" ATTR_TYPE="text,Unique" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="organe_ref" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="position" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="position_majoritaire" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="par_delegation" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="cause_position_vote" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="a_vote" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="vote_comme_groupe" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="sqlite3_reader_table_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="sqlite3_where_clause" PARM_VALUE=""/>
+#! </FEATURE_TYPE>
+#! <FEATURE_TYPE
+#!   IS_SOURCE="false"
+#!   NODE_NAME="D_DATE_HEURE"
+#!   FEATURE_TYPE_NAME=""
+#!   FEATURE_TYPE_NAME_QUALIFIER=""
+#!   IS_EDITABLE="true"
+#!   IDENTIFIER="17"
+#!   POSITION="4637.0410104101038 -326.00096000960008"
+#!   BOUNDING_RECT="4637.0410104101038 -326.00096000960008 521.515625 65"
+#!   ORDER="500000000000000"
+#!   COLLAPSED="true"
+#!   KEYWORD="SQLITE3_2"
+#!   PARMS_EDITED="false"
+#!   ENABLED="true"
+#!   FEAT_GEOMTYPE="db_none"
+#!   SCHEMA_ATTRIBUTE_SOURCE="1"
+#! >
+#!     <FEAT_GEOMETRY NAME="" TYPE="db_none" SPATIAL_TYPE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="date_heure_id" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="date_heure" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="date" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="heure" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="creneau" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="jour_semaine" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="mois" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="session" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <NON_GUI_DEFLINE_PARM VALUE="fme_constant_feature_type,YES"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_configuration_common_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="fme_configuration_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="fme_feature_operation" PARM_VALUE="INSERT"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_match_columns" PARM_VALUE="&lt;Unused&gt;"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_selection_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="fme_selection_method" PARM_VALUE="&lt;Unused&gt;"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_table_handling" PARM_VALUE="DROP_CREATE"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_where_builder_clause" PARM_VALUE="&lt;Unused&gt;"/>
+#! </FEATURE_TYPE>
+#! <FEATURE_TYPE
+#!   IS_SOURCE="false"
+#!   NODE_NAME="D_DEPUTE"
+#!   FEATURE_TYPE_NAME=""
+#!   FEATURE_TYPE_NAME_QUALIFIER=""
+#!   IS_EDITABLE="true"
+#!   IDENTIFIER="18"
+#!   POSITION="4637.0410104101038 -484.00549005490018"
+#!   BOUNDING_RECT="4637.0410104101038 -484.00549005490018 436 65"
+#!   ORDER="500000000000000"
+#!   COLLAPSED="true"
+#!   KEYWORD="SQLITE3_2"
+#!   PARMS_EDITED="false"
+#!   ENABLED="true"
+#!   FEAT_GEOMTYPE="db_none"
+#!   SCHEMA_ATTRIBUTE_SOURCE="1"
+#! >
+#!     <FEAT_GEOMETRY NAME="" TYPE="db_none" SPATIAL_TYPE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="depute_id" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="genre" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="groupe_id" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="groupe_abrege" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="num_circonscription" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="departement" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="region" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <NON_GUI_DEFLINE_PARM VALUE="fme_constant_feature_type,YES"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_configuration_common_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="fme_configuration_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="fme_feature_operation" PARM_VALUE="INSERT"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_match_columns" PARM_VALUE="&lt;Unused&gt;"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_selection_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="fme_selection_method" PARM_VALUE="&lt;Unused&gt;"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_table_handling" PARM_VALUE="DROP_CREATE"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_where_builder_clause" PARM_VALUE="&lt;Unused&gt;"/>
+#! </FEATURE_TYPE>
+#! <FEATURE_TYPE
+#!   IS_SOURCE="false"
+#!   NODE_NAME="D_GROUPE"
+#!   FEATURE_TYPE_NAME=""
+#!   FEATURE_TYPE_NAME_QUALIFIER=""
+#!   IS_EDITABLE="true"
+#!   IDENTIFIER="20"
+#!   POSITION="4637.0410104101038 -615.00195001950033"
+#!   BOUNDING_RECT="4637.0410104101038 -615.00195001950033 436 65"
+#!   ORDER="500000000000000"
+#!   COLLAPSED="true"
+#!   KEYWORD="SQLITE3_2"
+#!   PARMS_EDITED="false"
+#!   ENABLED="true"
+#!   FEAT_GEOMTYPE="db_none"
+#!   SCHEMA_ATTRIBUTE_SOURCE="1"
+#! >
+#!     <FEAT_GEOMETRY NAME="" TYPE="db_none" SPATIAL_TYPE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="groupe_id" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="groupe_abrege" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="groupe_complet" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <NON_GUI_DEFLINE_PARM VALUE="fme_constant_feature_type,YES"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_configuration_common_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="fme_configuration_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="fme_feature_operation" PARM_VALUE="INSERT"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_match_columns" PARM_VALUE="&lt;Unused&gt;"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_selection_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="fme_selection_method" PARM_VALUE="&lt;Unused&gt;"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_table_handling" PARM_VALUE="DROP_CREATE"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_where_builder_clause" PARM_VALUE="&lt;Unused&gt;"/>
+#! </FEATURE_TYPE>
+#! <FEATURE_TYPE
+#!   IS_SOURCE="false"
+#!   NODE_NAME="F_INTERRUPTION"
+#!   FEATURE_TYPE_NAME=""
+#!   FEATURE_TYPE_NAME_QUALIFIER=""
+#!   IS_EDITABLE="true"
+#!   IDENTIFIER="21"
+#!   POSITION="4637.0410104101038 -761.00246002460005"
+#!   BOUNDING_RECT="4637.0410104101038 -761.00246002460005 547.9375 65"
+#!   ORDER="500000000000000"
+#!   COLLAPSED="true"
+#!   KEYWORD="SQLITE3_2"
+#!   PARMS_EDITED="false"
+#!   ENABLED="true"
+#!   FEAT_GEOMTYPE="db_none"
+#!   SCHEMA_ATTRIBUTE_SOURCE="1"
+#! >
+#!     <FEAT_GEOMETRY NAME="" TYPE="db_none" SPATIAL_TYPE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="interruption_id" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="date_heure_id" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="depute_interrompant_id" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="depute_interrompu_id" ATTR_TYPE="integer,Indexed" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="groupe_id" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="nb_interruptions" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="nb_mots" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <NON_GUI_DEFLINE_PARM VALUE="fme_constant_feature_type,YES"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_configuration_common_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="fme_configuration_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="fme_feature_operation" PARM_VALUE="INSERT"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_match_columns" PARM_VALUE="&lt;Unused&gt;"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_selection_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="fme_selection_method" PARM_VALUE="&lt;Unused&gt;"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_table_handling" PARM_VALUE="DROP_CREATE"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_where_builder_clause" PARM_VALUE="&lt;Unused&gt;"/>
+#! </FEATURE_TYPE>
+#! <FEATURE_TYPE
+#!   IS_SOURCE="false"
+#!   NODE_NAME="F_INTERVENTION"
+#!   FEATURE_TYPE_NAME=""
+#!   FEATURE_TYPE_NAME_QUALIFIER=""
+#!   IS_EDITABLE="true"
+#!   IDENTIFIER="22"
+#!   POSITION="4637.0410104101038 -909.00549005490018"
+#!   BOUNDING_RECT="4637.0410104101038 -909.00549005490018 545.03125 65"
+#!   ORDER="500000000000000"
+#!   COLLAPSED="true"
+#!   KEYWORD="SQLITE3_2"
+#!   PARMS_EDITED="false"
+#!   ENABLED="true"
+#!   FEAT_GEOMTYPE="db_none"
+#!   SCHEMA_ATTRIBUTE_SOURCE="1"
+#! >
+#!     <FEAT_GEOMETRY NAME="" TYPE="db_none" SPATIAL_TYPE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="intervention_id" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="date_heure_id" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="depute_id" ATTR_TYPE="integer,Indexed" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="groupe_id" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="nb_interventions" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="nb_mots" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <NON_GUI_DEFLINE_PARM VALUE="fme_constant_feature_type,YES"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_configuration_common_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="fme_configuration_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="fme_feature_operation" PARM_VALUE="INSERT"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_match_columns" PARM_VALUE="&lt;Unused&gt;"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_selection_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="fme_selection_method" PARM_VALUE="&lt;Unused&gt;"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_table_handling" PARM_VALUE="DROP_CREATE"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_where_builder_clause" PARM_VALUE="&lt;Unused&gt;"/>
+#! </FEATURE_TYPE>
+#! <FEATURE_TYPE
+#!   IS_SOURCE="false"
+#!   NODE_NAME="F_VOTE"
+#!   FEATURE_TYPE_NAME=""
+#!   FEATURE_TYPE_NAME_QUALIFIER=""
+#!   IS_EDITABLE="true"
+#!   IDENTIFIER="23"
+#!   POSITION="4637.0410104101038 -1035.003300033"
+#!   BOUNDING_RECT="4637.0410104101038 -1035.003300033 436 65"
+#!   ORDER="500000000000000"
+#!   COLLAPSED="true"
+#!   KEYWORD="SQLITE3_2"
+#!   PARMS_EDITED="false"
+#!   ENABLED="true"
+#!   FEAT_GEOMTYPE="db_none"
+#!   SCHEMA_ATTRIBUTE_SOURCE="1"
+#! >
+#!     <FEAT_GEOMETRY NAME="" TYPE="db_none" SPATIAL_TYPE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="vote_id" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="date_heure_id" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="depute_id" ATTR_TYPE="integer,Indexed" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="groupe_id" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="scrutin_ref" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="type_scrutin" ATTR_TYPE="text" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="a_vote" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <FEAT_ATTRIBUTE ATTR_NAME="a_vote_comme_groupe" ATTR_TYPE="integer" ATTR_HAS_PORT="true" ATTR_VALUE=""/>
+#!     <NON_GUI_DEFLINE_PARM VALUE="fme_constant_feature_type,YES"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_configuration_common_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="fme_configuration_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="fme_feature_operation" PARM_VALUE="INSERT"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_match_columns" PARM_VALUE="&lt;Unused&gt;"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_selection_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="fme_selection_method" PARM_VALUE="&lt;Unused&gt;"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_table_handling" PARM_VALUE="DROP_CREATE"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_where_builder_clause" PARM_VALUE="&lt;Unused&gt;"/>
+#! </FEATURE_TYPE>
+#! <FEATURE_TYPE
+#!   IS_SOURCE="false"
+#!   NODE_NAME="Rejet"
+#!   FEATURE_TYPE_NAME=""
+#!   FEATURE_TYPE_NAME_QUALIFIER=""
+#!   IS_EDITABLE="true"
+#!   IDENTIFIER="24"
+#!   POSITION="4020.0402004020038 -1190.0096000960011"
+#!   BOUNDING_RECT="4020.0402004020038 -1190.0096000960011 -1 -1"
+#!   ORDER="500000000000000"
+#!   COLLAPSED="true"
+#!   KEYWORD="SQLITE3_3"
+#!   PARMS_EDITED="false"
+#!   ENABLED="true"
+#!   FEAT_GEOMTYPE=""
+#!   SCHEMA_ATTRIBUTE_SOURCE="1"
+#! >
+#!     <FEAT_GEOMETRY NAME="" TYPE="" SPATIAL_TYPE=""/>
+#!     <NON_GUI_DEFLINE_PARM VALUE="fme_constant_feature_type,YES"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_configuration_common_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="fme_configuration_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="fme_feature_operation" PARM_VALUE="INSERT"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_match_columns" PARM_VALUE="&lt;Unused&gt;"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_selection_group" PARM_VALUE=""/>
+#!     <DEFLINE_PARM PARM_NAME="fme_selection_method" PARM_VALUE="&lt;Unused&gt;"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_table_handling" PARM_VALUE="DROP_CREATE"/>
+#!     <DEFLINE_PARM PARM_NAME="fme_where_builder_clause" PARM_VALUE="&lt;Unused&gt;"/>
+#! </FEATURE_TYPE>
 #! </FEATURE_TYPES>
 #! <FMESERVER>
+#! <READER_DATASETS>
+#! <DATASET
+#!   NAME="SQLITE3_1"
+#!   OVERRIDE="-SQLITE3_1_DATASET"
+#!   DATASET="SQLITE3_1/silver.sqlite"
+#! />
+#! </READER_DATASETS>
+#! <WRITER_DATASETS>
+#! <DATASET
+#!   NAME="SQLITE3_2"
+#!   OVERRIDE="-SQLITE3_2_DATASET"
+#!   DATASET="SQLITE3_2/gold.sqlite"
+#! />
+#! <DATASET
+#!   NAME="SQLITE3_3"
+#!   OVERRIDE="-SQLITE3_3_DATASET"
+#!   DATASET="SQLITE3_3/gold_rejet.sqlite"
+#! />
+#! </WRITER_DATASETS>
 #! </FMESERVER>
 #! <GLOBAL_PARAMETERS>
+#! <GLOBAL_PARAMETER
+#!   GUI_LINE="GUI MULTIFILE SourceDataset_SQLITE3 INCLUDE_WEB_BROWSER%SQLite_Database_Files(*.sqlite;*.db;*.sl3;*.gpkg)|*.sqlite;*.db;*.sl3;*.gpkg|SQLite_Database_Files(*.sqlite)|*.sqlite|SQLite_Database_Files(*.db)|*.db|SQLite_Database_Files(*.sl3)|*.sl3|SQLite_Database_Files(*.gpkg)|*.gpkg|Archive_Files(*.7z;*.7zip;*.rar;*.rvz;*.tar;*.tar.bz2;*.tar.gz;*.tgz;*.zip;*.zipx)|*.7z;*.7zip;*.rar;*.rvz;*.tar;*.tar.bz2;*.tar.gz;*.tgz;*.zip;*.zipx|Compressed_Files(*.bz2;*.gz)|*.bz2;*.gz|All_files(*)|* SQLite Database"
+#!   DEFAULT_VALUE="/Users/nicolas/nicolas/SDSP/data_management/Projet/assemblee/data_an_m2/data/silver/silver.sqlite"
+#!   IS_STAND_ALONE="false"
+#! />
+#! <GLOBAL_PARAMETER
+#!   GUI_LINE="GUI FILENAME DestDataset_SQLITE3_4 SQLite_Database_Files(*.sqlite;*.db;*.sl3;*.gpkg)|*.sqlite;*.db;*.sl3;*.gpkg|SQLite_Database_Files(*.sqlite)|*.sqlite|SQLite_Database_Files(*.db)|*.db|SQLite_Database_Files(*.sl3)|*.sl3|SQLite_Database_Files(*.gpkg)|*.gpkg|All_files(*)|* SQLite Database"
+#!   DEFAULT_VALUE="/Users/nicolas/nicolas/SDSP/data_management/Projet/assemblee/data_an_m2/data/gold/gold_rejet.sqlite"
+#!   IS_STAND_ALONE="false"
+#! />
+#! <GLOBAL_PARAMETER
+#!   GUI_LINE="GUI FILENAME DestDataset_SQLITE3 SQLite_Database_Files(*.sqlite;*.db;*.sl3;*.gpkg)|*.sqlite;*.db;*.sl3;*.gpkg|SQLite_Database_Files(*.sqlite)|*.sqlite|SQLite_Database_Files(*.db)|*.db|SQLite_Database_Files(*.sl3)|*.sl3|SQLite_Database_Files(*.gpkg)|*.gpkg|All_files(*)|* SQLite Database"
+#!   DEFAULT_VALUE="/Users/nicolas/nicolas/SDSP/data_management/Projet/assemblee/data_an_m2/data/gold/gold.sqlite"
+#!   IS_STAND_ALONE="false"
+#! />
 #! </GLOBAL_PARAMETERS>
 #! <USER_PARAMETERS
-#!   FORM="eyJwYXJhbWV0ZXJzIjpbXX0="
+#!   FORM="eyJwYXJhbWV0ZXJzIjpbeyJuYW1lIjoiU291cmNlRGF0YXNldF9TUUxJVEUzIiwicHJvbXB0IjoiU1FMaXRlIERhdGFiYXNlIiwidmFsdWVUeXBlIjoic3RyaW5nIiwiZGVmYXVsdFZhbHVlIjoiL1VzZXJzL25pY29sYXMvbmljb2xhcy9TRFNQL2RhdGFfbWFuYWdlbWVudC9Qcm9qZXQvYXNzZW1ibGVlL2RhdGFfYW5fbTIvZGF0YS9zaWx2ZXIvc2lsdmVyLnNxbGl0ZSIsInR5cGUiOiJmaWxlIiwiYWNjZXNzTW9kZSI6InJlYWQiLCJpdGVtc1RvU2VsZWN0IjoiZmlsZXMiLCJzZWxlY3RNdWx0aXBsZSI6dHJ1ZSwidmFsaWRhdGVFeGlzdGVuY2UiOmZhbHNlLCJmaWx0ZXJzIjpbeyJmaWx0ZXIiOlsiKi5zcWxpdGUiLCIqLmRiIiwiKi5zbDMiLCIqLmdwa2ciXSwiZGVzY3JpcHRpb24iOiJTUUxpdGUgRGF0YWJhc2UgRmlsZXMifSx7ImZpbHRlciI6WyIqLnNxbGl0ZSJdLCJkZXNjcmlwdGlvbiI6IlNRTGl0ZSBEYXRhYmFzZSBGaWxlcyJ9LHsiZmlsdGVyIjpbIiouZGIiXSwiZGVzY3JpcHRpb24iOiJTUUxpdGUgRGF0YWJhc2UgRmlsZXMifSx7ImZpbHRlciI6WyIqLnNsMyJdLCJkZXNjcmlwdGlvbiI6IlNRTGl0ZSBEYXRhYmFzZSBGaWxlcyJ9LHsiZmlsdGVyIjpbIiouZ3BrZyJdLCJkZXNjcmlwdGlvbiI6IlNRTGl0ZSBEYXRhYmFzZSBGaWxlcyJ9LHsiZmlsdGVyIjpbIiouN3oiLCIqLjd6aXAiLCIqLnJhciIsIioucnZ6IiwiKi50YXIiLCIqLnRhci5iejIiLCIqLnRhci5neiIsIioudGd6IiwiKi56aXAiLCIqLnppcHgiXSwiZGVzY3JpcHRpb24iOiJBcmNoaXZlIEZpbGVzIn0seyJmaWx0ZXIiOlsiKi5iejIiLCIqLmd6Il0sImRlc2NyaXB0aW9uIjoiQ29tcHJlc3NlZCBGaWxlcyJ9LHsiZmlsdGVyIjpbIioiXSwiZGVzY3JpcHRpb24iOiJBbGwgZmlsZXMifV0sImluY2x1ZGVXZWJCcm93c2VyIjp0cnVlfSx7Im5hbWUiOiJEZXN0RGF0YXNldF9TUUxJVEUzXzQiLCJwcm9tcHQiOiJTUUxpdGUgRGF0YWJhc2UiLCJ2YWx1ZVR5cGUiOiJzdHJpbmciLCJkZWZhdWx0VmFsdWUiOiIvVXNlcnMvbmljb2xhcy9uaWNvbGFzL1NEU1AvZGF0YV9tYW5hZ2VtZW50L1Byb2pldC9hc3NlbWJsZWUvZGF0YV9hbl9tMi9kYXRhL2dvbGQvZ29sZF9yZWpldC5zcWxpdGUiLCJ0eXBlIjoiZmlsZSIsImFjY2Vzc01vZGUiOiJ3cml0ZSIsIml0ZW1zVG9TZWxlY3QiOiJmaWxlcyIsInNlbGVjdE11bHRpcGxlIjpmYWxzZSwidmFsaWRhdGVFeGlzdGVuY2UiOmZhbHNlLCJmaWx0ZXJzIjpbeyJmaWx0ZXIiOlsiKi5zcWxpdGUiLCIqLmRiIiwiKi5zbDMiLCIqLmdwa2ciXSwiZGVzY3JpcHRpb24iOiJTUUxpdGUgRGF0YWJhc2UgRmlsZXMifSx7ImZpbHRlciI6WyIqLnNxbGl0ZSJdLCJkZXNjcmlwdGlvbiI6IlNRTGl0ZSBEYXRhYmFzZSBGaWxlcyJ9LHsiZmlsdGVyIjpbIiouZGIiXSwiZGVzY3JpcHRpb24iOiJTUUxpdGUgRGF0YWJhc2UgRmlsZXMifSx7ImZpbHRlciI6WyIqLnNsMyJdLCJkZXNjcmlwdGlvbiI6IlNRTGl0ZSBEYXRhYmFzZSBGaWxlcyJ9LHsiZmlsdGVyIjpbIiouZ3BrZyJdLCJkZXNjcmlwdGlvbiI6IlNRTGl0ZSBEYXRhYmFzZSBGaWxlcyJ9LHsiZmlsdGVyIjpbIioiXSwiZGVzY3JpcHRpb24iOiJBbGwgZmlsZXMifV19LHsibmFtZSI6IkRlc3REYXRhc2V0X1NRTElURTMiLCJwcm9tcHQiOiJTUUxpdGUgRGF0YWJhc2UiLCJ2YWx1ZVR5cGUiOiJzdHJpbmciLCJkZWZhdWx0VmFsdWUiOiIvVXNlcnMvbmljb2xhcy9uaWNvbGFzL1NEU1AvZGF0YV9tYW5hZ2VtZW50L1Byb2pldC9hc3NlbWJsZWUvZGF0YV9hbl9tMi9kYXRhL2dvbGQvZ29sZC5zcWxpdGUiLCJ0eXBlIjoiZmlsZSIsImFjY2Vzc01vZGUiOiJ3cml0ZSIsIml0ZW1zVG9TZWxlY3QiOiJmaWxlcyIsInNlbGVjdE11bHRpcGxlIjpmYWxzZSwidmFsaWRhdGVFeGlzdGVuY2UiOmZhbHNlLCJmaWx0ZXJzIjpbeyJmaWx0ZXIiOlsiKi5zcWxpdGUiLCIqLmRiIiwiKi5zbDMiLCIqLmdwa2ciXSwiZGVzY3JpcHRpb24iOiJTUUxpdGUgRGF0YWJhc2UgRmlsZXMifSx7ImZpbHRlciI6WyIqLnNxbGl0ZSJdLCJkZXNjcmlwdGlvbiI6IlNRTGl0ZSBEYXRhYmFzZSBGaWxlcyJ9LHsiZmlsdGVyIjpbIiouZGIiXSwiZGVzY3JpcHRpb24iOiJTUUxpdGUgRGF0YWJhc2UgRmlsZXMifSx7ImZpbHRlciI6WyIqLnNsMyJdLCJkZXNjcmlwdGlvbiI6IlNRTGl0ZSBEYXRhYmFzZSBGaWxlcyJ9LHsiZmlsdGVyIjpbIiouZ3BrZyJdLCJkZXNjcmlwdGlvbiI6IlNRTGl0ZSBEYXRhYmFzZSBGaWxlcyJ9LHsiZmlsdGVyIjpbIioiXSwiZGVzY3JpcHRpb24iOiJBbGwgZmlsZXMifV19XX0="
 #! >
 #! <PARAMETER_INFO>
+#!     <INFO NAME="SourceDataset_SQLITE3" 
+#!   DEFAULT_VALUE="/Users/nicolas/nicolas/SDSP/data_management/Projet/assemblee/data_an_m2/data/silver/silver.sqlite"
+#!   SCOPE="DEPENDENT"
+#!   GENERATED_GUI_LINE="true"
+#!   GUI_LINE="GUI MULTIFILE SourceDataset_SQLITE3 INCLUDE_WEB_BROWSER%SQLite_Database_Files(*.sqlite;*.db;*.sl3;*.gpkg)|*.sqlite;*.db;*.sl3;*.gpkg|SQLite_Database_Files(*.sqlite)|*.sqlite|SQLite_Database_Files(*.db)|*.db|SQLite_Database_Files(*.sl3)|*.sl3|SQLite_Database_Files(*.gpkg)|*.gpkg|Archive_Files(*.7z;*.7zip;*.rar;*.rvz;*.tar;*.tar.bz2;*.tar.gz;*.tgz;*.zip;*.zipx)|*.7z;*.7zip;*.rar;*.rvz;*.tar;*.tar.bz2;*.tar.gz;*.tgz;*.zip;*.zipx|Compressed_Files(*.bz2;*.gz)|*.bz2;*.gz|All_files(*)|* SQLite Database"
+#! />
+#!     <INFO NAME="DestDataset_SQLITE3_4" 
+#!   DEFAULT_VALUE="/Users/nicolas/nicolas/SDSP/data_management/Projet/assemblee/data_an_m2/data/gold/gold_rejet.sqlite"
+#!   SCOPE="DEPENDENT"
+#!   GENERATED_GUI_LINE="true"
+#!   GUI_LINE="GUI FILENAME DestDataset_SQLITE3_4 SQLite_Database_Files(*.sqlite;*.db;*.sl3;*.gpkg)|*.sqlite;*.db;*.sl3;*.gpkg|SQLite_Database_Files(*.sqlite)|*.sqlite|SQLite_Database_Files(*.db)|*.db|SQLite_Database_Files(*.sl3)|*.sl3|SQLite_Database_Files(*.gpkg)|*.gpkg|All_files(*)|* SQLite Database"
+#! />
+#!     <INFO NAME="DestDataset_SQLITE3" 
+#!   DEFAULT_VALUE="/Users/nicolas/nicolas/SDSP/data_management/Projet/assemblee/data_an_m2/data/gold/gold.sqlite"
+#!   SCOPE="DEPENDENT"
+#!   GENERATED_GUI_LINE="true"
+#!   GUI_LINE="GUI FILENAME DestDataset_SQLITE3 SQLite_Database_Files(*.sqlite;*.db;*.sl3;*.gpkg)|*.sqlite;*.db;*.sl3;*.gpkg|SQLite_Database_Files(*.sqlite)|*.sqlite|SQLite_Database_Files(*.db)|*.db|SQLite_Database_Files(*.sl3)|*.sl3|SQLite_Database_Files(*.gpkg)|*.gpkg|All_files(*)|* SQLite Database"
+#! />
 #! </PARAMETER_INFO>
 #! </USER_PARAMETERS>
 #! <COMMENTS>
@@ -103,6 +1298,8 @@
 #! >
 #!     <OUTPUT_FEAT NAME="OUTPUT"/>
 #!     <FEAT_COLLAPSED COLLAPSED="0"/>
+#!     <XFORM_ATTR ATTR_NAME="id_groupe" IS_USER_CREATED="false" FEAT_INDEX="0" />
+#!     <XFORM_ATTR ATTR_NAME="libelle" IS_USER_CREATED="false" FEAT_INDEX="0" />
 #!     <XFORM_PARM PARM_NAME="ATTRIBUTE_GRP" PARM_VALUE=""/>
 #!     <XFORM_PARM PARM_NAME="ATTRIBUTE_HANDLING" PARM_VALUE=""/>
 #!     <XFORM_PARM PARM_NAME="ATTR_TABLE" PARM_VALUE=""/>
@@ -315,6 +1512,21 @@
 #! </TRANSFORMER>
 #! </TRANSFORMERS>
 #! <FEAT_LINKS>
+#! <FEAT_LINK
+#!   IDENTIFIER="19"
+#!   SOURCE_NODE="11"
+#!   TARGET_NODE="2"
+#!   SOURCE_PORT_DESC="-1"
+#!   TARGET_PORT_DESC="fi 0 "
+#!   ENABLED="true"
+#!   EXECUTION_IDX="0"
+#!   HIDDEN="false"
+#!   COLOUR="0.050980392156862744,0.050980392156862744,0.047058823529411764,1"
+#!   PEN_WIDTH="4"
+#!   PEN_STYLE="1"
+#!   LINK_STYLE_NAME="&lt;Default&gt;"
+#!   EXTRA_POINTS=""
+#! />
 #! </FEAT_LINKS>
 #! <BREAKPOINTS>
 #! </BREAKPOINTS>
@@ -328,13 +1540,252 @@
 
 FME_PYTHON_VERSION 314
 ARCGIS_COMPATIBILITY ARCGIS_AUTO
+GUI IGNORE SourceDataset_SQLITE3_1,SQLITE3_IN_FME_CONNECTION_GROUP_SQLITE3_1,SQLITE3_IN_FME_GROUP_NAMED1_SQLITE3_1,SQLITE3_IN_SPATIAL_GROUP_SQLITE3_1,SQLITE3_IN_COORDINATE_SYSTEM_SQLITE3_1,SQLITE3_IN_ADVANCED_SQLITE3_1,SQLITE3_IN_BEGIN_SQL_SQLITE3_1,SQLITE3_IN_END_SQL_SQLITE3_1,SQLITE3_IN_NETWORK_AUTHENTICATION_SQLITE3_1,DestDataset_SQLITE3_2,SQLITE3_OUT_FME_CONNECTION_GROUP_SQLITE3_2,SQLITE3_OUT_OVERWRITE_FILE_SQLITE3_2,SQLITE3_OUT_DATASET_TEMPLATE_SQLITE3_2,SQLITE3_OUT_SPATIAL_GROUP_SQLITE3_2,SQLITE3_OUT_COORDINATE_SYSTEM_SQLITE3_2,SQLITE3_OUT_ADVANCED_SQLITE3_2,SQLITE3_OUT_WRITER_MODE_SQLITE3_2,SQLITE3_OUT_TRANSACTION_INTERVAL_SQLITE3_2,SQLITE3_OUT_BEGIN_SQL{0}_SQLITE3_2,SQLITE3_OUT_END_SQL{0}_SQLITE3_2,SQLITE3_OUT_ALWAYS_CREATE_FEATURE_TYPES_SQLITE3_2,DestDataset_SQLITE3_3,SQLITE3_OUT_FME_CONNECTION_GROUP_SQLITE3_3,SQLITE3_OUT_OVERWRITE_FILE_SQLITE3_3,SQLITE3_OUT_DATASET_TEMPLATE_SQLITE3_3,SQLITE3_OUT_SPATIAL_GROUP_SQLITE3_3,SQLITE3_OUT_COORDINATE_SYSTEM_SQLITE3_3,SQLITE3_OUT_ADVANCED_SQLITE3_3,SQLITE3_OUT_WRITER_MODE_SQLITE3_3,SQLITE3_OUT_TRANSACTION_INTERVAL_SQLITE3_3,SQLITE3_OUT_BEGIN_SQL{0}_SQLITE3_3,SQLITE3_OUT_END_SQL{0}_SQLITE3_3,SQLITE3_OUT_ALWAYS_CREATE_FEATURE_TYPES_SQLITE3_3
+# ============================================================================
+DEFAULT_MACRO SourceDataset_SQLITE3 /Users/nicolas/nicolas/SDSP/data_management/Projet/assemblee/data_an_m2/data/silver/silver.sqlite
+DEFAULT_MACRO DestDataset_SQLITE3_4 /Users/nicolas/nicolas/SDSP/data_management/Projet/assemblee/data_an_m2/data/gold/gold_rejet.sqlite
+DEFAULT_MACRO DestDataset_SQLITE3 /Users/nicolas/nicolas/SDSP/data_management/Projet/assemblee/data_an_m2/data/gold/gold.sqlite
+# ============================================================================
+INCLUDE [ if {{$(SourceDataset_SQLITE3$encode)} == {}} { puts_real {Parameter 'SourceDataset_SQLITE3' must be given a value.}; exit 1; }; ]
+INCLUDE [ if {{$(DestDataset_SQLITE3_4$encode)} == {}} { puts_real {Parameter 'DestDataset_SQLITE3_4' must be given a value.}; exit 1; }; ]
+INCLUDE [ if {{$(DestDataset_SQLITE3$encode)} == {}} { puts_real {Parameter 'DestDataset_SQLITE3' must be given a value.}; exit 1; }; ]
 #! START_HEADER
 #! START_WB_HEADER
 READER_TYPE MULTI_READER
+MULTI_READER_TYPE{0} SQLITE3
+MULTI_READER_KEYWORD{0} SQLITE3_1
+MULTI_READER_GEN_DIRECTIVES{0} EXPOSE_ATTRS_GROUP,,TABLELIST,,SUPPORT_INTERNATIONALIZATION,YES,_MERGE_SCHEMAS,YES,QUERY_FEATURE_TYPES_FOR_MERGE_FILTERS,Yes,CREATE_FEATURE_TABLES_FROM_DATA,No,COORDINATE_SYSTEM,,ADVANCED,,SPATIAL_GROUP,,SQLITE3_EXPOSE_FORMAT_ATTRS,,BEGIN_SQL,,END_SQL,
 WRITER_TYPE MULTI_WRITER
-WRITER_KEYWORD MULTI_DEST
-MULTI_DEST_DATASET null
+WRITER_KEYWORD PRIMARY_DEST
+PRIMARY_DEST_DATASET_ORDER BY_ID
+PRIMARY_DEST_FIRST_WRITER_ID 0
+PRIMARY_DEST_TYPE{0} SQLITE3
+PRIMARY_DEST_KEYWORD{0} SQLITE3_2
+PRIMARY_DEST_GEN_DIRECTIVES{0} DESTINATION_DATASETTYPE_VALIDATION,Yes,SUPPORT_INTERNATIONALIZATION,YES,DATASET_TEMPLATE,,CASE_CONTROL_FT_NAMES,none,END_SQL<opencurly>0<closecurly>,,BEGIN_SQL<opencurly>0<closecurly>,,COORDINATE_SYSTEM,,ADVANCED,,SPATIAL_GROUP,,ADD_WRITER_NEXT_ACTION,import,OVERWRITE_FILE,No,CASE_CONTROL_ATTR_NAMES,none,ENCODING,utf-8,TRANSACTION_INTERVAL,500,COORDINATE_SYSTEM_GRANULARITY,FEATURE,WRITER_MODE,INSERT,ALWAYS_CREATE_FEATURE_TYPES,NO
+PRIMARY_DEST_TYPE{1} SQLITE3
+PRIMARY_DEST_KEYWORD{1} SQLITE3_3
+PRIMARY_DEST_GEN_DIRECTIVES{1} DESTINATION_DATASETTYPE_VALIDATION,Yes,SUPPORT_INTERNATIONALIZATION,YES,DATASET_TEMPLATE,,CASE_CONTROL_FT_NAMES,none,END_SQL<opencurly>0<closecurly>,,BEGIN_SQL<opencurly>0<closecurly>,,COORDINATE_SYSTEM,,ADVANCED,,SPATIAL_GROUP,,ADD_WRITER_NEXT_ACTION,manual,OVERWRITE_FILE,No,CASE_CONTROL_ATTR_NAMES,none,ENCODING,utf-8,TRANSACTION_INTERVAL,500,COORDINATE_SYSTEM_GRANULARITY,FEATURE,WRITER_MODE,INSERT,ALWAYS_CREATE_FEATURE_TYPES,NO
 #! END_WB_HEADER
+#! START_WB_HEADER
+MACRO WB_KEYWORD "SQLITE3_1"
+#! END_WB_HEADER
+#! START_SOURCE_HEADER SQLITE3 SQLITE3_1
+# ============================================================================
+# First get the dataset for the database.
+# The dataset this mapping file was generated from was:
+#! END_SOURCE_HEADER
+#! START_WB_HEADER
+DEFAULT_MACRO SourceDataset
+INCLUDE [ if {{$(SourceDataset)} != ""} {                        \
+ puts {DEFAULT_MACRO SourceDataset_SQLITE3_1 $(SourceDataset)}     \
+ } ]
+#! END_WB_HEADER
+#! START_SOURCE_HEADER SQLITE3 SQLITE3_1
+DEFAULT_MACRO SourceDataset_SQLITE3_1 $(SourceDataset_SQLITE3)
+GUI MULTIFILE SourceDataset_SQLITE3_1 SQLite_Database_Files(*.sqlite;*.db;*.sl3;*.gpkg)|*.sqlite;*.db;*.sl3;*.gpkg|SQLite_Database_Files(*.sqlite)|*.sqlite|SQLite_Database_Files(*.db)|*.db|SQLite_Database_Files(*.sl3)|*.sl3|SQLite_Database_Files(*.gpkg)|*.gpkg|All_files(*)|* SQLite Database
+DEFAULT_MACRO SQLITE3_IN_QUERY_FEATURE_TYPES_FOR_MERGE_FILTERS_SQLITE3_1 Yes
+SQLITE3_1_QUERY_FEATURE_TYPES_FOR_MERGE_FILTERS "$(SQLITE3_IN_QUERY_FEATURE_TYPES_FOR_MERGE_FILTERS_SQLITE3_1)"
+DEFAULT_MACRO SQLITE3_IN_FME_CONNECTION_GROUP_SQLITE3_1 
+GUI OPTIONAL DISCLOSUREGROUP SQLITE3_IN_FME_CONNECTION_GROUP_SQLITE3_1 SQLITE3_IN_NAMED_CONNECTION Database Connection
+DEFAULT_MACRO SQLITE3_IN_FME_GROUP_NAMED1_SQLITE3_1 
+GUI OPTIONAL DISCLOSUREGROUP SQLITE3_IN_FME_GROUP_NAMED1_SQLITE3_1 SQLITE3_IN_TABLELIST%SQLITE3_IN_WHERE_CLAUSE Constraints
+DEFAULT_MACRO SQLITE3_IN_EXPOSE_ATTRS_GROUP_SQLITE3_1 
+SQLITE3_1_EXPOSE_ATTRS_GROUP "$(SQLITE3_IN_EXPOSE_ATTRS_GROUP_SQLITE3_1)"
+# Compatibility case to support reading old workspaces with raw byte if unicode
+DEFAULT_MACRO SQLITE3_IN_SUPPORT_INTERNATIONALIZATION_SQLITE3_1 YES
+SQLITE3_1_SUPPORT_INTERNATIONALIZATION "$(SQLITE3_IN_SUPPORT_INTERNATIONALIZATION_SQLITE3_1)"
+DEFAULT_MACRO SQLITE3_IN_SPATIAL_GROUP_SQLITE3_1 
+GUI OPTIONAL DISCLOSUREGROUP SQLITE3_IN_SPATIAL_GROUP_SQLITE3_1 SQLITE3_IN_COORDINATE_SYSTEM_SQLITE3_1 Spatial
+DEFAULT_MACRO SQLITE3_IN_COORDINATE_SYSTEM_SQLITE3_1 
+SQLITE3_1_COORDINATE_SYSTEM "$(SQLITE3_IN_COORDINATE_SYSTEM_SQLITE3_1)"
+GUI OPTIONAL COORDSYS SQLITE3_IN_COORDINATE_SYSTEM_SQLITE3_1 Coordinate System:
+DEFAULT_MACRO SQLITE3_IN_ADVANCED_SQLITE3_1 
+GUI OPTIONAL DISCLOSUREGROUP SQLITE3_IN_ADVANCED_SQLITE3_1 SQLITE3_IN_BEGIN_SQL_SQLITE3_1%SQLITE3_IN_END_SQL_SQLITE3_1 Advanced
+DEFAULT_MACRO SQLITE3_IN_BEGIN_SQL_SQLITE3_1 
+SQLITE3_1_BEGIN_SQL "$(SQLITE3_IN_BEGIN_SQL_SQLITE3_1)"
+GUI OPTIONAL TEXT_EDIT_SQL_CFG SQLITE3_IN_BEGIN_SQL_SQLITE3_1 MODE,SQL;FORMAT,SQLITE3 SQL To Run Before Read
+DEFAULT_MACRO SQLITE3_IN_END_SQL_SQLITE3_1 
+SQLITE3_1_END_SQL "$(SQLITE3_IN_END_SQL_SQLITE3_1)"
+GUI OPTIONAL TEXT_EDIT_SQL_CFG SQLITE3_IN_END_SQL_SQLITE3_1 MODE,SQL;FORMAT,SQLITE3 SQL To Run After Read
+DEFAULT_MACRO SQLITE3_IN_CREATE_FEATURE_TABLES_FROM_DATA_SQLITE3_1 No
+SQLITE3_1_CREATE_FEATURE_TABLES_FROM_DATA "$(SQLITE3_IN_CREATE_FEATURE_TABLES_FROM_DATA_SQLITE3_1)"
+# ===========================================================================
+DEFAULT_MACRO SQLITE3_IN_NETWORK_AUTHENTICATION_SQLITE3_1 
+SQLITE3_1_NETWORK_AUTHENTICATION "$(SQLITE3_IN_NETWORK_AUTHENTICATION_SQLITE3_1)"
+GUI OPTIONAL AUTHENTICATOR SQLITE3_IN_NETWORK_AUTHENTICATION_SQLITE3_1 CONTAINER%GROUP%CONTAINER_TITLE%"Network Authentication"%PROMPT_TYPE%NETWORK Network Authentication
+# ============================================================================
+DEFAULT_MACRO SQLITE3_IN_ATTRIBUTE_READING_SQLITE3_1 DEFLINE
+SQLITE3_1_ATTRIBUTE_READING "$(SQLITE3_IN_ATTRIBUTE_READING_SQLITE3_1)"
+# ============================================================================
+SQLITE3_1_GENERATE_FME_BUILD_NUM 26589
+SQLITE3_1_DATASET "$(SourceDataset_SQLITE3_1)"
+#! END_SOURCE_HEADER
+#! START_WB_HEADER
+MACRO WB_KEYWORD "SQLITE3_2"
+#! END_WB_HEADER
+#! START_DEST_HEADER SQLITE3 SQLITE3_2
+# ============================================================================
+# First get the dataset for the database.
+GUI MULTIFILE DestDataset_SQLITE3_2 SQLite_Database_Files(*.sqlite;*.db;*.sl3;*.gpkg)|*.sqlite;*.db;*.sl3;*.gpkg|SQLite_Database_Files(*.sqlite)|*.sqlite|SQLite_Database_Files(*.db)|*.db|SQLite_Database_Files(*.sl3)|*.sl3|SQLite_Database_Files(*.gpkg)|*.gpkg|All_files(*)|* SQLite Database
+DEFAULT_MACRO SQLITE3_OUT_FME_CONNECTION_GROUP_SQLITE3_2 
+GUI OPTIONAL DISCLOSUREGROUP SQLITE3_OUT_FME_CONNECTION_GROUP_SQLITE3_2 SQLITE3_OUT_NAMED_CONNECTION%SQLITE3_OUT_OVERWRITE_FILE_SQLITE3_2%SQLITE3_OUT_DATASET_TEMPLATE_SQLITE3_2 Database Connection
+DEFAULT_MACRO SQLITE3_OUT_OVERWRITE_FILE_SQLITE3_2 No
+SQLITE3_2_OVERWRITE_FILE "$(SQLITE3_OUT_OVERWRITE_FILE_SQLITE3_2)"
+GUI OPTIONAL ACTIVECHECK SQLITE3_OUT_OVERWRITE_FILE_SQLITE3_2 Yes%No,SQLITE3_OUT_DATASET_TEMPLATE_SQLITE3_2 Overwrite Existing Database:
+DEFAULT_MACRO SQLITE3_OUT_DATASET_TEMPLATE_SQLITE3_2 
+SQLITE3_2_DATASET_TEMPLATE "$(SQLITE3_OUT_DATASET_TEMPLATE_SQLITE3_2)"
+GUI OPTIONAL FILENAME_MUSTEXIST SQLITE3_OUT_DATASET_TEMPLATE_SQLITE3_2 SQLite_Database_Files(*.sqlite;*.db;*.sl3)|*.sqlite*;.db;*.sl3|SQLite_Database_Files(*.sqlite)|*.sqlite|SQLite_Database_Files(*.db)|*.db|SQLite_Database_Files(*.sl3)|*.sl3|All_files(*)|* Template File:
+GUI LOOKUP SQLITE3_OUT_DATASET_TEMPLATE_SQLITE3_2 <Unused>, 
+# ============================================================================
+# Opt in for destination dataset type vs format type validation
+DEFAULT_MACRO SQLITE3_OUT_DESTINATION_DATASETTYPE_VALIDATION_SQLITE3_2 Yes
+SQLITE3_2_DESTINATION_DATASETTYPE_VALIDATION "$(SQLITE3_OUT_DESTINATION_DATASETTYPE_VALIDATION_SQLITE3_2)"
+# ==============================================================================
+DEFAULT_MACRO SQLITE3_OUT_SPATIAL_GROUP_SQLITE3_2 
+GUI OPTIONAL DISCLOSUREGROUP SQLITE3_OUT_SPATIAL_GROUP_SQLITE3_2 SQLITE3_OUT_COORDINATE_SYSTEM_SQLITE3_2 Spatial
+DEFAULT_MACRO SQLITE3_OUT_COORDINATE_SYSTEM_SQLITE3_2 
+SQLITE3_2_COORDINATE_SYSTEM "$(SQLITE3_OUT_COORDINATE_SYSTEM_SQLITE3_2)"
+GUI OPTIONAL COORDSYS SQLITE3_OUT_COORDINATE_SYSTEM_SQLITE3_2 Coordinate System:
+DEFAULT_MACRO SQLITE3_OUT_ADVANCED_SQLITE3_2 
+GUI OPTIONAL DISCLOSUREGROUP SQLITE3_OUT_ADVANCED_SQLITE3_2 SQLITE3_OUT_WRITER_MODE_SQLITE3_2%SQLITE3_OUT_ALWAYS_CREATE_FEATURE_TYPES_SQLITE3_2%SQLITE3_OUT_TRANSACTION_INTERVAL_SQLITE3_2%SQLITE3_OUT_BEGIN_SQL{0}_SQLITE3_2%SQLITE3_OUT_END_SQL{0}_SQLITE3_2 Advanced
+# ============================================================================
+# This keyword sets the mode of the writer
+DEFAULT_MACRO SQLITE3_OUT_WRITER_MODE_SQLITE3_2 INSERT
+SQLITE3_2_WRITER_MODE "$(SQLITE3_OUT_WRITER_MODE_SQLITE3_2)"
+GUI LOOKUP_CHOICE SQLITE3_OUT_WRITER_MODE_SQLITE3_2 Insert,INSERT%Update,UPDATE%Upsert,UPSERT%Delete,DELETE Writer Mode
+# ============================================================================
+# This keyword sets the number of features between transaction commits
+DEFAULT_MACRO SQLITE3_OUT_TRANSACTION_INTERVAL_SQLITE3_2 500
+SQLITE3_2_TRANSACTION_INTERVAL "$(SQLITE3_OUT_TRANSACTION_INTERVAL_SQLITE3_2)"
+GUI OPTIONAL TEXT SQLITE3_OUT_TRANSACTION_INTERVAL_SQLITE3_2 Features Per Transaction
+# ============================================================================
+# The following specifies an SQL command to execute before opening the first
+# table.
+DEFAULT_MACRO SQLITE3_OUT_BEGIN_SQL{0}_SQLITE3_2 
+SQLITE3_2_BEGIN_SQL{0} "$(SQLITE3_OUT_BEGIN_SQL{0}_SQLITE3_2)"
+GUI OPTIONAL TEXT_EDIT_SQL_CFG SQLITE3_OUT_BEGIN_SQL{0}_SQLITE3_2 MODE,SQL;FORMAT,SQLITE3 SQL To Run Before Write
+# ============================================================================
+# The following specifies an SQL command to execute after closing all the
+# tables.
+DEFAULT_MACRO SQLITE3_OUT_END_SQL{0}_SQLITE3_2 
+SQLITE3_2_END_SQL{0} "$(SQLITE3_OUT_END_SQL{0}_SQLITE3_2)"
+GUI OPTIONAL TEXT_EDIT_SQL_CFG SQLITE3_OUT_END_SQL{0}_SQLITE3_2 MODE,SQL;FORMAT,SQLITE3 SQL To Run After Write
+# ============================================================================
+# This keyword determines whether we enable creating tables when only
+# receiving a schema feature or not receiving any data.
+DEFAULT_MACRO SQLITE3_OUT_ALWAYS_CREATE_FEATURE_TYPES_SQLITE3_2 NO
+SQLITE3_2_ALWAYS_CREATE_FEATURE_TYPES "$(SQLITE3_OUT_ALWAYS_CREATE_FEATURE_TYPES_SQLITE3_2)"
+GUI LOOKUP_CHOICE SQLITE3_OUT_ALWAYS_CREATE_FEATURE_TYPES_SQLITE3_2 YES,YES%NO,NO Always Create Tables
+# ============================================================================
+# Prevent the infrastructure from reprojecting incoming features
+DEFAULT_MACRO SQLITE3_OUT_COORDINATE_SYSTEM_GRANULARITY_SQLITE3_2 FEATURE
+SQLITE3_2_COORDINATE_SYSTEM_GRANULARITY "$(SQLITE3_OUT_COORDINATE_SYSTEM_GRANULARITY_SQLITE3_2)"
+# Compatibility case to support reading old workspaces with raw byte if unicode
+DEFAULT_MACRO SQLITE3_OUT_SUPPORT_INTERNATIONALIZATION_SQLITE3_2 YES
+SQLITE3_2_SUPPORT_INTERNATIONALIZATION "$(SQLITE3_OUT_SUPPORT_INTERNATIONALIZATION_SQLITE3_2)"
+DEFAULT_MACRO SQLITE3_OUT_ENCODING_SQLITE3_2 utf-8
+SQLITE3_2_ENCODING "$(SQLITE3_OUT_ENCODING_SQLITE3_2)"
+# ============================================================================
+SQLITE3_2_GENERATE_FME_BUILD_NUM 26589
+# ============================================================================
+# The following specifies when we should perform table initialization.
+# Table initialization is when we DROP, TRUNCATE, and CREATE TABLE.
+DEFAULT_MACRO SQLITE3_OUT_INIT_TABLES_SQLITE3_2 FIRSTFEATURE
+SQLITE3_2_INIT_TABLES "$(SQLITE3_OUT_INIT_TABLES_SQLITE3_2)"
+#! END_DEST_HEADER
+#! START_WB_HEADER
+DEFAULT_MACRO DestDataset
+INCLUDE [ if {"$(DestDataset)" != ""} {                          \
+ puts {DEFAULT_MACRO DestDataset_SQLITE3_2 $(DestDataset)}         \
+ } ]
+#! END_WB_HEADER
+#! START_DEST_HEADER SQLITE3 SQLITE3_2
+DEFAULT_MACRO DestDataset_SQLITE3_2 $(DestDataset_SQLITE3)
+SQLITE3_2_DATASET "$(DestDataset_SQLITE3_2)"
+#! END_DEST_HEADER
+#! START_WB_HEADER
+MACRO WB_KEYWORD "SQLITE3_3"
+#! END_WB_HEADER
+#! START_DEST_HEADER SQLITE3 SQLITE3_3
+# ============================================================================
+# First get the dataset for the database.
+GUI MULTIFILE DestDataset_SQLITE3_3 SQLite_Database_Files(*.sqlite;*.db;*.sl3;*.gpkg)|*.sqlite;*.db;*.sl3;*.gpkg|SQLite_Database_Files(*.sqlite)|*.sqlite|SQLite_Database_Files(*.db)|*.db|SQLite_Database_Files(*.sl3)|*.sl3|SQLite_Database_Files(*.gpkg)|*.gpkg|All_files(*)|* SQLite Database
+DEFAULT_MACRO SQLITE3_OUT_FME_CONNECTION_GROUP_SQLITE3_3 
+GUI OPTIONAL DISCLOSUREGROUP SQLITE3_OUT_FME_CONNECTION_GROUP_SQLITE3_3 SQLITE3_OUT_NAMED_CONNECTION%SQLITE3_OUT_OVERWRITE_FILE_SQLITE3_3%SQLITE3_OUT_DATASET_TEMPLATE_SQLITE3_3 Database Connection
+DEFAULT_MACRO SQLITE3_OUT_OVERWRITE_FILE_SQLITE3_3 No
+SQLITE3_3_OVERWRITE_FILE "$(SQLITE3_OUT_OVERWRITE_FILE_SQLITE3_3)"
+GUI OPTIONAL ACTIVECHECK SQLITE3_OUT_OVERWRITE_FILE_SQLITE3_3 Yes%No,SQLITE3_OUT_DATASET_TEMPLATE_SQLITE3_3 Overwrite Existing Database:
+DEFAULT_MACRO SQLITE3_OUT_DATASET_TEMPLATE_SQLITE3_3 
+SQLITE3_3_DATASET_TEMPLATE "$(SQLITE3_OUT_DATASET_TEMPLATE_SQLITE3_3)"
+GUI OPTIONAL FILENAME_MUSTEXIST SQLITE3_OUT_DATASET_TEMPLATE_SQLITE3_3 SQLite_Database_Files(*.sqlite;*.db;*.sl3)|*.sqlite*;.db;*.sl3|SQLite_Database_Files(*.sqlite)|*.sqlite|SQLite_Database_Files(*.db)|*.db|SQLite_Database_Files(*.sl3)|*.sl3|All_files(*)|* Template File:
+GUI LOOKUP SQLITE3_OUT_DATASET_TEMPLATE_SQLITE3_3 <Unused>, 
+# ============================================================================
+# Opt in for destination dataset type vs format type validation
+DEFAULT_MACRO SQLITE3_OUT_DESTINATION_DATASETTYPE_VALIDATION_SQLITE3_3 Yes
+SQLITE3_3_DESTINATION_DATASETTYPE_VALIDATION "$(SQLITE3_OUT_DESTINATION_DATASETTYPE_VALIDATION_SQLITE3_3)"
+# ==============================================================================
+DEFAULT_MACRO SQLITE3_OUT_SPATIAL_GROUP_SQLITE3_3 
+GUI OPTIONAL DISCLOSUREGROUP SQLITE3_OUT_SPATIAL_GROUP_SQLITE3_3 SQLITE3_OUT_COORDINATE_SYSTEM_SQLITE3_3 Spatial
+DEFAULT_MACRO SQLITE3_OUT_COORDINATE_SYSTEM_SQLITE3_3 
+SQLITE3_3_COORDINATE_SYSTEM "$(SQLITE3_OUT_COORDINATE_SYSTEM_SQLITE3_3)"
+GUI OPTIONAL COORDSYS SQLITE3_OUT_COORDINATE_SYSTEM_SQLITE3_3 Coordinate System:
+DEFAULT_MACRO SQLITE3_OUT_ADVANCED_SQLITE3_3 
+GUI OPTIONAL DISCLOSUREGROUP SQLITE3_OUT_ADVANCED_SQLITE3_3 SQLITE3_OUT_WRITER_MODE_SQLITE3_3%SQLITE3_OUT_ALWAYS_CREATE_FEATURE_TYPES_SQLITE3_3%SQLITE3_OUT_TRANSACTION_INTERVAL_SQLITE3_3%SQLITE3_OUT_BEGIN_SQL{0}_SQLITE3_3%SQLITE3_OUT_END_SQL{0}_SQLITE3_3 Advanced
+# ============================================================================
+# This keyword sets the mode of the writer
+DEFAULT_MACRO SQLITE3_OUT_WRITER_MODE_SQLITE3_3 INSERT
+SQLITE3_3_WRITER_MODE "$(SQLITE3_OUT_WRITER_MODE_SQLITE3_3)"
+GUI LOOKUP_CHOICE SQLITE3_OUT_WRITER_MODE_SQLITE3_3 Insert,INSERT%Update,UPDATE%Upsert,UPSERT%Delete,DELETE Writer Mode
+# ============================================================================
+# This keyword sets the number of features between transaction commits
+DEFAULT_MACRO SQLITE3_OUT_TRANSACTION_INTERVAL_SQLITE3_3 500
+SQLITE3_3_TRANSACTION_INTERVAL "$(SQLITE3_OUT_TRANSACTION_INTERVAL_SQLITE3_3)"
+GUI OPTIONAL TEXT SQLITE3_OUT_TRANSACTION_INTERVAL_SQLITE3_3 Features Per Transaction
+# ============================================================================
+# The following specifies an SQL command to execute before opening the first
+# table.
+DEFAULT_MACRO SQLITE3_OUT_BEGIN_SQL{0}_SQLITE3_3 
+SQLITE3_3_BEGIN_SQL{0} "$(SQLITE3_OUT_BEGIN_SQL{0}_SQLITE3_3)"
+GUI OPTIONAL TEXT_EDIT_SQL_CFG SQLITE3_OUT_BEGIN_SQL{0}_SQLITE3_3 MODE,SQL;FORMAT,SQLITE3 SQL To Run Before Write
+# ============================================================================
+# The following specifies an SQL command to execute after closing all the
+# tables.
+DEFAULT_MACRO SQLITE3_OUT_END_SQL{0}_SQLITE3_3 
+SQLITE3_3_END_SQL{0} "$(SQLITE3_OUT_END_SQL{0}_SQLITE3_3)"
+GUI OPTIONAL TEXT_EDIT_SQL_CFG SQLITE3_OUT_END_SQL{0}_SQLITE3_3 MODE,SQL;FORMAT,SQLITE3 SQL To Run After Write
+# ============================================================================
+# This keyword determines whether we enable creating tables when only
+# receiving a schema feature or not receiving any data.
+DEFAULT_MACRO SQLITE3_OUT_ALWAYS_CREATE_FEATURE_TYPES_SQLITE3_3 NO
+SQLITE3_3_ALWAYS_CREATE_FEATURE_TYPES "$(SQLITE3_OUT_ALWAYS_CREATE_FEATURE_TYPES_SQLITE3_3)"
+GUI LOOKUP_CHOICE SQLITE3_OUT_ALWAYS_CREATE_FEATURE_TYPES_SQLITE3_3 YES,YES%NO,NO Always Create Tables
+# ============================================================================
+# Prevent the infrastructure from reprojecting incoming features
+DEFAULT_MACRO SQLITE3_OUT_COORDINATE_SYSTEM_GRANULARITY_SQLITE3_3 FEATURE
+SQLITE3_3_COORDINATE_SYSTEM_GRANULARITY "$(SQLITE3_OUT_COORDINATE_SYSTEM_GRANULARITY_SQLITE3_3)"
+# Compatibility case to support reading old workspaces with raw byte if unicode
+DEFAULT_MACRO SQLITE3_OUT_SUPPORT_INTERNATIONALIZATION_SQLITE3_3 YES
+SQLITE3_3_SUPPORT_INTERNATIONALIZATION "$(SQLITE3_OUT_SUPPORT_INTERNATIONALIZATION_SQLITE3_3)"
+DEFAULT_MACRO SQLITE3_OUT_ENCODING_SQLITE3_3 utf-8
+SQLITE3_3_ENCODING "$(SQLITE3_OUT_ENCODING_SQLITE3_3)"
+# ============================================================================
+SQLITE3_3_GENERATE_FME_BUILD_NUM 26589
+# ============================================================================
+# The following specifies when we should perform table initialization.
+# Table initialization is when we DROP, TRUNCATE, and CREATE TABLE.
+DEFAULT_MACRO SQLITE3_OUT_INIT_TABLES_SQLITE3_3 FIRSTFEATURE
+SQLITE3_3_INIT_TABLES "$(SQLITE3_OUT_INIT_TABLES_SQLITE3_3)"
+#! END_DEST_HEADER
+#! START_WB_HEADER
+DEFAULT_MACRO DestDataset
+INCLUDE [ if {"$(DestDataset)" != ""} {                          \
+ puts {DEFAULT_MACRO DestDataset_SQLITE3_3 $(DestDataset)}         \
+ } ]
+#! END_WB_HEADER
+#! START_DEST_HEADER SQLITE3 SQLITE3_3
+DEFAULT_MACRO DestDataset_SQLITE3_3 $(DestDataset_SQLITE3_4)
+SQLITE3_3_DATASET "$(DestDataset_SQLITE3_3)"
+#! END_DEST_HEADER
 #! START_WB_HEADER
 #! END_WB_HEADER
 #! END_HEADER
@@ -350,6 +1801,13 @@ FME_STROKE_MAX_DEVIATION 0
 FME_NAMES_ENCODING UTF-8
 FME_BULK_MODE_THRESHOLD 2000
 LAST_SAVE_BUILD "FME 2026.3.0.0 (20260901 - Build 26589 - macosx-aarch64)"
+DEFAULT_MACRO DATASET_KEYWORD_SQLITE3_1 SQLITE3_1
+DEFAULT_MACRO DATASET_KEYWORD_SQLITE3_2 SQLITE3_2
+DEFAULT_MACRO DATASET_KEYWORD_SQLITE3_3 SQLITE3_3
+# -------------------------------------------------------------------------
+
+SQLITE3_1_READER_META_ATTRIBUTES fme_feature_type
+
 # -------------------------------------------------------------------------
 
 MULTI_READER_CONTINUE_ON_READER_FAILURE No
@@ -357,6 +1815,37 @@ MULTI_READER_CONTINUE_ON_READER_FAILURE No
 # -------------------------------------------------------------------------
 
 MACRO FME_VIEWER_APP fmedatainspector
+# -------------------------------------------------------------------------
+
+FACTORY_DEF * RoutingFactory   FACTORY_NAME "Router and Unexpected Input Remover"   COMMAND_PARM_EVALUATION SINGLE_PASS   MULTI_READER_KEYWORD $(DATASET_KEYWORD_SQLITE3_1)   INPUT FEATURE_TYPE *    ROUTE SQLITE3 SQLITE3_1::SEANCE multi_reader_keyword,$(DATASET_KEYWORD_SQLITE3_1) TO FME_GENERIC ::SEANCE ALIAS_GEOMETRY    ROUTE SQLITE3 SQLITE3_1::GROUPE multi_reader_keyword,$(DATASET_KEYWORD_SQLITE3_1) TO FME_GENERIC ::GROUPE ALIAS_GEOMETRY    ROUTE SQLITE3 SQLITE3_1::DEPUTE multi_reader_keyword,$(DATASET_KEYWORD_SQLITE3_1) TO FME_GENERIC ::DEPUTE ALIAS_GEOMETRY    ROUTE SQLITE3 SQLITE3_1::REJET multi_reader_keyword,$(DATASET_KEYWORD_SQLITE3_1) TO FME_GENERIC ::REJET ALIAS_GEOMETRY    ROUTE SQLITE3 SQLITE3_1::SCRUTIN multi_reader_keyword,$(DATASET_KEYWORD_SQLITE3_1) TO FME_GENERIC ::SCRUTIN ALIAS_GEOMETRY    ROUTE SQLITE3 SQLITE3_1::INTERVENTION multi_reader_keyword,$(DATASET_KEYWORD_SQLITE3_1) TO FME_GENERIC ::INTERVENTION ALIAS_GEOMETRY    ROUTE SQLITE3 SQLITE3_1::VOTE multi_reader_keyword,$(DATASET_KEYWORD_SQLITE3_1) TO FME_GENERIC ::VOTE ALIAS_GEOMETRY    MERGE_INPUT Yes   OUTPUT ROUTED FEATURE_TYPE *
+SQLITE3_1_MERGE_DEF SQLITE3_1::SEANCE EXACT SEANCE DEFLINE sqlite3_sql_statement,,sqlite3_where_clause,,fme_attribute_reading,defined,id_seance,text<comma>Unique,uid_compte_rendu,text<comma>Unique,date_heure,text,num_seance,integer,session,text
+SQLITE3_1_MERGE_DEF SQLITE3_1::GROUPE EXACT GROUPE DEFLINE sqlite3_sql_statement,,sqlite3_where_clause,,fme_attribute_reading,defined,id_groupe,text<comma>Unique,libelle,text
+SQLITE3_1_MERGE_DEF SQLITE3_1::DEPUTE EXACT DEPUTE DEFLINE sqlite3_sql_statement,,sqlite3_where_clause,,fme_attribute_reading,defined,id_depute,text<comma>Unique,prenom,text,nom,text,genre,text,region,text,departement,text,num_circonscription,integer,id_groupe,text
+SQLITE3_1_MERGE_DEF SQLITE3_1::REJET EXACT REJET DEFLINE sqlite3_sql_statement,,sqlite3_where_clause,,fme_attribute_reading,defined,table_cible,text,cle_source,text,regle,text,motif,text,action,text,source_fichier,text
+SQLITE3_1_MERGE_DEF SQLITE3_1::SCRUTIN EXACT SCRUTIN DEFLINE sqlite3_sql_statement,,sqlite3_where_clause,,fme_attribute_reading,defined,id_scrutin,text<comma>Unique,id_seance,text,numero,integer,date_scrutin,text,code_type_vote,text,sort_code,text,titre,text
+SQLITE3_1_MERGE_DEF SQLITE3_1::INTERVENTION EXACT INTERVENTION DEFLINE sqlite3_sql_statement,,sqlite3_where_clause,,fme_attribute_reading,defined,id_intervention,text<comma>Unique,id_seance,text,id_depute,text,id_acteur_source,text,nom_orateur,text,civilite,text,ordre_absolu_seance,integer,id_syceron,integer,code_grammaire,text,est_interruption,integer,est_presidence,integer,nb_paragraphes,integer,nb_mots,integer
+SQLITE3_1_MERGE_DEF SQLITE3_1::VOTE EXACT VOTE DEFLINE sqlite3_sql_statement,,sqlite3_where_clause,,fme_attribute_reading,defined,id_scrutin,text<comma>Unique,id_depute,text,id_acteur_source,text<comma>Unique,organe_ref,text,position,text,position_majoritaire,text,par_delegation,integer,cause_position_vote,text,a_vote,integer,vote_comme_groupe,integer
+# -------------------------------------------------------------------------
+
+FACTORY_DEF * TeeFactory    FACTORY_NAME "DEPUTE_SQLITE3_1 Splitter"    INPUT FEATURE_TYPE DEPUTE
+# -------------------------------------------------------------------------
+
+FACTORY_DEF * TeeFactory    FACTORY_NAME "GROUPE_SQLITE3_1 Splitter"    INPUT FEATURE_TYPE GROUPE    OUTPUT FEATURE_TYPE GROUPE_SQLITE3_1
+# -------------------------------------------------------------------------
+
+FACTORY_DEF * TeeFactory    FACTORY_NAME "INTERVENTION_SQLITE3_1 Splitter"    INPUT FEATURE_TYPE INTERVENTION
+# -------------------------------------------------------------------------
+
+FACTORY_DEF * TeeFactory    FACTORY_NAME "REJET_SQLITE3_1 Splitter"    INPUT FEATURE_TYPE REJET
+# -------------------------------------------------------------------------
+
+FACTORY_DEF * TeeFactory    FACTORY_NAME "SCRUTIN_SQLITE3_1 Splitter"    INPUT FEATURE_TYPE SCRUTIN
+# -------------------------------------------------------------------------
+
+FACTORY_DEF * TeeFactory    FACTORY_NAME "SEANCE_SQLITE3_1 Splitter"    INPUT FEATURE_TYPE SEANCE
+# -------------------------------------------------------------------------
+
+FACTORY_DEF * TeeFactory    FACTORY_NAME "VOTE_SQLITE3_1 Splitter"    INPUT FEATURE_TYPE VOTE
 DEFAULT_MACRO WB_CURRENT_CONTEXT
 # -------------------------------------------------------------------------
 MACRO Creator_XML     NOT_ACTIVATED
@@ -372,9 +1861,25 @@ FACTORY_DEF {*} TeeFactory    FACTORY_NAME { Creator_Cloner }    INPUT FEATURE_T
 # -------------------------------------------------------------------------
 FACTORY_DEF * TeeFactory   FACTORY_NAME "$(WB_CURRENT_CONTEXT)_CREATOR_BRANCH_TARGET"   INPUT FEATURE_TYPE *  OUTPUT FEATURE_TYPE *
 # -------------------------------------------------------------------------
+FACTORY_DEF {*} AttrSetFactory    COMMAND_PARM_EVALUATION SINGLE_PASS    FACTORY_NAME { AttributeManager }    INPUT  FEATURE_TYPE GROUPE_SQLITE3_1    MULTI_FEATURE_MODE { NO }    NULL_ATTR_MODE { NO_OP }    ATTRSET_CREATE_DIRECTIVES _PROPAGATE_MISSING_FDIV    ACTION_COLUMN 4    DEF_VAL_COLUMN 2    NUM_OF_COLUMNS 5    MISSING_INPUT_ATTR_HANDLING RENAME_SET_VALUE REMOVE
+# -------------------------------------------------------------------------
 
 FACTORY_DEF * RoutingFactory FACTORY_NAME "Destination Feature Type Routing Correlator"   COMMAND_PARM_EVALUATION SINGLE_PASS   INPUT FEATURE_TYPE *   FEATURE_TYPE_ATTRIBUTE __wb_out_feat_type__   OUTPUT ROUTED FEATURE_TYPE *    OUTPUT NOT_ROUTED FEATURE_TYPE __nuke_me__ @Tcl2("FME_StatMessage 818059 [FME_GetAttribute fme_template_feature_type] 818060 818061 fme_warn")
 # -------------------------------------------------------------------------
 
 FACTORY_DEF * TeeFactory   FACTORY_NAME "Final Output Nuker"   INPUT FEATURE_TYPE __nuke_me__
 
+# -------------------------------------------------------------------------
+SQLITE3_2_DEF D_GROUPE   fme_feature_operation        INSERT   fme_table_handling           DROP_CREATE   fme_constant_feature_type    YES   groupe_id                    integer   groupe_abrege                text   groupe_complet               text
+# -------------------------------------------------------------------------
+SQLITE3_2_DEF F_VOTE   fme_feature_operation        INSERT   fme_table_handling           DROP_CREATE   fme_constant_feature_type    YES   vote_id                      integer   date_heure_id                integer   depute_id                    integer,Indexed   groupe_id                    integer   scrutin_ref                  text   type_scrutin                 text   a_vote                       integer   a_vote_comme_groupe          integer
+# -------------------------------------------------------------------------
+SQLITE3_2_DEF D_DATE_HEURE   fme_feature_operation        INSERT   fme_table_handling           DROP_CREATE   fme_constant_feature_type    YES   date_heure_id                integer   date_heure                   text   date                         text   heure                        integer   creneau                      text   jour_semaine                 text   mois                         text   session                      text
+# -------------------------------------------------------------------------
+SQLITE3_2_DEF D_DEPUTE   fme_feature_operation        INSERT   fme_table_handling           DROP_CREATE   fme_constant_feature_type    YES   depute_id                    integer   genre                        text   groupe_id                    integer   groupe_abrege                text   num_circonscription          text   departement                  text   region                       text
+# -------------------------------------------------------------------------
+SQLITE3_2_DEF F_INTERRUPTION   fme_feature_operation        INSERT   fme_table_handling           DROP_CREATE   fme_constant_feature_type    YES   interruption_id              integer   date_heure_id                integer   depute_interrompant_id       integer   depute_interrompu_id         integer,Indexed   groupe_id                    integer   nb_interruptions             integer   nb_mots                      integer
+# -------------------------------------------------------------------------
+SQLITE3_2_DEF F_INTERVENTION   fme_feature_operation        INSERT   fme_table_handling           DROP_CREATE   fme_constant_feature_type    YES   intervention_id              integer   date_heure_id                integer   depute_id                    integer,Indexed   groupe_id                    integer   nb_interventions             integer   nb_mots                      integer
+# -------------------------------------------------------------------------
+SQLITE3_3_DEF Rejet   fme_feature_operation        INSERT   fme_table_handling           DROP_CREATE   fme_constant_feature_type    YES
