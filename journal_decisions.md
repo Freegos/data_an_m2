@@ -252,6 +252,11 @@ Copier le modèle à la fin du fichier, avec le numéro suivant, puis ajouter la
 - **Statut** : Clos
 - **Liens** : D21, `CLAUDE.md` §4, `fme/guide_fme.md` §3.1.
 
+### D38 — Tunnels (`Junction`) pour la lisibilité des jointures en étoile dans `03_gold.fmw` (13/12/2026)
+- **Décision** : regrouper et masquer les liens entre les dimensions partagées (`D_DEPUTE`, `D_DATE_HEURE`) et les jointures des 3 faits (`F_INTERVENTION`, `F_INTERRUPTION`, `F_VOTE`) à l'aide de **Tunnels** (objets `Junction` de FME Workbench).
+- **Raison** : les dimensions alimentent plusieurs `FeatureJoiner` en parallèle (y compris le rôle multiple sur `F_INTERRUPTION`), ce qui multiplie les croisements de liens sur le canevas. Les tunnels offrent des trajets discrets sans modifier le flux de données (le tunnel `D_DEPUTE` part impérativement avant la suppression d'`id_acteur` dans `AM_D_DEPUTE`).
+- **Liens** : DIF-37, `fme/guide_fme.md` §3.3.
+
 ---
 
 ## Questions ouvertes (à trancher, puis à transformer en décisions D..)

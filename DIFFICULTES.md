@@ -356,6 +356,15 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Statut** : résolu (règle intégrée à la spec `03_gold.fmw`)
 - **Liens** : DIF-19, DIF-23, skill `fmw`, `scripts/sql/ddl_gold.sql`, `fme/guide_fme.md` §3.
 
+### DIF-37 — Croisement excessif des liens dans `03_gold.fmw` (lisibilité du schéma en étoile)
+- **Date / auteur** : 13/12/2026, Nicolas (construction pratique de `03_gold.fmw`)
+- **Couche** : FME (gold)
+- **Problème** : dans un schéma en étoile, les dimensions partagées (`D_DEPUTE`, `D_DATE_HEURE`) alimentent simultanément plusieurs jointures sur les 3 branches de faits (`F_INTERVENTION`, `F_INTERRUPTION` avec rôle multiple, `F_VOTE`), ce qui provoque de nombreux croisements de liens sur le canevas FME Workbench et nuit à la lisibilité.
+- **Impact** : canevas difficile à relire, à déboguer et à maintenir visuellement.
+- **Solution / contournement** : création de **Tunnels** (objets `Junction` de FME Workbench) pour masquer et regrouper les trajets entre les dimensions et les jointures des faits en trajets discrets et lisibles (`Junction` / `Junction_2` pour `D_DEPUTE`, `Junction_3` / `Junction_4` pour `D_DATE_HEURE`). Attention toutefois à faire partir le tunnel `D_DEPUTE` **avant** la suppression d'`id_acteur` dans `AM_D_DEPUTE` (pour conserver la clé de jointure vers les faits tout en pseudonymisant la table écrite).
+- **Statut** : résolu
+- **Liens** : D38, `fme/guide_fme.md` §3.3.
+
 ## Organisation et périmètre
 
 ### DIF-11 — Ambition du projet à contenir
