@@ -2,7 +2,7 @@
 
 > Fiche de reprise du projet, pour un membre du binôme ou un assistant (Claude Code…).
 > Sources de vérité : ce fichier, le **journal des décisions** (`journal_decisions.md`, D01 à D25, résumé section 9) et le **journal des difficultés** (`DIFFICULTES.md`).
-> Dernière mise à jour : 12/12/2026 — silver complet (7 tables, recette 22/22) ; bronze complet ; feuille de route en section 11 ; `explications.md`.
+> Dernière mise à jour : 14/12/2026 — gold complet (`03_gold.fmw` reconstruit, D39, recette 25/25) ; silver complet (recette 22/22) ; bronze complet ; feuille de route en section 11.
 
 ---
 
@@ -243,7 +243,9 @@ Conventions : tables en MAJUSCULES (`D_DEPUTE`, `F_VOTE`, `REJET`) ; colonnes en
 | D34 | Conserver `type_scrutin` (`SPO`, `SPS`, `MOC`) en dimension dégénérée de `F_VOTE` (ex-Q1) | Clos |
 | D35 | Grain de `F_VOTE` limité aux votes listés (pas de génération des absents, ex-Q2) | Clos |
 | D36 | `a_vote_comme_groupe` à `NULL` pour non-votants, abstentions, `MOC` et `PO0` ambigus (ex-Q3) | Clos |
-| D37 | Contrat d'entrée Silver strict (6 tables D21 / `maquette_gold.py`) pour la spécification `03_gold.fmw` | Clos |
+| D37 | Contrat d'entrée Silver strict (6 tables D21 / `maquette_gold.py`) pour la spécification `03_gold.fmw` | Remplacée par D39 |
+| D38 | Tunnels (`Junction`) pour la lisibilité des jointures en étoile de `03_gold.fmw` | Clos |
+| **D39** | **Gold reconstruit sur le silver réel** : règles du silver reprises, une jointure date par fait, membre inconnu par expression, clé de repli `aucun`, rejets = arrêt | Clos |
 | D34 | Déploiement : **Streamlit Community Cloud** (plan B : GitHub Pages + stlite ; Hugging Face écarté) ; agrégats dans `dashboard/data/` ; cases de moins de 5 députés masquées | Proposé, à valider à deux |
 | D35 | Orchestrateur `00_pipeline.fmw` : séquentiel, recette après chaque couche, `Terminator` si échec, table `EXECUTION` ; agrégats du tableau de bord **hors** orchestrateur | Clos |
 
@@ -281,7 +283,7 @@ Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du 
 | 4 bis | **Bronze validé** : exécution complète (Adrien, 11/12, 17 min) ; recette 14/14 (`scripts/sql/recette_bronze.sql`) ; puis filtre des blocs vides (D33) | Adrien + Claude | ✅ ; **relancer une fois** pour profiter de D33 (plus rapide, 0 avertissement) |
 | 5 | **Contrat silver ↔ gold** : `ddl_gold.sql` ✅ (provisoire sur Q1 à Q3) ; `ddl_source.sql` (6 tables + `REJET`) et liste des transformers à poser (guide §2 et §3) | Claude | `ddl_source.sql` à faire |
 | 6 | `02_silver.fmw` (**personne S**) : poser reader SQLite bronze, writer SQLite silver, un exemplaire de `AttributeManager`, `DateTimeConverter`, `StringReplacer`, `TestFilter`, `FeatureJoiner`, `Sorter`, `Aggregator` ; Claude configure les règles §5 | personne S + Claude | ✅ fait (12/12) : 7 tables, recette 22/22 (`scripts/sql/recette_silver.sql`) |
-| 7 | `03_gold.fmw` (**personne G**) : poser reader SQLite silver, writer SQLite gold, un exemplaire de `AttributeManager`, `FeatureJoiner`, `Sorter`, `Counter`, `DuplicateFilter`, `DateTimeConverter`, `Creator` (membre inconnu) ; Claude configure | personne G + Claude | démarre dès que `GROUPE`, `DEPUTE`, `SEANCE` existent en silver : dimensions d'abord, faits ensuite |
+| 7 | `03_gold.fmw` : posé par la personne G (13/12), **reconstruit par fichier le 14/12 sur le silver réel (D39, DIF-38)** : 43 transformers, 8 min 23 s, recette 25/25 (`scripts/sql/recette_gold.sql`), idempotent ; `data/gold/gold.sqlite` produit | personne G + Claude | ✅ ; **à rouvrir, ranger et enregistrer dans Workbench** |
 | 8 | Recette (`recette.sql`, idempotence par couche) et profilage | Claude | au fil de l'eau |
 | 8 bis | `90_verification_idempotence.fmw` : poser 2 readers SQLite (*Single Merged Feature Type*), `ChangeDetector`, `Aggregator`, writer CSV (guide §5) | Adrien dans Workbench, puis Claude | à faire |
 | 9 | `00_pipeline.fmw` (D35) : poser `Creator`, `WorkspaceRunner`, `SQLExecutor`, `Tester`, `Terminator`, writer SQLite (guide §6) ; d'abord bronze + recette, puis silver et gold | binôme puis Claude | à faire |

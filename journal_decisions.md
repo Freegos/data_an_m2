@@ -249,13 +249,27 @@ Copier le modèle à la fin du fichier, avec le numéro suivant, puis ajouter la
 - **Contexte** : `scripts/sql/ddl_source.sql` et `fme/02_silver.fmw` ne sont pas encore construits, alors que la spécification de `fme/03_gold.fmw` doit fixer précisément les lectures et jointures.
 - **Décision** : concevoir `fme/03_gold.fmw` sur l'hypothèse d'un contrat d'entrée `data/silver/silver.sqlite` strictement conforme au schéma relationnel (6 tables, 6 clés étrangères : `GROUPE`, `DEPUTE`, `SEANCE`, `INTERVENTION`, `SCRUTIN`, `VOTE`) défini dans `CLAUDE.md` §4 (D21) et exploité dans `dashboard/maquette_gold.py`.
 - **Conséquences** : tout écart éventuel de nom de colonne lors de la livraison de `ddl_source.sql` sera répercuté dans les `FeatureJoiner` / `AttributeManager` de `03_gold.fmw` et documenté.
-- **Statut** : Clos
-- **Liens** : D21, `CLAUDE.md` §4, `fme/guide_fme.md` §3.1.
+- **Statut** : **Remplacée par D39** (14/12/2026) : le silver livré n'a pas ces noms de colonnes
+- **Liens** : D21, D39, `CLAUDE.md` §4, `fme/guide_fme.md` §3.1.
 
 ### D38 — Tunnels (`Junction`) pour la lisibilité des jointures en étoile dans `03_gold.fmw` (13/12/2026)
 - **Décision** : regrouper et masquer les liens entre les dimensions partagées (`D_DEPUTE`, `D_DATE_HEURE`) et les jointures des 3 faits (`F_INTERVENTION`, `F_INTERRUPTION`, `F_VOTE`) à l'aide de **Tunnels** (objets `Junction` de FME Workbench).
 - **Raison** : les dimensions alimentent plusieurs `FeatureJoiner` en parallèle (y compris le rôle multiple sur `F_INTERRUPTION`), ce qui multiplie les croisements de liens sur le canevas. Les tunnels offrent des trajets discrets sans modifier le flux de données (le tunnel `D_DEPUTE` part impérativement avant la suppression d'`id_acteur` dans `AM_D_DEPUTE`).
 - **Liens** : DIF-37, `fme/guide_fme.md` §3.3.
+
+### D39 — Gold reconstruit sur le contrat silver réel, graphe simplifié (14/12/2026)
+- **Date / auteur** : 14/12/2026, Thibault + assistant
+- **Contexte** : `03_gold.fmw` (D37) ne tournait pas : noms de colonnes supposés, partie exécutée vide, clés nulles rejetées (DIF-38).
+- **Décision** :
+  1. le gold lit le silver **tel qu'il est livré** et **reprend ses règles** (`est_presidence`, `est_interruption`, `a_vote`, `vote_comme_groupe`) au lieu de les recalculer ;
+  2. la date de chaque fait s'obtient par **une seule jointure**, sur une table de correspondance séance → `date_heure_id` ou scrutin → `date_heure_id` ;
+  3. le **membre inconnu** est posé par expression dans l'`AttributeManager` final de chaque fait (valeur, ou `0`), et non par une branche par jointure ; une clé de repli `aucun` évite le rejet des clés nulles par `FeatureJoiner` ;
+  4. la règle « interrompu » tient en **un attribut propagé** (`locuteur`, `feature[-1]`) ;
+  5. les ports `<REJECTED>` restent non reliés, avec *Rejected Feature Handling = Terminate* : un rejet arrête la traduction. L'exigence « aucune erreur silencieuse » de D30 est donc tenue sans base `gold_rejets.sqlite`, et la recette (25 contrôles) prouve qu'aucune ligne ne manque.
+- **Raison** : 43 transformers au lieu de 65, chaque règle n'est écrite qu'à un endroit (silver), et le gold reste lisible pour le rapport.
+- **Conséquences** : `fme/guide_fme.md` §3 réécrit ; nouvelle recette `scripts/sql/recette_gold.sql` ; `data/gold/gold.sqlite` produit par FME (80 Mo) remplace la maquette pour le tableau de bord.
+- **Statut** : Clos
+- **Liens** : D26, D30, D36, D37, DIF-33, DIF-35, DIF-38.
 
 ---
 

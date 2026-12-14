@@ -151,7 +151,8 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Impact** : mauvais `depute_interrompu_id` pour le 2e interrupteur d'une interruption collective ou lors de répliques successives.
 - **Solution / contournement** : configurer *Number of Prior Features = 10* dans `AM_INTERROMPU` et tester en cascade `feature[-1]` à `feature[-10]` pour retenir le premier prédécesseur de même `uid_compte_rendu` dont `code_grammaire` ne commence pas par `INTERRUPTION` (tri préalable `Sorter` sur `uid_compte_rendu`, `ordre_absolu_seance`, `id_syceron`, `rang`). Si le profilage montrait plus de 10 interruptions consécutives, basculer vers `InlineQuerier`/`SQLExecutor` (justifiable au titre de D26).
 - **Statut** : contourné (à vérifier à l'exécution sur `silver.sqlite`)
-- **Liens** : D26, D32, DIF-09, DIF-15, `fme/guide_fme.md` §3.4.
+- **Mise à jour 14/12/2026 (Thibault + assistant)** : **hypothèse infirmée à l'exécution**. Dans `AttributeManager`, `feature[-1].x` renvoie la valeur **déjà calculée** de `x` pour la feature précédente. Un seul attribut `locuteur`, recopié de `feature[-1].locuteur` sur les interruptions, propage donc l'orateur à travers n'importe quelle suite d'interruptions, sans cascade de 10 tests. Vérifié sur le silver complet : 78 428 interruptions sur 78 428 identiques au recalcul SQL. **Statut : résolu.**
+- **Liens** : D26, D32, D39, DIF-09, DIF-15, `fme/guide_fme.md` §3.4.
 
 ### DIF-34 — Gestion des cas `MOC` et `PO0` pour `a_vote_comme_groupe` (`F_VOTE`)
 - **Date / auteur** : 11/12/2026, Nicolas et assistant (conception `03_gold.fmw`)
@@ -344,6 +345,7 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Problème** : `Counter` génère des clés de substitution à partir de `1`, alors que le contrat `scripts/sql/ddl_gold.sql` impose une ligne `0` (« inconnu ») dans `D_GROUPE`, `D_DEPUTE` et `D_DATE_HEURE` pour préserver l'intégrité référentielle des faits (orateurs collectifs/anciens députés, dates manquantes). De plus, un `FeatureJoiner` classique rejette ou écarte les clés absentes (`<UNJOINED_LEFT>`).
 - **Impact** : violation des clés étrangères (`PRAGMA foreign_keys = ON`) ou perte des lignes d'orateurs/votants hors référentiel.
 - **Solution / contournement** : un `Creator` dédié par dimension injecte exactement la ligne `id = 0` avant le writer ; côté faits, les `FeatureJoiner` utilisent un *Left Join* et chaque port `<UNJOINED_LEFT>` passe par un `AM_*_INCONNU` qui force explicitement la clé à `0`.
+- **Mise à jour 14/12/2026** : en mode *Left*, le `FeatureJoiner` n'a pas de port `<UNJOINED_LEFT>`. Les lignes sans correspondance sortent par `JOINED`, sans les attributs de droite. La clé 0 est donc posée **dans l'`AM_F_*` final**, par une expression (valeur, ou `0` si absente). Les 15 `AM_*_INCONNU` deviennent inutiles. Clé de jointure nulle : voir DIF-38.
 - **Statut** : résolu (spécifié pour `03_gold.fmw`)
 - **Liens** : DIF-06, `scripts/sql/ddl_gold.sql`, `fme/guide_fme.md` §3.3–3.4.
 
@@ -364,6 +366,18 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Solution / contournement** : création de **Tunnels** (objets `Junction` de FME Workbench) pour masquer et regrouper les trajets entre les dimensions et les jointures des faits en trajets discrets et lisibles (`Junction` / `Junction_2` pour `D_DEPUTE`, `Junction_3` / `Junction_4` pour `D_DATE_HEURE`). Attention toutefois à faire partir le tunnel `D_DEPUTE` **avant** la suppression d'`id_acteur` dans `AM_D_DEPUTE` (pour conserver la clé de jointure vers les faits tout en pseudonymisant la table écrite).
 - **Statut** : résolu
 - **Liens** : D38, `fme/guide_fme.md` §3.3.
+
+### DIF-38 — `03_gold.fmw` ne tournait pas : contrat silver supposé, partie exécutée vide, clés nulles rejetées
+- **Date / auteur** : 14/12/2026, Thibault + assistant
+- **Couche** : FME (gold)
+- **Problème** : le `03_gold.fmw` du 13/12 n'écrivait rien (2 lignes dans `D_GROUPE`), pour trois raisons.
+  1. **Contrat** : il avait été conçu sur le contrat *supposé* de D37 (`id_acteur`, `groupe_abrege`, `uid_compte_rendu`, `scrutin_uid`, `acteur_ref`, `position` « pours »…), alors que le silver livré emploie `id_depute`, `id_groupe`/`libelle`, `id_seance`, `id_scrutin`, positions « pour/contre/abstention/non-votant », et calcule déjà `est_interruption`, `est_presidence`, `a_vote` et `vote_comme_groupe`.
+  2. **Partie exécutée incohérente** : la partie 2 (celle que lit `fme.exe`) n'avait aucune clé dans les 13 `FeatureJoiner` (`JOIN_KEYS { }`), aucun test dans les 3 `TestFilter`, pas de règle dans `AM_INTERROMPU`, et les tables des `AttributeManager` avaient leurs colonnes dans le désordre (`ATTR_ACTION  groupe_id int64 SET_TO 0` au lieu de *entrée, sortie, valeur, type, action*). La traduction échouait dès `AM_GROUPE_0` (« Valid actions are SET_TO | REMOVE | COPY | RENAME »).
+  3. **Clés nulles** : une fois corrigé, un `FeatureJoiner` *Left* **rejette** les features dont la clé est nulle (`fme_rejection_code = MISSING_LEFT_KEY`), au lieu de les laisser passer sans correspondance : 30 631 orateurs et 87 684 votants hors CSV, plus 45 scrutins sans séance.
+- **Impact** : aucune table de faits ; tableau de bord toujours branché sur la maquette.
+- **Solution / contournement** : workspace reconstruit par fichier (skill `fmw`, parties 1 et 2 régénérées ensemble) sur le contrat réel, avec un graphe simplifié (D39). Les règles du silver sont reprises telles quelles. Les jointures nulles reçoivent une **clé de repli** `aucun` (`cle_depute`, `cle_seance`), qui ne correspond à rien : la ligne passe donc sans correspondance et devient le membre inconnu (0). Vérifié : traduction sans avertissement, recette 25/25, résultat identique sur deux exécutions.
+- **Statut** : résolu
+- **Liens** : D37, D39, DIF-33, DIF-35, `fme/guide_fme.md` §3, `scripts/sql/recette_gold.sql`.
 
 ## Organisation et périmètre
 

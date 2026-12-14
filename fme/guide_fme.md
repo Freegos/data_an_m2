@@ -137,7 +137,7 @@ py -I scripts/python/mini_bronze.py
 cd fme
 "C:\Program Files\FME\fme.exe" 02_silver.fmw --SourceDataset_SQLITE3 "..\data\bronze\mini_bronze.sqlite" --DestDataset_SQLITE3 "..\data\silver\mini_silver.sqlite"
 ```
-Dans Workbench, il suffit de changer le jeu de données source dans *Run → Prompt and Run*. On ne lance la base complète qu'une fois la branche juste. Résultat attendu sur la base réduite (11/12/2026) : `GROUPE` 12, `DEPUTE` 574, `SEANCE` 665, `INTERVENTION` 762, `REJET` 271, aucune violation de clé étrangère.
+Dans Workbench, il suffit de changer le jeu de données source dans *Run → Prompt and Run*. On ne lance la base complète qu'une fois la branche juste. Résultat attendu sur la base réduite (11/12/2026) : `GROUPE` 12, `DEPUTE` 574, `SEANCE` 665, `INTERVENTION` 762, `SCRUTIN` 18, `VOTE` 3 651, `REJET` 657 (271 orateurs + 386 votants hors CSV ; revérifié le 14/12/2026), aucune violation de clé étrangère.
 
 ### 2.1 `GROUPE` (12 lignes)
 
@@ -246,181 +246,100 @@ Résultat sur `mini_bronze.sqlite` (11/12/2026) : 18 scrutins ; 3 651 votes (aut
 | Table | Attendu |
 |---|---|
 | `GROUPE` | 12 |
-| `DEPUTE` | 574 ; genre `non déterminé` : 9 ; aucun `id_groupe` hors `GROUPE` |
+| `DEPUTE` | 574 ; genre `non déterminé` : 10 (DIF-32) ; aucun `id_groupe` hors `GROUPE` |
 | `SEANCE` | 665 ; aucune `date_heure` vide ; sessions sans « 2024 -2025 » |
 | `INTERVENTION` | moins de 330 393 (orateurs hors paragraphe, codes autres que parole et interruption, morceaux fusionnés) ; `est_interruption` = 1 : environ 80 000 |
 | `SCRUTIN` | 9 969 |
 | `VOTE` | 1 468 338 |
 | `REJET` | une ligne par règle et par ligne touchée ; un comptage par `regle` va dans le rapport |
 
-Les requêtes de contrôle vont dans `scripts/sql/recette.sql` (comptages et `PRAGMA foreign_key_check;`, qui doit ne rien renvoyer).
+Les requêtes de contrôle vont dans `scripts/sql/recette_silver.sql` (22 contrôles) (comptages et `PRAGMA foreign_key_check;`, qui doit ne rien renvoyer).
 
 ## 3. `03_gold.fmw` : data/silver/silver.sqlite → data/gold/gold.sqlite
 
-Gold = **entrepôt en étoile** conforme à `scripts/sql/ddl_gold.sql` : 3 dimensions partagées (`D_GROUPE`, `D_DEPUTE`, `D_DATE_HEURE`) et 3 tables de faits (`F_INTERVENTION`, `F_INTERRUPTION`, `F_VOTE`). Toutes les transformations sont réalisées en transformers FME (D26), en rechargement complet idempotent (*Drop and Create*).
+Gold = **entrepôt en étoile** conforme à `scripts/sql/ddl_gold.sql` : 3 dimensions partagées (`D_GROUPE`, `D_DEPUTE`, `D_DATE_HEURE`) et 3 faits (`F_INTERVENTION`, `F_INTERRUPTION`, `F_VOTE`). Tout est fait en transformers (D26), en rechargement complet (*Drop and Create*). Reconstruit le 14/12/2026 sur le contrat silver réel (D39) : **43 transformers, 61 liens**, 8 min 23 s sur la base complète, recette **25/25** (`scripts/sql/recette_gold.sql`), idempotent.
 
-### 3.1 État d'entrée (`data/silver/silver.sqlite`)
+### 3.1 Entrée : les 7 tables du silver (6 lues)
 
-> **Hypothèse de contrat strict (D37)** : en l'attente de la finalisation de `scripts/sql/ddl_source.sql` et de `02_silver.fmw`, `03_gold.fmw` suppose que `silver.sqlite` expose exactement les 6 tables relationnelles (D21) et colonnes suivantes, déjà nettoyées (dates ISO 8601 heure de Paris, identifiants `PA…`, civilités normalisées, balises retirées, présidence de séance exclue, interventions coupées fusionnées).
+| Table | Clé | Colonnes utilisées en gold |
+|---|---|---|
+| `GROUPE` | `id_groupe` | `id_groupe` (abrégé), `libelle` |
+| `DEPUTE` | `id_depute` (`PA…`) | `id_depute`, `genre`, `id_groupe`, `num_circonscription`, `departement`, `region` (**`nom` et `prenom` supprimés dès `AM_DEPUTE_MAP`**) |
+| `SEANCE` | `id_seance` | `id_seance`, `date_heure` (ISO), `session` (normalisée) |
+| `INTERVENTION` | `id_intervention` | `id_seance`, `id_depute` (NULL hors CSV), `ordre_absolu_seance`, `id_syceron`, `est_interruption`, `est_presidence`, `nb_mots` |
+| `SCRUTIN` | `id_scrutin` | `id_scrutin`, `id_seance` (NULL pour 45 scrutins), `date_scrutin`, `code_type_vote` |
+| `VOTE` | `(id_scrutin, id_acteur_source)` | `id_scrutin`, `id_depute` (NULL hors CSV), `id_acteur_source`, `a_vote`, `vote_comme_groupe` |
 
-| Table Silver | Clé primaire | Clés étrangères | Colonnes exactes utilisées en Gold |
-|---|---|---|---|
-| `GROUPE` | `groupe_abrege` | — | `groupe_abrege`, `groupe_complet` |
-| `DEPUTE` | `id_acteur` (`PA…`) | `groupe_abrege → GROUPE` | `id_acteur`, `genre` (`F`, `M`, `non déterminé`), `groupe_abrege`, `num_circonscription`, `departement`, `region` *(jamais `nom` ni `prenom`)* |
-| `SEANCE` | `uid_compte_rendu` | — | `uid_compte_rendu`, `seance_ref`, `date_seance` (ISO 8601), `session` (normalisée) |
-| `INTERVENTION` | `(uid_compte_rendu, id_syceron, rang)` | `uid_compte_rendu → SEANCE`, `id_acteur → DEPUTE` (nullable) | `uid_compte_rendu`, `id_acteur`, `id_syceron`, `ordre_absolu_seance`, `rang`, `code_grammaire`, `nb_mots` |
-| `SCRUTIN` | `uid` | `seance_ref → SEANCE` (nullable) | `uid`, `seance_ref`, `date_scrutin` (ISO `YYYY-MM-DD`), `code_type_vote` (`SPO`, `SPS`, `MOC`…) |
-| `VOTE` | `(scrutin_uid, acteur_ref)` | `scrutin_uid → SCRUTIN`, `acteur_ref → DEPUTE` (nullable) | `scrutin_uid`, `organe_ref`, `position` (`pours`, `contres`, `abstentions`, `nonVotants`), `acteur_ref`, `position_majoritaire` *(NULL si `PO0` ambigu, DIF-26)* |
+Le gold **reprend les règles déjà appliquées en silver** au lieu de les recalculer : présidence (`est_presidence`), interruption (`est_interruption`), participation (`a_vote`) et alignement (`vote_comme_groupe`, déjà `NULL` pour les MOC, `PO0` et non-votants, D36).
 
-- **Reader SQLite** : format *SQLite Non-Spatial* (`SQLITE3`), dataset `$(FME_MF_DIR)..\data\silver\silver.sqlite`.
-- **Exposition stricte (DIF-19)** : ne pas exposer `nom` ni `prenom` sur `DEPUTE` (pseudonymisation), ni les attributs techniques superflus.
+### 3.2 Sortie
 
-### 3.2 État de sortie (`data/gold/gold.sqlite` et `gold_rejets.sqlite`)
+Writer *SQLite Non-Spatial* `$(FME_MF_DIR)..\data\gold\gold.sqlite`, 6 tables en *Drop and Create*, **schéma défini à la main** (colonnes de `ddl_gold.sql` ; les attributs intermédiaires ne sont pas écrits). Clés de substitution : `Counter` à partir de 1 **après un `Sorter`** (idempotence) ; la clé **0** est le membre inconnu, créé par un `Creator` dans chaque dimension.
 
-- **Writer 1 (Gold)** : *SQLite Non-Spatial*, dataset `$(FME_MF_DIR)..\data\gold\gold.sqlite`, *Table Handling = Drop and Create* sur les 6 tables de `scripts/sql/ddl_gold.sql` :
-  - **Dimensions** : `D_GROUPE` (`groupe_id` PK), `D_DEPUTE` (`depute_id` PK, dénormalisée sans nom/prénom), `D_DATE_HEURE` (`date_heure_id` PK).
-  - **Faits** : `F_INTERVENTION` (`intervention_id` PK), `F_INTERRUPTION` (`interruption_id` PK), `F_VOTE` (`vote_id` PK).
-- **Convention des clés de substitution** : entiers générés par `Counter` à partir de `1` (après `Sorter` déterministe pour garantir l'idempotence, D29) ; la clé **`0`** est injectée par `Creator` dans chaque dimension pour représenter le **membre inconnu** (orateurs/votants hors référentiel ou collectifs, date/groupe inconnus).
-- **Writer 2 (Rejets, D30)** : *SQLite Non-Spatial*, dataset `$(FME_MF_DIR)..\data\gold\gold_rejets.sqlite`, table `REJET_GOLD` (`etape`, `niveau`, `motif`, `cle_source`, `date_chargement`), *Table Handling = Drop and Create*, *Always Create Tables = Yes*.
-
-### 3.3 Branches Dimensions (à construire en priorité)
-
-Ordre conseillé : **`D_GROUPE` → `D_DEPUTE` → `D_DATE_HEURE`** (les clés générées alimentent ensuite les jointures des faits).
+### 3.3 Dimensions
 
 ```
-GROUPE ────────────────────────────▶ SRT_GROUPE ─▶ CNT_GROUPE ──┬─▶ AM_D_GROUPE ─▶ D_GROUPE
-                                     CR_GROUPE_INCONNU (id=0) ──┘        │ (référence)
-                                                                         ▼
-DEPUTE ──▶ FJ_DEPUTE_GROUPE ───────▶ SRT_DEPUTE ─▶ CNT_DEPUTE ─▶ AM_DEPUTE_MAP ──┬─▶ AM_D_DEPUTE ─▶ D_DEPUTE
-                                     CR_DEPUTE_INCONNU (id=0) ───────────────────┘     (id_acteur retiré)
-
-SEANCE ──┬─▶ AM_DATE_SEANCE ─────────────────────┐
-SCRUTIN ─┴─▶ FJ_SCRUTIN_SEANCE ─(<UNJOINED_LEFT>)┼─▶ AM_DATE_CANDIDAT ─▶ DF_DATE_HEURE
-                                                                           │ (UNIQUE)
-             CR_DATE_INCONNUE (id=0) ────────────┐                         ▼
-                                                 └─▶ AM_D_DATE_HEURE ◀─ CNT_DATE_HEURE ◀─ AM_ATTRIBUTS_DATE ◀─ DTC_DATE_HEURE ◀─ SRT_DATE_HEURE
-                                                          │
-                                                          └─▶ D_DATE_HEURE
+GROUPE ─▶ SRT_GROUPE ─▶ CNT_GROUPE ─▶ AM_D_GROUPE ─┬─▶ D_GROUPE ◀─ AM_GROUPE_0 ◀─ CR_GROUPE_INCONNU
+                                                   └─▶ FJ_DEPUTE_GROUPE (droite)
+DEPUTE ─▶ FJ_DEPUTE_GROUPE ─▶ SRT_DEPUTE ─▶ CNT_DEPUTE ─▶ AM_DEPUTE_MAP ─┬─▶ D_DEPUTE ◀─ AM_DEPUTE_0 ◀─ CR_DEPUTE_INCONNU
+                                                                         └─▶ JCT_DEPUTE_MAP (tunnel vers les 4 jointures député)
+SCRUTIN ─▶ AM_SCRUTIN_CLE ─▶ FJ_SCRUTIN_SEANCE ─▶ AM_DATE_CANDIDAT ─┬─▶ DF_DATE_HEURE ◀─ SEANCE
+          SEANCE (droite) ──────────┘                               └─▶ FJ_SCRUTIN_DATE (gauche)
+DF_DATE_HEURE ─▶ SRT_DATE_HEURE ─▶ AM_ATTRIBUTS_DATE ─▶ CNT_DATE_HEURE ─▶ JCT_DATE_MAP ─┬─▶ D_DATE_HEURE ◀─ AM_DATE_0 ◀─ CR_DATE_INCONNUE
+                                                                                        ├─▶ FJ_SEANCE_DATE (droite) ◀─ SEANCE (gauche)
+                                                                                        └─▶ FJ_SCRUTIN_DATE (droite)
 ```
 
-1. **`D_GROUPE`** (`GROUPE` → `D_GROUPE`) :
-   - `SRT_GROUPE` (*Sorter*) : `groupe_abrege` (Alphabetic Ascending).
-   - `CNT_GROUPE` (*Counter*) : `Output Attribute = groupe_id`, `Count Start = 1`, `Counter Name = groupe_id`.
-   - `CR_GROUPE_INCONNU` (*Creator*) : crée 1 entité avec `groupe_id = 0`, `groupe_abrege = 'inconnu'`, `groupe_complet = 'inconnu'`.
-   - `AM_D_GROUPE` (*AttributeManager*) : ne conserve que `groupe_id`, `groupe_abrege`, `groupe_complet` (`REMOVE` sur tout autre attribut). Envoie vers `D_GROUPE` et vers le port *Right* des jointures `D_GROUPE` (`FJ_DEPUTE_GROUPE`).
+- `AM_D_GROUPE` : `groupe_abrege = @Value(id_groupe)`, `groupe_complet = @Value(libelle)`.
+- `FJ_DEPUTE_GROUPE` : *Left*, clé `id_groupe` ; apporte `groupe_id` et `groupe_abrege`. `AM_DEPUTE_MAP` supprime `prenom`, `nom`, `libelle`, `groupe_complet` (pseudonymisation).
+- **Grain de `D_DATE_HEURE`** : l'ouverture de chaque séance (665), plus la date à minuit des scrutins sans séance (D16). `AM_SCRUTIN_CLE` pose `cle_seance` (= `id_seance`, ou `aucune`), `FJ_SCRUTIN_SEANCE` (*Left*, `cle_seance` = `id_seance`) apporte la date de la séance, et `AM_DATE_CANDIDAT` la remplace par `date_scrutin` + `T00:00:00` quand elle manque.
+- `DF_DATE_HEURE` dédoublonne sur `date_heure` (port `DUPLICATE` volontairement non relié).
+- `AM_ATTRIBUTS_DATE` : `date = @Left(date_heure,10)`, `mois = @Left(date_heure,7)`, `heure` = caractères 12-13, `creneau` (< 14 h matin, < 21 h après-midi, sinon soir) et `jour_semaine` (`%u` → lundi…dimanche) par des `@ReplaceRegularExpression` en cascade.
+- **Tables de correspondance** pour les faits : `FJ_SEANCE_DATE` (séance → `date_heure_id`) et `FJ_SCRUTIN_DATE` (scrutin → `date_heure_id`, `code_type_vote`). Chaque fait n'a donc besoin que **d'une** jointure pour sa date.
 
-2. **`D_DEPUTE`** (`DEPUTE` → `D_DEPUTE`) :
-   - `FJ_DEPUTE_GROUPE` (*FeatureJoiner*, *Left Join* : *Left* = `DEPUTE`, *Right* = `AM_D_GROUPE`, clé `groupe_abrege`) : récupère `groupe_id`. Si `<UNJOINED_LEFT>` → `AM_DEP_GRP_INCONNU` (`groupe_id = 0`, `groupe_abrege = 'inconnu'`, trace vers `AM_REJET_GOLD` niveau `avertissement`) puis rejoint le flux.
-   - `SRT_DEPUTE` (*Sorter*) : `id_acteur` (Alphabetic Ascending).
-   - `CNT_DEPUTE` (*Counter*) : `Output Attribute = depute_id`, `Count Start = 1`, `Counter Name = depute_id`.
-   - `AM_DEPUTE_MAP` (*AttributeManager*) : expose `(id_acteur, depute_id, groupe_id)` pour alimenter les jointures des 3 faits en aval.
-   - `CR_DEPUTE_INCONNU` (*Creator*) : crée 1 entité (`depute_id = 0`, `genre = 'non déterminé'`, `groupe_id = 0`, `groupe_abrege = 'inconnu'`, `num_circonscription = NULL`, `departement = NULL`, `region = NULL`).
-   - `AM_D_DEPUTE` (*AttributeManager*) : reçoit `AM_DEPUTE_MAP` + `CR_DEPUTE_INCONNU` ; **supprime explicitement `id_acteur` (`REMOVE`)** (pseudonymisation) et ne garde que les 7 colonnes de `ddl_gold.sql`.
-
-3. **`D_DATE_HEURE`** (`SEANCE` + `SCRUTIN` → `D_DATE_HEURE`) :
-   - `AM_DATE_SEANCE` (*AttributeManager*) : pose `date_heure = @Value(date_seance)` et normalise `session` (`@ReplaceRegularExpression(@Value(session),"\s+-","-")`).
-   - `FJ_SCRUTIN_SEANCE` (*FeatureJoiner*, *Left Join* : *Left* = `SCRUTIN`, *Right* = `SEANCE`, clé `seance_ref`) :
-     - Port `JOINED` : la séance existe déjà dans `AM_DATE_SEANCE` (on ignore ici pour éviter un doublon inutile, ou on passe directement par `DF_DATE_HEURE`).
-     - Port `<UNJOINED_LEFT>` (scrutin sans séance correspondante) → `AM_DATE_SCRUTIN_ORPHELIN` : `date_heure = @Value(date_scrutin)T00:00:00`, `session = NULL`.
-   - `AM_DATE_CANDIDAT` (*AttributeManager*) : unifie `date_heure` et `session` des flux `AM_DATE_SEANCE` et `AM_DATE_SCRUTIN_ORPHELIN`.
-   - `DF_DATE_HEURE` (*DuplicateFilter*) : *Key Attributes* = `date_heure`. Port `UNIQUE` poursuit le flux ; port `DUPLICATE` (doublons normaux de séances/scrutins à la même heure) est écarté volontairement.
-   - `SRT_DATE_HEURE` (*Sorter*) : `date_heure` (Alphabetic Ascending).
-   - `DTC_DATE_HEURE` (*DateTimeConverter*) : vérifie/parse `date_heure` (`%Y-%m-%dT%H:%M:%S`, *Input/Output Format* ISO). Port `<REJECTED>` → `AM_REJET_GOLD` (`erreur`).
-   - `AM_ATTRIBUTS_DATE` (*AttributeManager*) : calcule à partir de `date_heure` :
-     - `date` (`@Left(@Value(date_heure),10)`), `mois` (`@Left(@Value(date_heure),7)`), `heure` (entier `0..23` via `@DateTimeFormat(@Value(date_heure),%H)`),
-     - `creneau` (règle conditionnelle : `heure < 14` → `'matin'`, `heure < 21` → `'après-midi'`, sinon `'soir'`),
-     - `jour_semaine` (mapping `%u` : `1→lundi` … `7→dimanche`, via règle conditionnelle).
-   - `CNT_DATE_HEURE` (*Counter*) : `Output Attribute = date_heure_id`, `Count Start = 1`, `Counter Name = date_heure_id`. Alimente le Writer (via `AM_D_DATE_HEURE`) et les jointures des faits (sur `date_heure`).
-   - `CR_DATE_INCONNUE` (*Creator*) : crée 1 entité (`date_heure_id = 0`, `date_heure = NULL`, `date = NULL`, `heure = NULL`, `creneau = 'inconnu'`, `jour_semaine = NULL`, `mois = NULL`, `session = NULL`).
-   - `AM_D_DATE_HEURE` (*AttributeManager*) : nettoie les attributs techniques (`REMOVE uid_compte_rendu`, `seance_ref`, etc.) et écrit `D_DATE_HEURE`.
-
-### 3.4 Branches Faits
-
-#### 1. `F_INTERVENTION` (grain : une prise de parole hors interruption)
+### 3.4 Faits
 
 ```
-INTERVENTION ─▶ TF_TYPE_INTERVENTION ─(PAROLE)─▶ FJ_INT_SEANCE ─▶ FJ_INT_DATE ─▶ FJ_INT_DEPUTE ─▶ SRT_INT ─▶ CNT_INTERVENTION ─▶ AM_F_INTERVENTION ─▶ F_INTERVENTION
-                     │                                                                └─(<UNJOINED_LEFT>)─▶ AM_INT_INCONNU (id=0) ──┘
-                     └─(INTERRUPTION)─▶ [vers branche F_INTERRUPTION ou flux complet INTERVENTION]
+INTERVENTION ─▶ SRT_INTERVENTION ─▶ AM_INTERROMPU ─▶ TF_TYPE_INTERVENTION ─(PAROLE)──────▶ CNT_INTERVENTION ─▶ FJ_INT_SEANCE ─▶ FJ_INT_DEPUTE ─▶ AM_F_INTERVENTION ─▶ F_INTERVENTION
+                                                           ├─(INTERRUPTION)─▶ CNT_INTERRUPTION ─▶ FJ_ITR_SEANCE ─▶ FJ_ITR_INTERROMPANT ─▶ AM_INTERROMPANT ─▶ FJ_ITR_INTERROMPU ─▶ AM_F_INTERRUPTION ─▶ F_INTERRUPTION
+                                                           └─(<UNFILTERED> = présidence : écartée)
+VOTE ─▶ AM_VOTE_CLE ─▶ FJ_VOTE_SCRUTIN ─▶ FJ_VOTE_DEPUTE ─▶ SRT_VOTE ─▶ CNT_VOTE ─▶ AM_F_VOTE ─▶ F_VOTE
 ```
 
-- `TF_TYPE_INTERVENTION` (*TestFilter*) :
-  - Port `INTERRUPTION` : `code_grammaire` *Begins With* `INTERRUPTION`.
-  - Port `PAROLE` : `code_grammaire` *Does Not Begin With* `INTERRUPTION` (et non vide).
-  - Port `<UNFILTERED>` : envoyé vers `AM_REJET_GOLD` (niveau `erreur`).
-- `FJ_INT_SEANCE` (*FeatureJoiner*, *Inner/Left Join* sur `uid_compte_rendu` avec `SEANCE`) : récupère `date_seance` (`date_heure`). `<UNJOINED_LEFT>` → `AM_INT_DATE_INCONNUE` (`date_heure_id = 0`) + trace `AM_REJET_GOLD` (`erreur`).
-- `FJ_INT_DATE` (*FeatureJoiner*, *Left Join* sur `date_heure` avec `CNT_DATE_HEURE`) : récupère `date_heure_id` (`<UNJOINED_LEFT>` → `0`).
-- `FJ_INT_DEPUTE` (*FeatureJoiner*, *Left Join* sur `id_acteur` avec `AM_DEPUTE_MAP`) : récupère `depute_id` et `groupe_id`. Port `<UNJOINED_LEFT>` (orateurs hors référentiel / collectifs, DIF-06) → `AM_INT_INCONNU` pose `depute_id = 0`, `groupe_id = 0` puis rejoint le flux.
-- `SRT_INT` (*Sorter*) : tri par `uid_compte_rendu`, `ordre_absolu_seance` (Numeric), `id_syceron` (Numeric).
-- `CNT_INTERVENTION` (*Counter*) : `intervention_id` à partir de `1`.
-- `AM_F_INTERVENTION` (*AttributeManager*) : pose `nb_interventions = 1`, conserve `nb_mots`, `date_heure_id`, `depute_id`, `groupe_id`, `intervention_id` et `REMOVE` tous les attributs intermédiaires (`uid_compte_rendu`, `id_acteur`, `code_grammaire`, etc.).
+- `SRT_INTERVENTION` : `id_seance`, `ordre_absolu_seance` (num.), `id_syceron` (num., DIF-15), `id_intervention`.
+- **Règle « interrompu »** (`AM_INTERROMPU`, *Adjacent Feature Attributes*, 1 feature précédente) : l'attribut `locuteur` porte l'orateur en cours. Il vaut `id_depute` sur une prise de parole d'un député ; il **recopie `feature[-1].locuteur`** sur une interruption de la même séance ; il est vidé par la présidence ou un changement de séance. `feature[-1].locuteur` est la valeur **déjà calculée** de la feature précédente, si bien que la propagation traverse n'importe quelle suite d'interruptions (DIF-33). Vide → `aucun`. Contrôlé contre un recalcul SQL : 78 428 interruptions sur 78 428 identiques.
+- `TF_TYPE_INTERVENTION` : port `PAROLE` si `est_interruption = 0` et `est_presidence = 0` ; port `INTERRUPTION` si `est_interruption = 1` et `est_presidence = 0` ; le reste (présidence) sort par `<UNFILTERED>` et n'est pas relié.
+- Le `Counter` de chaque fait est placé **juste après le tri** : identifiants stables d'une exécution à l'autre.
+- **Clés de repli** : un `FeatureJoiner` *rejette* une feature dont la clé est nulle (`MISSING_LEFT_KEY`, DIF-38). `AM_INTERROMPU` et `AM_VOTE_CLE` posent donc `cle_depute` (= `id_depute`, ou `aucun`), qui ne trouve aucun député : la ligne passe **sans correspondance**.
+- **Membre inconnu** : les `AM_F_*` finaux posent chaque clé avec `@ReplaceRegularExpression(@ReplaceRegularExpression(#@Value(x),"^#$","0"),"^#","")`, ce qui donne la valeur de `x`, ou `0` si elle manque. Un seul transformer suffit au lieu d'une branche « inconnu » par jointure.
+- **Rôle multiple** : `FJ_ITR_INTERROMPANT` (clé `cle_depute`) apporte `depute_id`/`groupe_id`, que `AM_INTERROMPANT` renomme `depute_interrompant_id`/`groupe_interrompant_id`. `FJ_ITR_INTERROMPU` (clé `locuteur`) apporte ensuite le `depute_id` de l'interrompu. `groupe_id` = groupe de l'interrompant.
+- `AM_F_VOTE` : `scrutin_ref = id_scrutin`, `type_scrutin = code_type_vote` (D34), `a_vote` repris, `vote_comme_groupe` renommé `a_vote_comme_groupe` (NULL conservés, D36).
 
-#### 2. `F_INTERRUPTION` (grain : une interruption par orateur interrompant, D32)
+### 3.5 Rejets, recette, exécution
 
-```
-INTERVENTION (complet) ─▶ SRT_ITR_ORDRE ─▶ AM_INTERROMPU (Adjacent Feature Attributes) ─▶ TF_GARDER_INTERRUPTION (INTERRUPTION)
-                                                                                                  │
-   F_INTERRUPTION ◀─ AM_F_INTERRUPTION ◀─ CNT_INTERRUPTION ◀─ FJ_ITR_INTERROMPU ◀─ FJ_ITR_INTERROMPANT ◀─ FJ_ITR_DATE ◀─ FJ_ITR_SEANCE
-                                                                   └─(<UNJOINED_LEFT>)─▶ id=0               └─(<UNJOINED_LEFT>)─▶ id=0
-```
+- **Rejets (D30, D39)** : les ports `<REJECTED>` des `FeatureJoiner` et des `Counter` ne sont pas reliés. Avec *Rejected Feature Handling = Terminate*, le premier rejet **arrête la traduction**. Aucune ligne ne peut donc se perdre en silence, et les comptages de la recette le prouvent.
+- **Exécution** (depuis `fme/`) :
+  ```
+  "C:\Program Files\FME\fme.exe" 03_gold.fmw --SourceDataset_SQLITE3 "..\data\silver\mini_silver.sqlite" --DestDataset_SQLITE3 "..\data\gold\gold_mini.sqlite"
+  "C:\Program Files\FME\fme.exe" 03_gold.fmw
+  ```
+- **Recette** (depuis la racine) :
+  ```
+  py -I -c "import sqlite3; g=sqlite3.connect('data/gold/gold.sqlite'); g.execute(\"attach 'data/silver/silver.sqlite' as s\"); [print(r) for r in g.execute(open('scripts/sql/recette_gold.sql',encoding='utf-8').read())]"
+  ```
 
-- `SRT_ITR_ORDRE` (*Sorter*) : sur le flux complet `INTERVENTION` (`PAROLE` + `INTERRUPTION`), tri par `uid_compte_rendu` (Alphabetic ASC), `ordre_absolu_seance` (Numeric ASC), `id_syceron` (Numeric ASC), `rang` (Numeric ASC) — l'ajout de `id_syceron` départage les 14 paires d'`ordre_absolu_seance` en double (DIF-15).
-- `AM_INTERROMPU` (*AttributeManager* avec **Enable Adjacent Feature Attributes = Yes**, **Number of Prior Features = 10**) :
-  - Calcule `interrompu_id_acteur` via une règle conditionnelle en cascade de `k = 1` à `10` : premier `feature[-k]` tel que `feature[-k].uid_compte_rendu == @Value(uid_compte_rendu)` ET `feature[-k].code_grammaire` ne commence pas par `INTERRUPTION` → prend `@Value(feature[-k].id_acteur)` ; sinon vide (`""`, donc `0` après jointure).
-  - *(Voir `DIF-33` dans `DIFFICULTES.md` sur la limite à 10 interruptions consécutives du buffer entrant de FME.)*
-- `TF_GARDER_INTERRUPTION` (*TestFilter*) : conserve uniquement `code_grammaire` *Begins With* `INTERRUPTION` (port `INTERRUPTION`) ; les `PAROLE` sont écartés sur le port `PAROLE` (ou `<UNFILTERED>` attendu, déjà traités par `F_INTERVENTION`).
-- `FJ_ITR_SEANCE` (`uid_compte_rendu` → `SEANCE`) puis `FJ_ITR_DATE` (`date_heure` → `CNT_DATE_HEURE`) : récupère `date_heure_id`.
-- **Rôle multiple sur `D_DEPUTE`** :
-  - `FJ_ITR_INTERROMPANT` (*FeatureJoiner*, *Left Join* : `id_acteur` → `AM_DEPUTE_MAP`) : récupère `depute_interrompant_id` (= `depute_id`) et `groupe_id` (groupe de l'interrompant). `<UNJOINED_LEFT>` → `AM_ITR_ANT_INCONNU` (`0`, `0`).
-  - `FJ_ITR_INTERROMPU` (*FeatureJoiner*, *Left Join* : `interrompu_id_acteur` → `AM_DEPUTE_MAP`) : récupère `depute_interrompu_id` (= `depute_id`). `<UNJOINED_LEFT>` → `AM_ITR_PU_INCONNU` (`0`).
-- `CNT_INTERRUPTION` (*Counter*) : `interruption_id` à partir de `1`.
-- `AM_F_INTERRUPTION` (*AttributeManager*) : pose `nb_interruptions = 1`, conserve `interruption_id`, `date_heure_id`, `depute_interrompant_id`, `depute_interrompu_id`, `groupe_id`, `nb_interruptions`, `nb_mots`, `REMOVE` du reste.
+| Table | Mini-silver | Silver complet (14/12/2026) |
+|---|---|---|
+| `D_GROUPE` | 13 | 13 (12 + inconnu) |
+| `D_DEPUTE` | 575 | 575 (213 F, 351 M, 11 non déterminés dont l'inconnu) |
+| `D_DATE_HEURE` | 666 | 668 |
+| `F_INTERVENTION` | 297 | 127 091 (16 239 540 mots ; 30 631 orateurs inconnus) |
+| `F_INTERRUPTION` | 192 | 78 428 (404 662 mots ; interrompu inconnu : 22 232) |
+| `F_VOTE` | 3 651 | 1 468 338 (votants inconnus : 87 684) |
 
-#### 3. `F_VOTE` (grain : un député sur un scrutin, arbitrages Q1–Q3 et DIF-26)
+### 3.6 Vérification dans Workbench (après chaque modification par fichier, D28)
 
-```
-VOTE ─▶ FJ_VOTE_SCRUTIN ─▶ FJ_VOTE_SEANCE ─▶ FJ_VOTE_DATE ─▶ FJ_VOTE_DEPUTE ─▶ TF_VOTE_ALIGNEMENT ─▶ AM_F_VOTE ─▶ SRT_VOTE ─▶ CNT_VOTE ─▶ F_VOTE
-                              └─(<UNJOINED_LEFT>)─▶ AM_VOTE_DATE_REPLI         └─(<UNJOINED_LEFT>)─▶ AM_VOTE_INCONNU (id=0)
-```
-
-- `FJ_VOTE_SCRUTIN` (*FeatureJoiner*, *Inner Join* : `scrutin_uid` = `uid` avec `SCRUTIN`) : récupère `seance_ref`, `date_scrutin`, `code_type_vote`. `<UNJOINED_LEFT>` → `AM_REJET_GOLD` (`erreur`).
-- `FJ_VOTE_SEANCE` (*FeatureJoiner*, *Left Join* : `seance_ref` avec `SEANCE`) : récupère `date_seance` (`date_heure`). Port `<UNJOINED_LEFT>` → `AM_VOTE_DATE_REPLI` pose `date_heure = @Value(date_scrutin)T00:00:00`.
-- `FJ_VOTE_DATE` (*FeatureJoiner*, *Left Join* sur `date_heure` avec `CNT_DATE_HEURE`) → `date_heure_id`.
-- `FJ_VOTE_DEPUTE` (*FeatureJoiner*, *Left Join* : `acteur_ref` = `id_acteur` avec `AM_DEPUTE_MAP`) : récupère `depute_id` et `groupe_id`. Port `<UNJOINED_LEFT>` (79 votants hors référentiel, DIF-06) → `AM_VOTE_INCONNU` pose `depute_id = 0`, `groupe_id = 0`.
-- `TF_VOTE_ALIGNEMENT` (*TestFilter*) + `AM_F_VOTE` (*AttributeManager*) :
-  - `scrutin_ref` = `@Value(scrutin_uid)` ; `type_scrutin` = `@Value(code_type_vote)` (**D34 / Q1**).
-  - `a_vote` (**D35 / Q2**) : `1` si `position IN ('pours', 'contres', 'abstentions')`, `0` si `position = 'nonVotants'` (grain des votes listés conservé, pas de génération des absents).
-  - `a_vote_comme_groupe` (**D36 / Q3**, DIF-04, DIF-26) :
-    1. Si `code_type_vote = 'MOC'` (motion de censure) OU `organe_ref = 'PO0'` OU `position_majoritaire` est vide/NULL → `a_vote_comme_groupe = NULL` (`<null>`).
-    2. Si `position = 'nonVotants'` OU `position = 'abstentions'` → `a_vote_comme_groupe = NULL` *(note : si l'alignement des abstentionnistes devait être calculé comme dans `maquette_gold.py` / `specification.md` §5, retirer `abstentions` de cette clause)*.
-    3. Sinon (`pours`/`contres`) : `1` si `(@Value(position) == 'pours' && @Value(position_majoritaire) == 'pour')` OU `(@Value(position) == 'contres' && @Value(position_majoritaire) == 'contre')`, sinon `0`.
-- `SRT_VOTE` (*Sorter* : `scrutin_ref`, `acteur_ref`) → `CNT_VOTE` (*Counter* : `vote_id` à partir de `1`).
-- `AM_F_VOTE` supprime (`REMOVE`) tous les attributs source (`scrutin_uid`, `acteur_ref`, `organe_ref`, `position`, `position_majoritaire`, `code_type_vote`, `date_heure`, etc.) pour ne laisser que les 8 colonnes de `ddl_gold.sql`.
-
-### 3.5 Gestion systématique des ports `<REJECTED>` et `<UNFILTERED>` (D30)
-
-- **Règle absolue** : `TERMINATE_REJECTED="YES"`, aucun port `<REJECTED>` (de `FeatureJoiner`, `DateTimeConverter`, `Sorter`, `TestFilter`) ni aucun port `<UNFILTERED>` inattendu ne reste non relié.
-- Tous les ports `<REJECTED>` et `<UNFILTERED>` d'erreur convergent vers `AM_REJET_GOLD` (*AttributeManager* : `etape`, `niveau = 'erreur'`, `motif = @Value(fme_rejection_code)`, `cle_source`, `date_chargement`) puis vers le Writer `REJET_GOLD` (`data/gold/gold_rejets.sqlite`).
-- Les ports `<UNJOINED_LEFT>` attendus métier (orateurs/votants absents du référentiel `DEPUTE`) sont explicitement reliés à des `AM_*_INCONNU` qui affectent la clé `0` (« membre inconnu »).
-- Les ports `<UNJOINED_RIGHT>` des jointures de dimensions (ex. députés ou dates sans vote/interruption) et `DUPLICATE` de `DF_DATE_HEURE` représentent des écarts normaux de cardinalité ; si `fmw_inspect.py --check` signale un port secondaire non relié sur un `TestFilter` (ex. `PAROLE` dans `TF_GARDER_INTERRUPTION`), le relier à un `AM_REJET_GOLD` ou au flux prévu afin d'obtenir **0 alerte**.
-- **Recette attendue** : `REJET_GOLD WHERE niveau = 'erreur'` doit compter **0 ligne** ; aucune ligne `depute_id IS NULL` ; présence exacte de la ligne `0` dans `D_GROUPE`, `D_DEPUTE`, `D_DATE_HEURE`.
-
-### 3.6 Liste de courses Workbench (prérequis à l'étape 2, D28)
-
-Avant toute édition par fichier de `fme/03_gold.fmw`, poser manuellement dans **FME Workbench** (puis enregistrer et fermer) :
-1. **1 Reader** : *SQLite Non-Spatial* pointant vers `$(FME_MF_DIR)..\data\silver\silver.sqlite` (tables `GROUPE`, `DEPUTE`, `SEANCE`, `INTERVENTION`, `SCRUTIN`, `VOTE`).
-2. **2 Writers** : *SQLite Non-Spatial* :
-   - `$(FME_MF_DIR)..\data\gold\gold.sqlite` (*Table Handling = Drop and Create*, tables `D_GROUPE`, `D_DEPUTE`, `D_DATE_HEURE`, `F_INTERVENTION`, `F_INTERRUPTION`, `F_VOTE` avec les colonnes et types de `scripts/sql/ddl_gold.sql`) ;
-   - `$(FME_MF_DIR)..\data\gold\gold_rejets.sqlite` (*Always Create Tables = Yes*, table `REJET_GOLD`).
-3. **1 exemplaire (non configuré) de chacun des 8 types de transformers suivants** :
-   - `AttributeManager`
-   - `Counter`
-   - `Creator`
-   - `DateTimeConverter`
-   - `DuplicateFilter`
-   - `FeatureJoiner`
-   - `Sorter`
-   - `TestFilter`
+Ouvrir `03_gold.fmw`, vérifier qu'aucun transformer n'est rouge ni marqué d'avertissement, **ranger le canevas** (les liens ont été régénérés sans points intermédiaires), enregistrer, fermer, puis relancer la recette.
 
 ## 4. `00_pipeline.fmw`
 
