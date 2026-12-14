@@ -379,6 +379,34 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Statut** : résolu
 - **Liens** : D37, D39, DIF-33, DIF-35, `fme/guide_fme.md` §3, `scripts/sql/recette_gold.sql`.
 
+### DIF-39 — `00_pipeline.fmw` ne pouvait pas enchaîner les couches
+- **Date / auteur** : 14/12/2026, Thibault + assistant
+- **Couche** : FME (orchestrateur)
+- **Problème** : l'orchestrateur posé le 11/12 ne couvrait que le bronze, et ne tournait pas :
+  - le `WorkspaceRunner` n'attendait pas la fin de `01_bronze` (*Wait for Job to Complete* = No), donc la recette aurait lu un bronze en cours d'écriture ;
+  - le `Tester` était vide, et sa sortie « réussi » menait au `Terminator` ;
+  - l'échec d'une couche n'était pas traité ;
+  - l'`AttributeManager` et le writer n'étaient pas configurés (le writer n'avait aucune base de sortie, d'où un arrêt immédiat) ;
+  - la recette embarquée était périmée ;
+  - les chemins passés à la couche dépendaient du dossier de lancement.
+
+  Trois pièges sont apparus pendant la reconstruction :
+  1. le `;` d'une chaîne SQL (`group_concat(…, ' ; ')`) est pris pour le délimiteur `FME_SQL_DELIMITER` et coupe la requête ;
+  2. le message d'un `Terminator` n'évalue pas `@Value()` ;
+  3. la macro `$(FME_MF_DIR_USERTYPED)` encodée (`<dollar><openparen>…`) dans le SQL n'est pas résolue (« unable to open database »).
+- **Impact** : pas d'exécution de bout en bout, exigée par D35.
+- **Solution / contournement** : orchestrateur reconstruit par fichier (19 transformers, guide §6) :
+  - trois étapes `WorkspaceRunner` (*Wait* = Yes, sans paramètre transmis) → recette en une ligne (`nb_controles`, `nb_ko`, `ko`) → `Tester` `nb_ko = 0` → ligne dans `data/execution.sqlite` ;
+  - deux `Terminator` par couche (échec de la couche, recette KO), avec des messages fixes qui renvoient au script de recette ;
+  - séparateur ` | ` dans le SQL, et macro de chemin laissée en clair.
+
+  Vérifications :
+  - variante rapide (recettes seules) : chemin normal correct, et arrêt correct sur une recette rendue fausse à dessein ;
+  - exécution complète en 69 min (bronze 25 min, silver 26 min, gold 7 min), 0 avertissement, recettes 14/14, 22/22 et 25/25 ;
+  - le gold produit est identique, ligne à ligne, à celui validé le matin.
+- **Statut** : résolu (reste l'enregistrement dans Workbench)
+- **Liens** : D35, DIF-38, `fme/guide_fme.md` §6.
+
 ## Organisation et périmètre
 
 ### DIF-11 — Ambition du projet à contenir

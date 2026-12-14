@@ -2,7 +2,7 @@
 
 > Fiche de reprise du projet, pour un membre du binôme ou un assistant (Claude Code…).
 > Sources de vérité : ce fichier, le **journal des décisions** (`journal_decisions.md`, D01 à D25, résumé section 9) et le **journal des difficultés** (`DIFFICULTES.md`).
-> Dernière mise à jour : 14/12/2026 — gold complet (`03_gold.fmw` reconstruit, D39, recette 25/25) ; silver complet (recette 22/22) ; bronze complet ; feuille de route en section 11.
+> Dernière mise à jour : 14/12/2026 — gold complet (`03_gold.fmw` reconstruit, D39, recette 25/25) ; orchestrateur `00_pipeline.fmw` opérationnel (DIF-39) ; silver complet (recette 22/22) ; bronze complet ; feuille de route en section 11.
 
 ---
 
@@ -286,7 +286,7 @@ Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du 
 | 7 | `03_gold.fmw` : posé par la personne G (13/12), **reconstruit par fichier le 14/12 sur le silver réel (D39, DIF-38)** : 43 transformers, 8 min 23 s, recette 25/25 (`scripts/sql/recette_gold.sql`), idempotent ; `data/gold/gold.sqlite` produit | personne G + Claude | ✅ ; **à rouvrir, ranger et enregistrer dans Workbench** |
 | 8 | Recette (`recette.sql`, idempotence par couche) et profilage | Claude | au fil de l'eau |
 | 8 bis | `90_verification_idempotence.fmw` : poser 2 readers SQLite (*Single Merged Feature Type*), `ChangeDetector`, `Aggregator`, writer CSV (guide §5) | Adrien dans Workbench, puis Claude | à faire |
-| 9 | `00_pipeline.fmw` (D35) : poser `Creator`, `WorkspaceRunner`, `SQLExecutor`, `Tester`, `Terminator`, writer SQLite (guide §6) ; d'abord bronze + recette, puis silver et gold | binôme puis Claude | à faire |
+| 9 | `00_pipeline.fmw` (D35) : **reconstruit par fichier le 14/12 (DIF-39)** ; bronze → silver → gold, recette après chaque couche, `Terminator` si échec, table `EXECUTION` ; exécution complète 69 min, recettes 14/14, 22/22, 25/25 | binôme puis Claude | ✅ ; **à rouvrir, ranger et enregistrer dans Workbench** |
 | 10 | Tableau de bord : spécification ✅ ; `maquette_gold.py` (gold provisoire depuis le bronze FME) ✅ ; `build_agregats.py` (agrégats + IC) ✅ ; **`app.py` ✅ (lancé en local, testé)** ; à rebrancher sur `data/gold/gold.sqlite` dès que `03_gold.fmw` existe (une commande, `dashboard/README.md`) ; déploiement Hugging Face Space ; brouillon du rapport | Claude, relecture binôme | en cours |
 | 11 | **À valider avec la personne du gold** : questions ouvertes **Q1 à Q4** en fin de `journal_decisions.md` (type de scrutin dans `F_VOTE`, mesure « a voté », alignement nul, matrice qui interrompt qui) | binôme | Q1–Q3 tranchées (D34–D36) ; Q4 ouverte |
 
