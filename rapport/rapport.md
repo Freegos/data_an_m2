@@ -2,9 +2,9 @@
 ## Genre et activité parlementaire, 17e législature
 
 **Rapport d'évaluation, Data Engineering, M2 Mathématiques appliquées aux données, Université de Rennes**
-Adrien Albaladejo et Thibault Hubert, décembre 2026. Enseignant : M. Emmanuel Paul.
+Adrien Albaladejo, Thibault Hubert et Nicolas Stéphan, décembre 2026.
 
-> Brouillon du 15/12/2026. Les passages marqués **[À COMPLÉTER]** attendent une capture, une mesure ou une décision du binôme. La liste est récapitulée en fin de document.
+> Brouillon du 15/12/2026. Les passages marqués **[À COMPLÉTER]** attendent une capture, une mesure ou une décision du trinôme. La liste est récapitulée en fin de document.
 
 ---
 
