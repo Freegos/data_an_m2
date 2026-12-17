@@ -2,7 +2,7 @@
 
 > Fiche de reprise du projet, pour un membre du binôme ou un assistant (Claude Code…).
 > Sources de vérité : ce fichier, le **journal des décisions** (`journal_decisions.md`, D01 à D25, résumé section 9) et le **journal des difficultés** (`DIFFICULTES.md`).
-> Dernière mise à jour : 14/12/2026 — gold complet (`03_gold.fmw` reconstruit, D39, recette 25/25) ; orchestrateur `00_pipeline.fmw` opérationnel (DIF-39) ; silver complet (recette 22/22) ; bronze complet ; feuille de route en section 11.
+> Dernière mise à jour : 17/12/2026 — chaîne complète relancée avec succès (DIF-41) ; journal des échecs dans `00_pipeline.fmw` (D40, DIF-40) ; 14/12/2026 — gold complet (`03_gold.fmw` reconstruit, D39, recette 25/25) ; orchestrateur `00_pipeline.fmw` opérationnel (DIF-39) ; silver complet (recette 22/22) ; bronze complet ; feuille de route en section 11.
 
 ---
 
@@ -247,7 +247,8 @@ Conventions : tables en MAJUSCULES (`D_DEPUTE`, `F_VOTE`, `REJET`) ; colonnes en
 | D38 | Tunnels (`Junction`) pour la lisibilité des jointures en étoile de `03_gold.fmw` | Clos |
 | **D39** | **Gold reconstruit sur le silver réel** : règles du silver reprises, une jointure date par fait, membre inconnu par expression, clé de repli `aucun`, rejets = arrêt | Clos |
 | D34 | Déploiement : **Streamlit Community Cloud** (plan B : GitHub Pages + stlite ; Hugging Face écarté) ; agrégats dans `dashboard/data/` ; cases de moins de 5 députés masquées | Proposé, à valider à deux |
-| D35 | Orchestrateur `00_pipeline.fmw` : séquentiel, recette après chaque couche, `Terminator` si échec, table `EXECUTION` ; agrégats du tableau de bord **hors** orchestrateur | Clos |
+| D35 | Orchestrateur `00_pipeline.fmw` : séquentiel, recette après chaque couche, `Terminator` si échec, table `EXECUTION` ; agrégats du tableau de bord **hors** orchestrateur | Clos ; précisée par D40 |
+| D40 | Échecs journalisés dans `EXECUTION` (`statut = ko`) ; writer remplacé par un `FeatureWriter` ; un seul `Terminator`, après l'écriture | Clos |
 
 Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du dépôt (contexte, options, justification, conséquences de chaque décision). Toute nouvelle décision s'y ajoute (D36, D37…) **et** sa ligne de résumé ici. Les **questions ouvertes** (Q1, Q2…) sont en fin de journal ; une fois tranchées, elles deviennent des décisions. D06 et D10 à D15 sont à compléter.
 
@@ -286,7 +287,7 @@ Journal complet : [journal_decisions.md](journal_decisions.md), à la racine du 
 | 7 | `03_gold.fmw` : posé par la personne G (13/12), **reconstruit par fichier le 14/12 sur le silver réel (D39, DIF-38)** : 43 transformers, 8 min 23 s, recette 25/25 (`scripts/sql/recette_gold.sql`), idempotent ; `data/gold/gold.sqlite` produit | personne G + Claude | ✅ (enregistré dans Workbench le 14/12) |
 | 8 | Recette (`recette.sql`, idempotence par couche) et profilage | Claude | au fil de l'eau |
 | 8 bis | `90_verification_idempotence.fmw` : poser 2 readers SQLite (*Single Merged Feature Type*), `ChangeDetector`, `Aggregator`, writer CSV (guide §5) | Adrien dans Workbench, puis Claude | à faire |
-| 9 | `00_pipeline.fmw` (D35) : **reconstruit par fichier le 14/12 (DIF-39)** ; bronze → silver → gold, recette après chaque couche, `Terminator` si échec, table `EXECUTION` ; exécution complète 69 min, recettes 14/14, 22/22, 25/25 | binôme puis Claude | ✅ (enregistré dans Workbench le 14/12) |
+| 9 | `00_pipeline.fmw` (D35) : **reconstruit par fichier le 14/12 (DIF-39)** ; bronze → silver → gold, recette après chaque couche, `Terminator` si échec, table `EXECUTION` ; exécution complète 69 min, recettes 14/14, 22/22, 25/25 ; **journal des échecs le 17/12 (D40)** : `FeatureWriter` posé dans Workbench, branches `KO_*`, arrêt unique `STOP_PIPELINE`, 3 scénarios d'échec vérifiés | binôme puis Claude | ✅ (enregistré le 14/12) ; version D40 : **exécution complète réussie le 17/12** (33 min 34 s, recettes 14/14, 22/22, 25/25, gold identique ; DIF-41) ; vérifier qu'elle a bien été enregistrée dans Workbench avant commit |
 | 10 | Tableau de bord : spécification ✅ ; `maquette_gold.py` (gold provisoire depuis le bronze FME) ✅ ; `build_agregats.py` (agrégats + IC) ✅ ; **`app.py` ✅ (lancé en local, testé)** ; **rebranché sur le vrai gold le 15/12** (`dashboard/data/agregats.sqlite` régénéré, plus de bandeau provisoire) ; déploiement Hugging Face Space ; brouillon du rapport | Claude, relecture binôme | en cours |
 | 11 | **À valider avec la personne du gold** : questions ouvertes **Q1 à Q4** en fin de `journal_decisions.md` (type de scrutin dans `F_VOTE`, mesure « a voté », alignement nul, matrice qui interrompt qui) | binôme | Q1–Q3 tranchées (D34–D36) ; Q4 ouverte |
 

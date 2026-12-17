@@ -210,7 +210,7 @@ Chaque dimension contient un **membre inconnu**, de clé 0 : c'est la ligne supp
 | `01_bronze.fmw` | les 3 sources, dans les zip | `bronze.sqlite` (8 tables) + `bronze_rejets.sqlite` | 19 |
 | `02_silver.fmw` | `bronze.sqlite` | `silver.sqlite` (6 tables + `REJET`) | 31 |
 | `03_gold.fmw` | `silver.sqlite` | `gold.sqlite` (3 dimensions, 3 faits) | 43 |
-| `00_pipeline.fmw` | — | `execution.sqlite` (journal) | 19 |
+| `00_pipeline.fmw` | — | `execution.sqlite` (journal) | 22 |
 
 Nous avons séparé les couches (D27) pour trois raisons :
 
@@ -257,17 +257,19 @@ Le writer crée les 6 tables avec leurs clés étrangères à partir du DDL (DIF
 `00_pipeline.fmw` enchaîne les couches (D35) :
 
 ```
-DEMARRAGE ─▶ WR_BRONZE ─▶ RECETTE_BRONZE ─▶ TEST_BRONZE ─▶ LOG_BRONZE ─┬▶ EXECUTION
-                │ échec                         │ KO                  └▶ WR_SILVER ─▶ … ─▶ WR_GOLD ─▶ … ─▶ EXECUTION
+DEMARRAGE ─▶ WR_BRONZE ─▶ RECETTE_BRONZE ─▶ TEST_BRONZE ─▶ LOG_BRONZE (ok) ─┬▶ ECRIRE_EXECUTION
+                │ échec                         │ KO                         └▶ WR_SILVER ─▶ … ─▶ WR_GOLD ─▶ …
                 ▼                               ▼
-        STOP_BRONZE_ECHEC              STOP_BRONZE_RECETTE      (Terminator)
+        KO_BRONZE_ECHEC (ko)           KO_BRONZE_RECETTE (ko)  ─▶ ECRIRE_EXECUTION
+
+ECRIRE_EXECUTION ─▶ TEST_KO (une ligne ko ?) ─▶ STOP_PIPELINE (Terminator)
 ```
 
 1. Chaque `WorkspaceRunner` attend la fin de sa couche.
 2. Un `SQLExecutor` exécute alors la recette de la couche (§5), résumée en une ligne : nombre de contrôles, nombre d'échecs, contrôles en échec.
 3. Un `Tester` exige 0 échec.
-4. Si la couche ou sa recette échoue, un `Terminator` arrête la chaîne avec un message explicite, au lieu de laisser la couche suivante tourner sur des données fausses.
-5. Chaque couche réussie écrit une ligne dans la table `EXECUTION` de `data/execution.sqlite`.
+4. Chaque couche écrit une ligne dans la table `EXECUTION` de `data/execution.sqlite` : `ok` si elle et sa recette réussissent, `ko` sinon, avec le motif. Après un échec, les couches suivantes ne sont pas lancées.
+5. Le journal est écrit par un `FeatureWriter`, qui valide ses écritures avant de ressortir les lignes. Un seul `Terminator`, placé après lui, arrête la chaîne en échec dès qu'une ligne est `ko`. Une première version arrêtait la chaîne au milieu, avant la validation de l'écriture : les échecs n'apparaissaient que dans le log FME, et les lignes `ok` déjà envoyées étaient perdues (DIF-40). Nous avons vérifié la correction en provoquant trois échecs volontaires : la ligne `ko` est écrite, les lignes `ok` qui la précèdent sont conservées, et FME rend un code d'échec.
 
 Pourquoi une recette dans l'orchestrateur ? Le port « succès » d'un `WorkspaceRunner` signifie seulement que FME n'a pas planté. Or les défauts rencontrés pendant le projet étaient **silencieux** : par exemple, un jointeur JSON rejetait 100 % des scrutins sans erreur visible (DIF-23). Seuls des contrôles sur les données les détectent.
 

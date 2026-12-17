@@ -407,6 +407,41 @@ Catégories : **Sources et qualité des données** · **Modélisation** · **FME
 - **Statut** : résolu (reste l'enregistrement dans Workbench)
 - **Liens** : D35, DIF-38, `fme/guide_fme.md` §6.
 
+### DIF-40 — Le journal `EXECUTION` ne gardait que les exécutions entièrement réussies
+- **Date / auteur** : 17/12/2026, Thibault + assistant (signalé par la relecture d'Adrien)
+- **Couche** : FME (orchestrateur)
+- **Problème** :
+  - les branches d'échec (couche en échec, recette KO) menaient directement à six `Terminator`, sans passer par le writer : un échec n'apparaissait que dans le log FME ;
+  - le writer SQLite valide ses écritures par lots de 500 ou en fin de traduction ; un `Terminator` déclenché au milieu de la chaîne interrompt la traduction avant la validation, et les lignes « ok » déjà envoyées (par exemple « bronze ok » avant un échec du silver) sont annulées.
+
+  En pratique, la table ne contenait que des lancements entièrement réussis.
+
+  Un piège est apparu pendant la correction : dans la partie 2 d'un `.fmw`, une feature ne descend que vers les factories **écrites après** celle qui l'émet. Placés après le writer, les `AttributeManager` « ko » ne lui transmettaient rien, et FME signalait seulement « Features not written ».
+- **Impact** : la traçabilité des échecs exigée par le journal d'exécution n'était pas assurée.
+- **Solution / contournement** (D40) :
+  - chaque branche d'échec passe par un `AttributeManager` (`KO_<COUCHE>_ECHEC`, `KO_<COUCHE>_RECETTE`, avec `statut = ko` et un message) vers la table `EXECUTION` ;
+  - le writer est remplacé par un `FeatureWriter` (`ECRIRE_EXECUTION`, posé dans Workbench), qui valide ses écritures avant de ressortir les lignes ;
+  - un seul test (`TEST_KO`, `statut = ko`) suivi d'un seul `Terminator` (`STOP_PIPELINE`), placé **après** l'écriture, remplace les six `Terminator`.
+
+  Vérification : trois scénarios d'échec provoqués sur des copies temporaires (couche remplacée par un workspace vide ou introuvable, recette forcée en échec) :
+  1. bronze en échec : une ligne `bronze ko` ;
+  2. bronze ok puis silver en échec : `bronze ok` **conservée**, plus `silver ko` ;
+  3. recette silver KO : `bronze ok`, plus `silver ko` (22 contrôles).
+
+  Dans les trois cas, le code de sortie vaut 1 et le message de `STOP_PIPELINE` s'affiche. Le message `ko` d'une couche en échec reste fixe (« 0x_….fmw a échoué : voir fme/0x_….log ») : `_failure_message` recopie toute la trace FME et n'est pas lisible dans une table.
+- **Statut** : résolu ; exécution complète réussie le 17/12/2026 (voir DIF-41)
+- **Liens** : D35, D40, DIF-39, `fme/guide_fme.md` §6, rapport §4.5.
+
+### DIF-41 — Chaîne complète en échec faute d'espace disque dans le dossier temporaire de FME
+- **Date / auteur** : 17/12/2026, Thibault + assistant
+- **Couche** : FME (bronze, via l'orchestrateur)
+- **Problème** : le premier lancement complet de `00_pipeline.fmw` version D40 (17/12, 10 h 03) a échoué après 13 min. FME annonçait au démarrage 3,13 Go libres dans son dossier temporaire (`%TEMP%`), où il décompresse `Scrutins.json.zip` : l'extraction s'est arrêtée en route et 8 485 fichiers JSON sur 9 969 étaient « introuvables » (`JSON Reader: The file … does not exist`). L'écriture SQLite s'est ensuite bloquée (`database is locked` sur `B_SCRUTIN_GROUPE`).
+- **Impact** : aucun sur les données livrées : `01_bronze.fmw` a échoué, l'orchestrateur a écrit une ligne `bronze ko` dans `EXECUTION` et s'est arrêté avant le silver et le gold, comme prévu par D40. Cet échec réel est la première vérification du journal des échecs hors scénario provoqué.
+- **Solution / contournement** : place libérée sur le disque (27 Go libres), puis relance à 11 h 01 : chaîne réussie en 33 min 34 s, recettes 14/14, 22/22 et 25/25, trois lignes `ok` dans `EXECUTION`. Le gold produit est identique, ligne à ligne, à la version commitée (mêmes comptages, `EXCEPT` vide dans les deux sens sur les 6 tables) : la chaîne est idempotente. Prérequis à indiquer dans le rapport : prévoir quelques Go libres dans le dossier temporaire (la lecture dans les zip, D07, y décompresse les sources).
+  Avertissement restant, sans gravité : « 3 features not written ». Ce sont les 3 lignes `ok` qui, après leur écriture par `ECRIRE_EXECUTION`, sortent de `TEST_KO` par le port `FAILED`, laissé volontairement sans suite.
+- **Statut** : résolu
+- **Liens** : D07, D40, DIF-40, `data/execution.sqlite`.
+
 ## Organisation et périmètre
 
 ### DIF-11 — Ambition du projet à contenir

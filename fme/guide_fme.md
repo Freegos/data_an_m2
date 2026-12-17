@@ -362,15 +362,19 @@ Compare deux bases SQLite **quelconques** : la même couche, exécutée deux foi
 
 ## 6. `00_pipeline.fmw` : l'orchestrateur (D35)
 
-Reconstruit par fichier le 14/12/2026 (DIF-39) à partir des transformers posés dans Workbench le 11/12 : 19 transformers, 21 liens.
+Reconstruit par fichier le 14/12/2026 (DIF-39) à partir des transformers posés dans Workbench le 11/12. Journal des échecs ajouté le 17/12/2026 (D40, DIF-40) : 22 transformers, 26 liens.
 
 ```
 DEMARRAGE (Creator)
-  └▶ WR_BRONZE ─Succeeded▶ RECETTE_BRONZE ─▶ TEST_BRONZE ─Passed▶ LOG_BRONZE ─┬▶ EXECUTION (writer)
+  └▶ WR_BRONZE ─Succeeded▶ RECETTE_BRONZE ─▶ TEST_BRONZE ─Passed▶ LOG_BRONZE ─┬▶ ECRIRE_EXECUTION
        │ Failed                               │ Failed                       └▶ WR_SILVER ─▶ … même motif …
-       ▼                                      ▼                                     … ─▶ LOG_GOLD ─▶ EXECUTION
-  STOP_BRONZE_ECHEC                    STOP_BRONZE_RECETTE      (Terminator)
+       ▼                                      ▼
+  KO_BRONZE_ECHEC ─▶ ECRIRE_EXECUTION   KO_BRONZE_RECETTE ─▶ ECRIRE_EXECUTION
+
+ECRIRE_EXECUTION (FeatureWriter) ─Table1▶ TEST_KO (statut = ko ?) ─Passed▶ STOP_PIPELINE (Terminator)
 ```
+
+Le `FeatureWriter` **valide ses écritures avant de ressortir les lignes** : le `Terminator` placé derrière lui arrête la chaîne sans annuler le journal. Avec un writer classique et un `Terminator` au milieu de la chaîne, l'arrêt survenait avant la validation (lots de 500) : les échecs n'étaient pas journalisés et les lignes « ok » déjà envoyées étaient perdues.
 
 | Transformer | Type | Réglage |
 |---|---|---|
@@ -379,15 +383,18 @@ DEMARRAGE (Creator)
 | `RECETTE_<COUCHE>` | SQLExecutor | base de la couche ; SQL = la recette `scripts/sql/recette_<couche>.sql` enveloppée en **une seule ligne** : `SELECT count(*) AS nb_controles, sum(ok = 0) AS nb_ko, coalesce(group_concat(CASE WHEN ok = 0 THEN controle END, ' \| '), '') AS ko FROM (<recette>) recette` ; `ATTACH` de `bronze_rejets.sqlite AS rej` (bronze) et de `silver.sqlite AS s` (gold) ; attributs exposés `nb_controles`, `nb_ko`, `ko` ; le port *Initiator* est l'entrée |
 | `TEST_<COUCHE>` | Tester | `@Value(nb_ko) = 0` |
 | `LOG_<COUCHE>` | AttributeManager | `etape`, `statut` = `ok`, `horodatage` (`@Left(@DateTimeFormat(@DateTimeNow(),%Y-%m-%dT%H:%M:%S),19)`), `message` « recette … : n contrôles sur n réussis » |
-| `STOP_<COUCHE>_ECHEC` | Terminator | « 0x_….fmw a échoué : voir fme/0x_….log » |
-| `STOP_<COUCHE>_RECETTE` | Terminator | « Recette … KO : lancer scripts/sql/recette_….sql pour le détail » |
-| writer `EXECUTION` | SQLite | `$(FME_MF_DIR_USERTYPED)..\data\execution.sqlite` (non versionné), schéma manuel : `etape`, `statut`, `horodatage`, `nb_controles`, `message` ; une ligne par couche réussie |
+| `KO_<COUCHE>_ECHEC` | AttributeManager | `etape`, `statut` = `ko`, `horodatage`, `message` « 0x_….fmw a échoué : voir fme/0x_….log » ; en silver et gold, **supprime** `nb_controles` (hérité de la couche précédente) ; pas en bronze, où l'attribut n'existe pas encore (sinon point rouge dans Workbench) |
+| `KO_<COUCHE>_RECETTE` | AttributeManager | `etape`, `statut` = `ko`, `horodatage`, `message` « recette … : n contrôles en échec sur N » (détail : relancer `scripts/sql/recette_….sql`) |
+| `ECRIRE_EXECUTION` | FeatureWriter | SQLite, `$(DestDataset_SQLITE3)` = `$(FME_MF_DIR_USERTYPED)..\data\execution.sqlite` (non versionné), table `EXECUTION` (*Create If Needed*, *Insert*), schéma manuel : `etape`, `statut`, `horodatage`, `nb_controles`, `message` ; sortie par table (`Table1`) reliée |
+| `TEST_KO` | Tester | `@Value(statut) = ko` ; *Failed* non relié (les lignes « ok » s'arrêtent là) |
+| `STOP_PIPELINE` | Terminator | « Chaîne en échec : voir la table EXECUTION (data/execution.sqlite) et le log de la couche » |
 
 **Pièges** (DIF-39) :
 - le `;` est le délimiteur des requêtes (`FME_SQL_DELIMITER ;`) : il ne doit apparaître **nulle part ailleurs**, même dans une chaîne (d'où le séparateur ` | `) ;
 - un `Terminator` n'évalue pas `@Value()` dans son message : le message reste fixe, le détail se lit en relançant la recette ;
+- dans la partie 2 du `.fmw`, une feature ne descend que vers les factories **écrites après** celle qui l'émet : les `KO_*` doivent précéder le `FeatureWriter` (DIF-40) ;
 - la recette contient les chemins relatifs sous forme de macro `$(FME_MF_DIR_USERTYPED)` : ne pas l'encoder (`<dollar><openparen>…`), sinon le chemin n'est pas résolu.
 
-**Exécution** : `cd fme && fme.exe 00_pipeline.fmw` (ou *Run* dans Workbench). Si une couche ou sa recette échoue, la traduction s'arrête avec le message du `Terminator` et un code de sortie non nul. Pour une vérification rapide sans relancer les couches, une variante avec les seules recettes (DEMARRAGE → RECETTE_BRONZE → … ) passe en une vingtaine de secondes. Exécution complète du 14/12 : 69 min (bronze 25, silver 26, gold 7), 0 avertissement.
+**Exécution** : `cd fme && fme.exe 00_pipeline.fmw` (ou *Run* dans Workbench). Si une couche ou sa recette échoue, une ligne `ko` est écrite dans `EXECUTION` (les lignes `ok` des couches précédentes sont conservées), puis la traduction s'arrête avec le message de `STOP_PIPELINE` et un code de sortie non nul. Vérifié le 17/12 sur trois scénarios (bronze en échec ; bronze ok puis silver en échec ; recette silver KO). Pour une vérification rapide sans relancer les couches, une variante avec les seules recettes (DEMARRAGE → RECETTE_BRONZE → … ) passe en une vingtaine de secondes. Exécution complète du 14/12 : 69 min (bronze 25, silver 26, gold 7), 0 avertissement.
 
 Les **agrégats du tableau de bord ne sont pas dans l'orchestrateur** : après un gold réussi, lancer `py dashboard/build_agregats.py data/gold/gold.sqlite dashboard/data/agregats.sqlite`, puis commiter et pousser (redéploiement automatique).

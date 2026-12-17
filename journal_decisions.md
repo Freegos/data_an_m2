@@ -271,6 +271,26 @@ Copier le modèle à la fin du fichier, avec le numéro suivant, puis ajouter la
 - **Statut** : Clos
 - **Liens** : D26, D30, D36, D37, DIF-33, DIF-35, DIF-38.
 
+### D40 — Journal des échecs dans `EXECUTION`, arrêt unique après l'écriture (17/12/2026)
+- **Date / auteur** : 17/12/2026, Thibault + assistant
+- **Contexte** : dans l'orchestrateur (D35), les échecs n'étaient pas journalisés, et un `Terminator` déclenché au milieu de la chaîne annulait les lignes « ok » non encore validées (DIF-40).
+- **Options envisagées** :
+  - (A) garder la version et citer la limite dans le rapport ;
+  - (B) passer la validation du writer à chaque ligne, sans garantie que la ligne « ko » soit validée avant l'arrêt ;
+  - (C) journaliser chaque échec, puis arrêter la chaîne une seule fois, après l'écriture.
+- **Décision** : (C).
+  - Chaque branche d'échec passe par un `AttributeManager` (`statut = ko`, motif) vers `EXECUTION`.
+  - Le writer devient un `FeatureWriter`, qui ressort les lignes une fois écrites.
+  - `TEST_KO` (`statut = ko`) mène à un seul `Terminator`, `STOP_PIPELINE`.
+  - Après un échec, les couches suivantes ne sont pas lancées, et le code de sortie reste non nul.
+- **Justification** : la table devient un vrai journal (succès et échecs) et prolonge « aucune erreur silencieuse » (D30). Le coût reste faible : 3 transformers de plus, et un seul type nouveau (`FeatureWriter`).
+- **Conséquences** :
+  - `00_pipeline.fmw` passe à 22 transformers ;
+  - `fme/guide_fme.md` §6 et le rapport §4.5 sont mis à jour ;
+  - le schéma de la table `EXECUTION` ne change pas.
+- **Statut** : Clos
+- **Liens** : D30, D35, DIF-39, DIF-40.
+
 ---
 
 ## Questions ouvertes (à trancher, puis à transformer en décisions D..)
