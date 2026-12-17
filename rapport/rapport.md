@@ -4,7 +4,7 @@
 **Rapport d'évaluation, Data Engineering, M2 Mathématiques appliquées aux données, Université de Rennes**
 Adrien Albaladejo, Thibault Hubert et Nicolas Stéphan, décembre 2026.
 
-> Brouillon du 15/12/2026. Les passages marqués **[À COMPLÉTER]** attendent une capture, une mesure ou une décision du trinôme. La liste est récapitulée en fin de document.
+> Version du 17/12/2026. Les passages marqués **[À COMPLÉTER]** attendent une capture, une mesure ou une décision du trinôme. La liste est récapitulée en fin de document.
 
 ---
 
@@ -20,7 +20,7 @@ Adrien Albaladejo, Thibault Hubert et Nicolas Stéphan, décembre 2026.
 
 **Cadre.** Le sujet libre a été accepté le 18/11/2026 (« techniquement conforme »). Il est figé : trois sources, trois faits. La chaîne est construite avec FME 2026.3 en architecture médaillon (bronze, silver, gold) sur des bases SQLite. Elle est restituée par un tableau de bord Streamlit.
 
-**Méthode de travail.** Nous avons tenu deux journaux au fil du projet : un journal des décisions (D01 à D39) et un journal des difficultés (DIF-01 à DIF-39). Ils sont cités entre parenthèses dans le texte et fournis en annexe dans le dépôt. Le principe directeur (D26) est de faire **le plus possible en FME** : chaque règle de qualité est un transformer visible. Le SQL est réservé aux DDL, à la recette et au profilage.
+**Méthode de travail.** Nous avons tenu deux journaux au fil du projet : un journal des décisions (D01 à D40) et un journal des difficultés (DIF-01 à DIF-41). Ils sont cités entre parenthèses dans le texte et fournis en annexe dans le dépôt. Le principe directeur (D26) est de faire **le plus possible en FME** : chaque règle de qualité est un transformer visible. Le SQL est réservé aux DDL, à la recette et au profilage.
 
 ---
 
@@ -41,7 +41,7 @@ Le projet remplit les critères de la fiche :
 - **Formats** : trois formats techniques différents, dont deux hiérarchiques (XML et JSON).
 - **Volume** : plusieurs tables dépassent 100 000 lignes (1,47 million de votes, 363 589 paragraphes).
 - **Période** : 28 mois de débats et 25 mois de scrutins, soit plus que les 12 mois exigés pour une série temporelle.
-- **Taille** : les sources pèsent 93 Mo compressées et environ 560 Mo décompressées. Pour rester sous 500 Mo, FME lit **directement dans les archives zip**, sans les décompresser sur disque (D07). La base bronze complète pèse 447 Mo (DIF-16).
+- **Taille** : les sources pèsent 93 Mo compressées et environ 560 Mo décompressées. Pour rester sous 500 Mo, FME lit **directement dans les archives zip** (D07) : les sources restent compressées dans le dépôt, et FME ne les décompresse que le temps de la lecture, dans son dossier temporaire (DIF-41). La base bronze complète pèse 447 Mo (DIF-16).
 
 **Source relationnelle.** La source relationnelle multitable exigée par la fiche est la base SQLite que nous construisons en silver à partir des trois fichiers : 6 tables reliées par 6 clés étrangères (D21, §3.1). C'est sur cette base que le sujet a été accepté.
 
@@ -273,13 +273,16 @@ ECRIRE_EXECUTION ─▶ TEST_KO (une ligne ko ?) ─▶ STOP_PIPELINE (Terminato
 
 Pourquoi une recette dans l'orchestrateur ? Le port « succès » d'un `WorkspaceRunner` signifie seulement que FME n'a pas planté. Or les défauts rencontrés pendant le projet étaient **silencieux** : par exemple, un jointeur JSON rejetait 100 % des scrutins sans erreur visible (DIF-23). Seuls des contrôles sur les données les détectent.
 
-Dernière exécution complète, le 14/12/2026 : **69 minutes** (bronze 25 min, silver 26 min, gold 7 min), 0 avertissement.
+**Dernière exécution complète, le 17/12/2026 : 33 min 34 s** (bronze 16 min 41 s, silver 12 min 53 s, gold 3 min 39 s), 0 avertissement dans les trois couches. La même chaîne avait pris 69 minutes le 14/12 : la durée dépend surtout de la charge du poste.
+
+Le lancement précédent, le matin du 17/12, avait échoué : il ne restait que 3,1 Go dans le dossier temporaire où FME décompresse les zip, et 8 485 fichiers de scrutins sur 9 969 n'ont pas pu être lus (DIF-41). C'est le premier échec réel de la chaîne, et le journal a fonctionné comme prévu : une ligne `bronze ko`, puis l'arrêt avant le silver. Après avoir libéré de la place sur le disque, nous avons relancé la chaîne, qui a réussi. Prérequis : prévoir quelques Go libres dans le dossier temporaire.
 
 | etape | statut | horodatage | nb_controles | message |
 |---|---|---|---|---|
-| bronze | ok | 2026-12-14T15:06:43 | 14 | recette bronze : 14 contrôles sur 14 réussis |
-| silver | ok | 2026-12-14T15:36:05 | 22 | recette silver : 22 contrôles sur 22 réussis |
-| gold | ok | 2026-12-14T15:44:44 | 25 | recette gold : 25 contrôles sur 25 réussis |
+| bronze | ko | 2026-12-17T10:16:59 | — | 01_bronze.fmw a échoué : voir fme/01_bronze.log |
+| bronze | ok | 2026-12-17T11:18:32 | 14 | recette bronze : 14 contrôles sur 14 réussis |
+| silver | ok | 2026-12-17T11:31:34 | 22 | recette silver : 22 contrôles sur 22 réussis |
+| gold | ok | 2026-12-17T11:35:17 | 25 | recette gold : 25 contrôles sur 25 réussis |
 
 > **[À COMPLÉTER]** La fiche demande une journalisation **par couche et par table** : lignes lues, écrites et rejetées, heure de début et de fin. La table `EXECUTION` donne une ligne par couche et le résultat de la recette, mais pas les comptages par table. Piste peu coûteuse : enrichir la requête de recette pour qu'elle renvoie une ligne par table (lignes écrites, rejets) et ajouter l'heure de début.
 
@@ -287,7 +290,12 @@ Dernière exécution complète, le 14/12/2026 : **69 minutes** (bronze 25 min, s
 
 Chaque table est supprimée puis recréée à chaque exécution (*Drop and Create*). Il n'y a ni upsert ni chargement incrémental. Les sources sont des instantanés complets (le CSV donne l'état du jour, les zip toute la législature), et un rechargement complet ne coûte que quelques minutes par couche.
 
-Preuve obtenue : le gold produit par la chaîne complète du 14/12 après-midi est **identique, ligne à ligne, sur les 6 tables**, à celui produit le matin même par une exécution séparée. Le bronze et le silver avaient pourtant été entièrement régénérés entre les deux.
+Preuve obtenue à deux reprises, en comparant les tables ligne à ligne dans les deux sens (`EXCEPT`) :
+
+- le gold produit par la chaîne complète du 14/12 après-midi est **identique sur les 6 tables** à celui produit le matin même par une exécution séparée ;
+- le gold produit le 17/12 est identique à celui du 14/12, qui est la version déposée dans le dépôt.
+
+Dans les deux cas, le bronze et le silver avaient été entièrement régénérés à partir des sources entre les deux exécutions.
 
 > **[À COMPLÉTER]** Démontrer l'idempotence du bronze et du silver de la même façon : `scripts/sql/recette_idempotence.sql` existe ; le workspace générique `90_verification_idempotence.fmw` (D29, `ChangeDetector`) reste à construire.
 
@@ -351,9 +359,9 @@ Les autres contrôles :
   - Les données restent bien issues du gold.
   - Aucune ligne par député n'est publiée.
   - Toute case de moins de 5 députés est masquée, pour qu'on ne puisse pas reconnaître, par exemple, la seule députée d'un groupe dans une région.
-- **Mode d'emploi.** Ouvrir l'URL publique, ou lancer en local `py -m streamlit run dashboard/app.py`.
+- **Mode d'emploi.** Ouvrir l'application en ligne, <https://place-des-femmes-an-17-legislature.streamlit.app>, ou la lancer en local avec `py -m streamlit run dashboard/app.py`. L'application se met en veille après 12 h sans visite : le premier affichage peut prendre une minute.
 
-> **[À COMPLÉTER]** URL de l'application et captures d'écran des pages (accueil, parole, interruptions, votes, méthode).
+> **[À COMPLÉTER]** Captures d'écran des pages (accueil, parole, interruptions, votes, méthode).
 
 **Lecture.** L'indicateur central est l'**indice de représentation** : part des femmes dans l'activité ÷ part des femmes parmi les députés. Un indice de 1 signifie que les députées pèsent exactement leur nombre. Chaque indice est accompagné d'un **intervalle de confiance à 95 %** obtenu par bootstrap sur les députés (1 000 rééchantillonnages). On rééchantillonne les députés et non les interventions, parce que les interventions d'un même député ne sont pas indépendantes. Les indices sont aussi calculés **à groupe égal**, car un écart global peut ne refléter que la composition des groupes.
 
@@ -425,9 +433,10 @@ Le nombre de prises de parole par mois suit fidèlement le calendrier parlementa
 
 - **Rechargement complet.** Il n'y a pas d'historique des chargements précédents. Une piste : un chargement incrémental qui ne lirait que les nouveaux comptes rendus et scrutins (repérés par leur nom de fichier), avec un historique daté des référentiels.
 - **Conformité à l'entrée et journalisation par table** : à compléter (§4.2, §4.5).
-- **Durée.** La chaîne complète prend 69 minutes, dont 51 pour le bronze et le silver. L'essentiel vient de la lecture des 665 XML et des 9 969 JSON, et de la reconstitution des interventions.
+- **Durée.** La chaîne complète prend de 34 à 69 minutes selon la charge du poste, dont 30 minutes sur 34 pour le bronze et le silver au dernier lancement. L'essentiel vient de la lecture des 665 XML et des 9 969 JSON, et de la reconstitution des interventions.
+- **Espace disque.** La lecture dans les zip demande quelques Go libres dans le dossier temporaire de FME. Sans cette place, le bronze échoue ; l'échec est alors journalisé et la chaîne s'arrête (DIF-41).
 
-**Difficultés rencontrées et enseignements.** Le journal en recense 39. Les plus coûteuses tenaient à FME lui-même :
+**Difficultés rencontrées et enseignements.** Le journal en recense 41. Les plus coûteuses tenaient à FME lui-même :
 
 - **Pertes silencieuses à l'aplatissement.** Le texte mêlé de balises et les `votant` objet disparaissaient ou se dédoublaient sans erreur (DIF-18, DIF-20).
 - **Workbench qui réécrit le workspace.** À l'enregistrement, Workbench :
@@ -447,8 +456,8 @@ Deux enseignements en découlent :
 
 ## Annexes (dans le dépôt)
 
-- `journal_decisions.md` : décisions D01 à D39 (contexte, options, justification).
-- `DIFFICULTES.md` : difficultés DIF-01 à DIF-39.
+- `journal_decisions.md` : décisions D01 à D40 (contexte, options, justification).
+- `DIFFICULTES.md` : difficultés DIF-01 à DIF-41.
 - `scripts/sql/` : DDL silver et gold, recettes des trois couches.
 - `fme/guide_fme.md` : description des workspaces, transformer par transformer.
 - `dashboard/specification.md` : définitions et formules du tableau de bord.
@@ -462,7 +471,7 @@ Deux enseignements en découlent :
 3. Contrôle de conformité de structure à l'entrée du bronze (§4.2).
 4. Journalisation par table : lignes lues, écrites, rejetées, début et fin (§4.5).
 5. Idempotence du bronze et du silver (§4.6).
-6. Captures des workspaces FME et du tableau de bord ; URL de l'application (§4.1, §6.1).
+6. Captures des workspaces FME et du tableau de bord (§4.1, §6.1).
 7. Date de validation du modèle à J2 (§3).
 8. Abstentions : décision à prendre (§7).
 9. Tableau complet des 61 contrôles de recette (§5).
